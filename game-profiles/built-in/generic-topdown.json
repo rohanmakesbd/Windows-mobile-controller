@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "profile_id": "generic-topdown",
+  "game_name": "Generic Top-down",
+  "process_names": [],
+  "executable_paths": [],
+  "profile_version": 1,
+  "input_mode": "keyboard_mouse",
+  "actions": [
+    {
+      "id": "MOVE",
+      "display_name": "Move",
+      "control_type": "stick"
+    },
+    {
+      "id": "PRIMARY",
+      "display_name": "Primary action",
+      "control_type": "button"
+    },
+    {
+      "id": "SECONDARY",
+      "display_name": "Secondary action",
+      "control_type": "button"
+    },
+    {
+      "id": "DASH",
+      "display_name": "Dash",
+      "control_type": "button"
+    }
+  ],
+  "bindings": [
+    {
+      "action": "MOVE",
+      "outputs": [
+        {
+          "type": "stick_keys",
+          "up": "W",
+          "down": "S",
+          "left": "A",
+          "right": "D",
+          "threshold": 0.4
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "PRIMARY",
+      "outputs": [
+        {
+          "type": "mouse",
+          "button": "left"
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "SECONDARY",
+      "outputs": [
+        {
+          "type": "mouse",
+          "button": "right"
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "DASH",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    }
+  ],
+  "sensitivity": 1.0,
+  "deadzone": 0.12,
+  "detection_source": "builtin_database"
+}

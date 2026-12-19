@@ -1,34 +1,31 @@
 # Project status (honest)
 
-Legend: **Verified** = unit tests pass on Linux CI-like host. **Unverified** = written but never compiled/run. **Not started**.
+Legend: **Verified** means the stated tests/build were actually run. **Prototype** means implementation exists but verification/production readiness is incomplete. **Planned/Blocked** means not implemented or dependent on unavailable hardware/signing.
 
 | Area | State | Notes |
 |---|---|---|
-| `ug-core` (model, key table, validation, migration, key-capture wizard) | Verified | 8 tests pass |
-| `ug-protocol` (messages, pairing URI, SeqGuard, version check) | Verified | 5 tests pass |
-| `ug-input-keyboard` engine (Hold/Toggle/Tap/Repeat, stick->keys, stick->mouse, refcounted keys, release_all, emergency stop) | Verified | 14 tests pass with `MockBackend` |
-| `ug-input-keyboard::win` (SendInput backend, scan-code mode) | **Unverified** | `cfg(windows)` only. Could not be compile-checked on the Linux authoring host (no Windows target). Must be built and tried on Windows 11. |
-| `ug-input-gamepad` | Not started (empty crate) | Phase 6. Do NOT depend on ViGEmBus (retired). |
-| `ug-profile-store` | Not started (empty crate) | SQLite + JSON import/export + migration |
-| `ug-windows-agent` | Not started (empty crate) | TLS server, pairing, game detection, config scanner |
-| `game-profiles/` | Not started | schema + built-in profiles |
-| `apps/android` | Not started | Kotlin + Compose |
-| `apps/windows` (Tauri 2) | Not started | |
-| `.github/workflows` (ci.yml, release.yml) | Not started | |
-| Update manifests, signing, SHA256 | Not started | |
+| `ug-core` model, validation, migration, key-capture wizard | Previously Verified | Existing baseline status documented 8 tests; not rerun in this environment. |
+| `ug-protocol` messages, pairing URI, SeqGuard, version check | Previously Verified | Existing baseline status documented 5 tests; not rerun in this environment. |
+| `ug-input-keyboard` engine | Previously Verified | Existing baseline status documented 14 mock tests; not rerun in this environment. |
+| `ug-input-keyboard::win` SendInput | Unverified | Must compile and be exercised on Windows 11. |
+| `ug-profile-store` SQLite persistence, layouts, versioned JSON import/export, duplicate/reset, backup, built-in loading | Prototype | Implemented in this branch; requires Cargo build/test. SQLite schema version currently 1. |
+| Built-in profiles | Prototype | Six general templates; their bindings are suggestions, not verified game mappings. JSON deserialization and core validation test added, not executed here. |
+| `ug-windows-agent` TLS/pairing/session/discovery/detection/scanner | Not started | Existing crate is still empty. |
+| `ug-input-gamepad` | Blocked | No maintained, safely shippable signed driver selected; ViGEm is not used. |
+| OCR assist | Planned | No OCR implementation or fake UI. |
+| Android app and updater | Not started | No Kotlin application or Gradle wrapper exists. |
+| Windows Tauri dashboard and updater | Not started | No dashboard implementation exists. |
+| CI/release automation | Not started | No CI workflows yet. |
+| Docs/release instructions, threat model, install guide | Not started | Partial existing PRD/STATUS docs only. |
+| License file | Planned | Cargo metadata says MIT, but owner decision/file is still needed. |
 
-## Design decisions already made (keep them)
+## Verification in this environment
 
-- Wire format: newline-delimited JSON over **one TLS TCP connection** (TCP_NODELAY). Input events share the connection, each carrying a strictly increasing `seq`; stale/replayed messages are dropped (`SeqGuard`). A separate UDP channel is a later optimisation, not required for MVP.
-- TLS: agent generates a self-signed certificate. The QR code carries `ugp://host:port?fp=<sha256 of cert>&tok=<one-time token>&name=<pc>`; the phone pins the fingerprint. No custom crypto. After first pairing the agent returns a long-lived per-device secret (`device_secret`) used on reconnect.
-- Axis convention: stick `y = +1.0` means up/forward. Android must invert Compose's y.
-- Phone buttons send logical actions (`JUMP`); the active profile maps them to outputs. The engine is platform independent and takes `now_ms` explicitly so it is testable.
-- Windows backend sends hardware scan codes (falls back to VK) so DirectInput/raw-input games react.
-- Stick->mouse is time-based (`MOUSE_PX_PER_SEC = 1200 * sensitivity`), driven by `Engine::tick(now_ms)` every ~5-10 ms.
-- `Output::Pad*` is only valid when `input_mode` is `gamepad` or `hybrid` (validated).
-- Unconfirmed keybindings are `Suggested` / `NeedsVerification`, never shown as "Detected".
+Attempted baseline `cargo test --workspace` before editing; it could not start because `cargo` is not installed (`/bin/bash: cargo: command not found`). Consequently no build, test, clippy, Android, Windows or CI success is claimed. Java, Gradle, Android SDK, and Windows targets are unavailable per the prior environment notes. Run CI on hosted Linux/Windows/Android-capable runners before treating the prototype code as verified.
 
-## Environment limits seen so far
+## Kept design decisions
 
-- Authoring host has Rust 1.97, Node 22, Python 3.13. No Java, Gradle, Android SDK, or Windows Rust target, so Android/Tauri/Windows code can only be built in GitHub Actions or on the user's PC.
-- License: `MIT` is set in `Cargo.toml` as a placeholder. No `LICENSE` file was added; the owner must choose one.
+- Newline-delimited JSON over one TLS TCP connection, strict sequence checking, self-signed certificate fingerprint pinning and one-time pairing token.
+- Stick Y axis +1 means up; Windows keyboard backend uses scan codes where possible.
+- Unconfirmed mappings remain Suggested/NeedsVerification, never Detected.
+- No anti-cheat bypass, keylogging, custom cryptography, silent Android installation, or ViGEmBus dependency.

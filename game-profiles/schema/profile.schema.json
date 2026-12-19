@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Gamepad profile",
+  "type": "object",
+  "required": ["schema_version", "profile_id", "game_name", "actions", "bindings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "profile_id": {"type": "string", "minLength": 1},
+    "game_name": {"type": "string", "minLength": 1},
+    "process_names": {"type": "array", "items": {"type": "string"}},
+    "executable_paths": {"type": "array", "items": {"type": "string"}},
+    "input_mode": {"enum": ["keyboard_mouse", "gamepad", "hybrid"]},
+    "actions": {"type": "array", "items": {"type": "object", "required": ["id", "display_name"], "properties": {"id": {"type": "string"}, "display_name": {"type": "string"}, "control_type": {"enum": ["button", "stick", "dpad", "trigger"]}}}},
+    "bindings": {"type": "array", "items": {"type": "object", "required": ["action", "outputs"], "properties": {"action": {"type": "string"}, "outputs": {"type": "array", "items": {"type": "object", "required": ["type"]}}, "mode": {"enum": ["hold", "toggle", "tap", "repeat"]}, "confidence": {"enum": ["verified", "suggested", "needs_verification"]}}}}
+  }
+}
