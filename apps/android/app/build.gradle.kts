@@ -41,6 +41,10 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // TopAppBar and friends are still an experimental Material3 API
+        // surface; the screens use them deliberately, so opt in at the
+        // module level instead of annotating every composable.
+        freeCompilerArgs += listOf("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
     }
 
     buildFeatures {

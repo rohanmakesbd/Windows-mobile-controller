@@ -28,7 +28,10 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
     private fun app(): UniversalGamepadApp = application as UniversalGamepadApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Both ComponentActivity and DefaultLifecycleObserver declare an
+        // `onCreate` overload, so an unqualified `super.onCreate(...)` is
+        // ambiguous to the compiler even though the parameter types differ.
+        super<ComponentActivity>.onCreate(savedInstanceState)
         lifecycle.addObserver(this)
         setContent {
             MaterialTheme {
