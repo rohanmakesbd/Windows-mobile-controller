@@ -7,23 +7,26 @@ Legend: **Verified** = the stated tests were actually run and passed (Linux host
 | `ug-core` (model, key table, validation, migration, key-capture wizard) | Verified | 8 tests |
 | `ug-protocol` (messages, pairing URI, SeqGuard, version check) | Verified | 5 tests |
 | `ug-input-keyboard` engine (Hold/Toggle/Tap/Repeat, stick->keys, stick->mouse, refcounted keys, release_all, emergency stop) | Verified | 14 tests with `MockBackend` |
-| `ug-input-keyboard::win` (SendInput backend, scan-code mode) | **Unverified** | `cfg(windows)` only. Never compiled on Windows. Must be built and tried on Windows 11 (CI Windows runner will compile it). |
+| `ug-input-keyboard::win` (SendInput backend, scan-code mode) | Compiles and passes tests on the GitHub Windows runner; **not tried on a real game/PC** | Needs a manual test on Windows 11 |
 | `ug-profile-store` (SQLite profiles + layouts, JSON import/export, backup, duplicate, reset, built-in loading) | Verified | 7 tests. Imports are migrated + validated; layouts must belong to the imported profile. Original Arena version did not compile (missing `backup` feature) and was fixed. |
 | Built-in profiles (`game-profiles/built-in`, 6 generic templates) | Verified (format only) | All load and pass validation. They are **generic templates**, not verified mappings for any real game; bindings are suggestions. |
 | `ug-windows-agent` TLS server, pairing, sessions (one phone at a time, replay guard, 3 s idle timeout -> release_all) | Verified | 4 end-to-end tests over a real TLS socket on localhost (pinned fingerprint ok, wrong fingerprint refused, disconnect releases keys, idle timeout releases keys) + 11 unit tests |
 | `ug-windows-agent` config scanner (INI/CFG/TXT/JSON, folder-limited, suggestions only) | Verified | 5 tests. XML and game-specific binary formats are **not supported** |
-| `ug-windows-agent` foreground-window detection + auto profile switch | Logic verified (`on_foreground`); Windows API call **unverified** | `detect.rs` is `cfg(windows)`. Switching back to "no game" when a game closes is **not implemented** |
-| `ug-windows-agent` emergency-stop hotkey (Ctrl+Alt+Pause) | **Unverified** | `hotkey.rs` is `cfg(windows)`. The toggle itself is tested |
+| `ug-windows-agent` foreground-window detection + auto profile switch | Logic verified (`on_foreground`); Windows API code compiles on the Windows runner, **not run against a real game** | `detect.rs` is `cfg(windows)`. Switching back to "no game" when a game closes is **not implemented** |
+| `ug-windows-agent` emergency-stop hotkey (Ctrl+Alt+Pause) | Compiles on the Windows runner; **hotkey never pressed on a real PC** | The toggle itself is tested |
 | `ug-agent` command line (`--dry-run`, `--profiles DIR`, `--scan FOLDER`) | Compiles on Linux; not run on Windows | prints the pairing link |
 | `ug-input-gamepad` | Blocked / not started | No maintained, safely shippable signed driver chosen; ViGEmBus is retired and not used. See `docs/architecture/gamepad.md` |
 | OCR assist | Planned | No OCR implementation and no fake UI |
 | `apps/android` (Kotlin + Compose) and in-app updater | Not started | No Gradle project yet |
 | `apps/windows` (Tauri 2 dashboard, QR image, updater) | Not started | |
-| `.github/workflows` (ci.yml, release.yml), update manifests, signing | Not started | |
+| `.github/workflows/ci.yml` | Verified green: fmt, clippy -D warnings, tests on Ubuntu + Windows, `cargo audit` | |
+| `release.yml`, update manifests, signing | Not started | Needs Android + Tauri projects first |
 | User guide, threat model, release instructions | Not started | |
 | LICENSE | MIT file added by the Arena agent | Owner should confirm the license choice |
 
-Total: `cargo test --workspace` = 53 tests passing (run on Linux).
+Total: `cargo test --workspace` = 53 tests passing on Linux and on the GitHub Windows runner.
+
+Security note: `cargo audit` found RUSTSEC-2026-0459 in the SQLite library Arena chose (rusqlite 0.32); fixed by upgrading to rusqlite 0.44.
 
 ## Design decisions (keep them)
 

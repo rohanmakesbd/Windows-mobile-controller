@@ -45,7 +45,9 @@ pub struct ProfileExport {
     pub layouts: Vec<Layout>,
 }
 
-pub struct ProfileStore { conn: Connection }
+pub struct ProfileStore {
+    conn: Connection,
+}
 
 impl ProfileStore {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, StoreError> {
@@ -60,7 +62,9 @@ impl ProfileStore {
     fn from_connection(conn: Connection) -> Result<Self, StoreError> {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if version > SCHEMA_VERSION { return Err(StoreError::UnsupportedVersion(version as u32)); }
+        if version > SCHEMA_VERSION {
+            return Err(StoreError::UnsupportedVersion(version as u32));
+        }
         if version == 0 {
             conn.execute_batch("BEGIN IMMEDIATE;
                 CREATE TABLE profiles (profile_id TEXT PRIMARY KEY NOT NULL, document TEXT NOT NULL);
@@ -79,23 +83,40 @@ impl ProfileStore {
     }
 
     pub fn get_profile(&self, id: &str) -> Result<Option<Profile>, StoreError> {
-        let json: Option<String> = self.conn.query_row("SELECT document FROM profiles WHERE profile_id=?1", [id], |r| r.get(0)).optional()?;
-        json.map(|s| serde_json::from_str(&s).map_err(StoreError::from)).transpose()
+        let json: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT document FROM profiles WHERE profile_id=?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        json.map(|s| serde_json::from_str(&s).map_err(StoreError::from))
+            .transpose()
     }
 
     pub fn list_profiles(&self) -> Result<Vec<Profile>, StoreError> {
-        let mut statement = self.conn.prepare("SELECT document FROM profiles ORDER BY profile_id")?;
+        let mut statement = self
+            .conn
+            .prepare("SELECT document FROM profiles ORDER BY profile_id")?;
         let rows = statement.query_map([], |r| r.get::<_, String>(0))?;
         rows.map(|r| Ok(serde_json::from_str(&r?)?)).collect()
     }
 
     pub fn delete_profile(&mut self, id: &str) -> Result<bool, StoreError> {
-        Ok(self.conn.execute("DELETE FROM profiles WHERE profile_id=?1", [id])? != 0)
+        Ok(self
+            .conn
+            .execute("DELETE FROM profiles WHERE profile_id=?1", [id])?
+            != 0)
     }
 
     pub fn duplicate_profile(&mut self, source: &str, new_id: &str) -> Result<Profile, StoreError> {
-        let mut profile = self.get_profile(source)?.ok_or_else(|| StoreError::NotFound(source.into()))?;
-        if self.get_profile(new_id)?.is_some() { return Err(StoreError::AlreadyExists(new_id.into())); }
+        let mut profile = self
+            .get_profile(source)?
+            .ok_or_else(|| StoreError::NotFound(source.into()))?;
+        if self.get_profile(new_id)?.is_some() {
+            return Err(StoreError::AlreadyExists(new_id.into()));
+        }
         profile.profile_id = new_id.into();
         profile.game_name = format!("{} (copy)", profile.game_name);
         self.save_profile(&profile)?;
@@ -109,28 +130,54 @@ impl ProfileStore {
     }
 
     pub fn layouts_for(&self, profile_id: &str) -> Result<Vec<Layout>, StoreError> {
-        let mut stmt = self.conn.prepare("SELECT document FROM layouts WHERE profile_id=?1 ORDER BY layout_id")?;
+        let mut stmt = self
+            .conn
+            .prepare("SELECT document FROM layouts WHERE profile_id=?1 ORDER BY layout_id")?;
         let rows = stmt.query_map([profile_id], |r| r.get::<_, String>(0))?;
         rows.map(|r| Ok(serde_json::from_str(&r?)?)).collect()
     }
 
     pub fn export_profile(&self, id: &str) -> Result<String, StoreError> {
-        let profile = self.get_profile(id)?.ok_or_else(|| StoreError::NotFound(id.into()))?;
-        Ok(serde_json::to_string_pretty(&ProfileExport { format_version: EXPORT_VERSION, profile, layouts: self.layouts_for(id)? })?)
+        let profile = self
+            .get_profile(id)?
+            .ok_or_else(|| StoreError::NotFound(id.into()))?;
+        Ok(serde_json::to_string_pretty(&ProfileExport {
+            format_version: EXPORT_VERSION,
+            profile,
+            layouts: self.layouts_for(id)?,
+        })?)
     }
 
     pub fn import_profile(&mut self, json: &str) -> Result<Profile, StoreError> {
         let mut raw: serde_json::Value = serde_json::from_str(json)?;
-        let version = raw.get("format_version").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
-        if version != EXPORT_VERSION { return Err(StoreError::UnsupportedVersion(version)); }
+        let version = raw
+            .get("format_version")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0) as u32;
+        if version != EXPORT_VERSION {
+            return Err(StoreError::UnsupportedVersion(version));
+        }
         // Run the profile through schema migration + validation before it can be stored.
-        let profile_value = raw.get_mut("profile").map(serde_json::Value::take).ok_or_else(|| StoreError::Invalid("missing profile".into()))?;
+        let profile_value = raw
+            .get_mut("profile")
+            .map(serde_json::Value::take)
+            .ok_or_else(|| StoreError::Invalid("missing profile".into()))?;
         let profile = migrate_profile_json(profile_value).map_err(StoreError::Invalid)?;
-        let layouts: Vec<Layout> = match raw.get_mut("layouts") { Some(v) => serde_json::from_value(v.take())?, None => vec![] };
-        let export = ProfileExport { format_version: version, profile, layouts };
+        let layouts: Vec<Layout> = match raw.get_mut("layouts") {
+            Some(v) => serde_json::from_value(v.take())?,
+            None => vec![],
+        };
+        let export = ProfileExport {
+            format_version: version,
+            profile,
+            layouts,
+        };
         let id = export.profile.profile_id.clone();
         if let Some(l) = export.layouts.iter().find(|l| l.profile_id != id) {
-            return Err(StoreError::Invalid(format!("layout {} belongs to another profile", l.layout_id)));
+            return Err(StoreError::Invalid(format!(
+                "layout {} belongs to another profile",
+                l.layout_id
+            )));
         }
         let tx = self.conn.transaction()?;
         tx.execute("INSERT INTO profiles(profile_id,document) VALUES (?1,?2) ON CONFLICT(profile_id) DO UPDATE SET document=excluded.document", params![id, serde_json::to_string(&export.profile)?])?;
@@ -156,7 +203,8 @@ impl ProfileStore {
     }
 
     pub fn reset(&mut self) -> Result<(), StoreError> {
-        self.conn.execute_batch("DELETE FROM layouts; DELETE FROM profiles;")?;
+        self.conn
+            .execute_batch("DELETE FROM layouts; DELETE FROM profiles;")?;
         Ok(())
     }
 
@@ -166,7 +214,8 @@ impl ProfileStore {
             let entry = entry?;
             if entry.path().extension().is_some_and(|ext| ext == "json") {
                 let value: serde_json::Value = serde_json::from_slice(&fs::read(entry.path())?)?;
-                let profile = migrate_profile_json(value).map_err(|e| StoreError::Invalid(format!("{}: {e}", entry.path().display())))?;
+                let profile = migrate_profile_json(value)
+                    .map_err(|e| StoreError::Invalid(format!("{}: {e}", entry.path().display())))?;
                 self.save_profile(&profile)?;
                 count += 1;
             }
@@ -195,11 +244,18 @@ mod tests {
     #[test]
     fn every_built_in_profile_deserializes_and_validates() {
         let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../game-profiles/built-in");
-        let files: Vec<_> = fs::read_dir(directory).unwrap().map(Result::unwrap).collect();
+        let files: Vec<_> = fs::read_dir(directory)
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
         assert!(files.len() >= 6);
-        for file in files.into_iter().filter(|f| f.path().extension().is_some_and(|e| e == "json")) {
+        for file in files
+            .into_iter()
+            .filter(|f| f.path().extension().is_some_and(|e| e == "json"))
+        {
             let profile: Profile = serde_json::from_slice(&fs::read(file.path()).unwrap()).unwrap();
-            validate_profile(&profile).unwrap_or_else(|err| panic!("{}: {err}", file.path().display()));
+            validate_profile(&profile)
+                .unwrap_or_else(|err| panic!("{}: {err}", file.path().display()));
         }
     }
 
@@ -207,7 +263,15 @@ mod tests {
     fn export_import_includes_layout() {
         let mut store = ProfileStore::open_in_memory().unwrap();
         store.save_profile(&Profile::new("demo", "Demo")).unwrap();
-        store.save_layout(&Layout { layout_id: "default".into(), profile_id: "demo".into(), name: "Default".into(), orientation: "landscape".into(), controls: vec![] }).unwrap();
+        store
+            .save_layout(&Layout {
+                layout_id: "default".into(),
+                profile_id: "demo".into(),
+                name: "Default".into(),
+                orientation: "landscape".into(),
+                controls: vec![],
+            })
+            .unwrap();
         let text = store.export_profile("demo").unwrap();
         let mut other = ProfileStore::open_in_memory().unwrap();
         other.import_profile(&text).unwrap();
@@ -225,14 +289,26 @@ mod tests {
         let mut store = ProfileStore::open_in_memory().unwrap();
         let mut bad = demo_export();
         bad["profile"]["deadzone"] = 5.0.into();
-        assert!(matches!(store.import_profile(&bad.to_string()), Err(StoreError::Invalid(_))));
+        assert!(matches!(
+            store.import_profile(&bad.to_string()),
+            Err(StoreError::Invalid(_))
+        ));
         let mut foreign = demo_export();
         foreign["layouts"] = serde_json::json!([{"layout_id":"x","profile_id":"other","name":"X"}]);
-        assert!(matches!(store.import_profile(&foreign.to_string()), Err(StoreError::Invalid(_))));
+        assert!(matches!(
+            store.import_profile(&foreign.to_string()),
+            Err(StoreError::Invalid(_))
+        ));
         let mut newer = demo_export();
         newer["format_version"] = 99.into();
-        assert!(matches!(store.import_profile(&newer.to_string()), Err(StoreError::UnsupportedVersion(99))));
-        assert!(store.list_profiles().unwrap().is_empty(), "nothing stored from rejected imports");
+        assert!(matches!(
+            store.import_profile(&newer.to_string()),
+            Err(StoreError::UnsupportedVersion(99))
+        ));
+        assert!(
+            store.list_profiles().unwrap().is_empty(),
+            "nothing stored from rejected imports"
+        );
     }
 
     #[test]
@@ -240,11 +316,20 @@ mod tests {
         let mut store = ProfileStore::open_in_memory().unwrap();
         let mut bad = Profile::new("bad", "Bad");
         bad.sensitivity = 0.0;
-        assert!(matches!(store.save_profile(&bad), Err(StoreError::Invalid(_))));
+        assert!(matches!(
+            store.save_profile(&bad),
+            Err(StoreError::Invalid(_))
+        ));
         store.save_profile(&Profile::new("a", "A")).unwrap();
         store.save_profile(&Profile::new("b", "B")).unwrap();
-        assert!(matches!(store.duplicate_profile("a", "b"), Err(StoreError::AlreadyExists(_))));
-        assert!(matches!(store.duplicate_profile("zzz", "c"), Err(StoreError::NotFound(_))));
+        assert!(matches!(
+            store.duplicate_profile("a", "b"),
+            Err(StoreError::AlreadyExists(_))
+        ));
+        assert!(matches!(
+            store.duplicate_profile("zzz", "c"),
+            Err(StoreError::NotFound(_))
+        ));
     }
 
     #[test]
