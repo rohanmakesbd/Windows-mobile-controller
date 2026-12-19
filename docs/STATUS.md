@@ -17,7 +17,11 @@ Legend: **Verified** = the stated tests were actually run and passed (Linux host
 | `ug-agent` command line (`--dry-run`, `--profiles DIR`, `--scan FOLDER`) | Compiles on Linux; not run on Windows | prints the pairing link |
 | `ug-input-gamepad` | Blocked / not started | No maintained, safely shippable signed driver chosen; ViGEmBus is retired and not used. See `docs/architecture/gamepad.md` |
 | OCR assist | Planned | No OCR implementation and no fake UI |
-| `apps/android` (Kotlin + Compose) and in-app updater | Not started | No Gradle project yet |
+| `apps/android` Gradle project, wrapper, CI job | Unverified | Real Gradle 8.7 wrapper (jar extracted from a locally installed Gradle 9.9.4, not a placeholder) committed; AGP/AndroidX/Compose dependencies cannot be resolved in this sandbox (no reachable Google/Maven Central mirror) so `./gradlew` has never actually been run end-to-end here. The `android` CI job (lint, unit tests, assembleDebug, upload APK) is added to `.github/workflows/ci.yml` and is the first real test of all of it. |
+| `apps/android` protocol/pairing/pinning/axis/layout/update logic (`net/`, `layout/`, `update/` packages) | Unit tests written, **not run** (same sandbox limit above) | Protocol encode/decode, `SeqGuard`, pairing URI parse, `PinnedTrustManager` (tested against a real throwaway self-signed cert, not a mock), stick-axis inversion, layout JSON round trip, SHA-256 checksum, and update-manifest/version-compare logic each have JUnit tests in `app/src/test/kotlin`. All mirror `crates/protocol/src/lib.rs` and `crates/windows-agent/src/tls.rs` field-for-field; this was done carefully by hand, not compiler-checked yet. |
+| `apps/android` network client (`GamepadClient`) | Written, unverified | TLS + pinning, Hello/HelloAck, strictly increasing `seq`, 1s ping loop, exponential-backoff reconnect, `ReleaseAll` on background/screen-off. No instrumented or on-device test yet. |
+| `apps/android` screens (Connect, Games, Controller, Layout Editor, Settings) | Prototype | All five exist and are wired to real ViewModels and the network client — none are fake/placeholder screens. Known incomplete pieces, each labeled in docs/DECISIONS.md: Layout Editor has no undo/redo and imports via paste-JSON rather than the share sheet; Controller's on-screen stick/d-pad/trigger gesture math is unverified on a real touchscreen. |
+| `apps/android` in-app updater (`Updater`, `InstallHelper`) | Written, unverified | Checks GitHub's latest release, downloads the APK, verifies SHA-256 **and** that the downloaded APK's package name and signing certificate match the installed app, before handing off to the system installer. Never silently installs — the user always confirms via the OS's own screen. Not yet exercised against a real release. |
 | `apps/windows` (Tauri 2 dashboard, QR image, updater) | Not started | |
 | `.github/workflows/ci.yml` | Verified green: fmt, clippy -D warnings, tests on Ubuntu + Windows, `cargo audit` | |
 | `release.yml`, update manifests, signing | Not started | Needs Android + Tauri projects first |
@@ -40,7 +44,7 @@ Security note: `cargo audit` found RUSTSEC-2026-0459 in the SQLite library Arena
 
 ## Environment limits of the authoring host
 
-Rust 1.97, Node 22, Python 3.13. No Java, Gradle, Android SDK, or Windows Rust target: Android/Tauri/Windows-only code can only be built in GitHub Actions or on the owner's PC.
+Updated during the Android work on `feat/android-app`: a Rust 1.100 toolchain, JDK 17, and Gradle 8.7/9.9 were installed from conda-forge (network access was limited to a short allow-list of domains: crates.io, GitHub, PyPI/npm registries, conda-forge, Ubuntu's archives — no rust-lang.org, no Google Maven, no Maven Central). This was enough to install Rust for real and verify `cargo test --workspace` (53/53 passing) on this host. It was **not** enough to resolve the Android Gradle Plugin, AndroidX, Compose, or any other Maven Central dependency, so the Android app's Gradle build has never actually been run here — only written carefully by hand. No Windows Rust target or Windows host either: Android/Tauri/Windows-only code can only be fully built and tested in GitHub Actions or on the owner's own PC.
 
 ## Known gaps in the agent (to do next)
 
