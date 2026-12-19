@@ -20,7 +20,10 @@ fn bind(action: &str, outputs: Vec<Output>, mode: PressMode) -> (Action, Binding
 }
 
 fn key(k: &str) -> Output {
-    Output::Key { key: k.into(), modifiers: vec![] }
+    Output::Key {
+        key: k.into(),
+        modifiers: vec![],
+    }
 }
 
 fn engine(items: Vec<(Action, Binding)>) -> Engine<MockBackend> {
@@ -44,7 +47,13 @@ fn hold_press_release_pairs() {
     let mut e = engine(vec![bind("JUMP", vec![key("SPACE")], PressMode::Hold)]);
     e.handle_button("JUMP", true, 0);
     e.handle_button("JUMP", true, 1); // duplicate press ignored
-    assert_eq!(e.backend().log, vec![Cmd::KeyDown { vk: SPACE, extended: false }]);
+    assert_eq!(
+        e.backend().log,
+        vec![Cmd::KeyDown {
+            vk: SPACE,
+            extended: false
+        }]
+    );
     e.handle_button("JUMP", false, 2);
     assert_eq!(e.backend().log.len(), 2);
     assert_eq!(e.held_count(), 0);
@@ -69,21 +78,53 @@ fn shared_key_is_refcounted() {
     assert_eq!(e.held_count(), 1, "still held by BRAKE");
     e.handle_button("BRAKE", false, 2);
     assert_eq!(e.held_count(), 0);
-    let ups = e.backend().log.iter().filter(|c| matches!(c, Cmd::KeyUp { .. })).count();
+    let ups = e
+        .backend()
+        .log
+        .iter()
+        .filter(|c| matches!(c, Cmd::KeyUp { .. }))
+        .count();
     assert_eq!(ups, 1);
 }
 
 #[test]
 fn modifiers_wrap_key() {
-    let out = Output::Key { key: "R".into(), modifiers: vec!["LCTRL".into()] };
+    let out = Output::Key {
+        key: "R".into(),
+        modifiers: vec!["LCTRL".into()],
+    };
     let mut e = engine(vec![bind("QS", vec![out], PressMode::Hold)]);
     e.handle_button("QS", true, 0);
     e.handle_button("QS", false, 1);
     let log = &e.backend().log;
-    assert_eq!(log[0], Cmd::KeyDown { vk: 0xA2, extended: false });
-    assert_eq!(log[1], Cmd::KeyDown { vk: 0x52, extended: false });
-    assert_eq!(log[2], Cmd::KeyUp { vk: 0x52, extended: false });
-    assert_eq!(log[3], Cmd::KeyUp { vk: 0xA2, extended: false });
+    assert_eq!(
+        log[0],
+        Cmd::KeyDown {
+            vk: 0xA2,
+            extended: false
+        }
+    );
+    assert_eq!(
+        log[1],
+        Cmd::KeyDown {
+            vk: 0x52,
+            extended: false
+        }
+    );
+    assert_eq!(
+        log[2],
+        Cmd::KeyUp {
+            vk: 0x52,
+            extended: false
+        }
+    );
+    assert_eq!(
+        log[3],
+        Cmd::KeyUp {
+            vk: 0xA2,
+            extended: false
+        }
+    );
 }
 
 #[test]
@@ -158,7 +199,13 @@ fn stick_to_mouse_moves_over_time() {
         .backend()
         .log
         .iter()
-        .map(|c| if let Cmd::MouseMove { dx, .. } = c { *dx } else { 0 })
+        .map(|c| {
+            if let Cmd::MouseMove { dx, .. } = c {
+                *dx
+            } else {
+                0
+            }
+        })
         .sum();
     assert!(moved > 0, "mouse should have moved right, got {moved}");
     e.handle_axis("LOOK", 0.0, 0.0);
@@ -184,7 +231,13 @@ fn motion_accumulates_fractions() {
 fn release_all_clears_everything_and_disable_blocks_input() {
     let mut e = engine(vec![
         bind("JUMP", vec![key("SPACE")], PressMode::Hold),
-        bind("FIRE", vec![Output::Mouse { button: MouseButton::Left }], PressMode::Hold),
+        bind(
+            "FIRE",
+            vec![Output::Mouse {
+                button: MouseButton::Left,
+            }],
+            PressMode::Hold,
+        ),
     ]);
     e.handle_button("JUMP", true, 0);
     e.handle_button("FIRE", true, 0);
@@ -212,19 +265,34 @@ fn drop_releases() {
     e.handle_button("JUMP", true, 0);
     // Can't inspect after drop; verify release_all equivalent via set_enabled path above.
     e.release_all();
-    assert!(e.backend().log.contains(&Cmd::KeyUp { vk: SPACE, extended: false }));
+    assert!(e.backend().log.contains(&Cmd::KeyUp {
+        vk: SPACE,
+        extended: false
+    }));
 }
 
 #[test]
 fn trigger_digital_and_pad() {
     let mut e = engine(vec![
         bind("BRAKE", vec![key("S")], PressMode::Hold),
-        bind("LTRIG", vec![Output::PadButton { button: GamepadButton::Lt }], PressMode::Hold),
+        bind(
+            "LTRIG",
+            vec![Output::PadButton {
+                button: GamepadButton::Lt,
+            }],
+            PressMode::Hold,
+        ),
     ]);
     e.handle_trigger("BRAKE", 0.8, 0);
     assert_eq!(e.held_count(), 1);
     e.handle_trigger("BRAKE", 0.2, 1);
     assert_eq!(e.held_count(), 0);
     e.handle_trigger("LTRIG", 0.7, 2);
-    assert_eq!(e.backend().log.last(), Some(&Cmd::PadTrigger { right: false, value: 0.7 }));
+    assert_eq!(
+        e.backend().log.last(),
+        Some(&Cmd::PadTrigger {
+            right: false,
+            value: 0.7
+        })
+    );
 }

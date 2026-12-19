@@ -23,9 +23,14 @@ pub const DEFAULT_WIZARD_ACTIONS: &[(&str, &str, ControlType)] = &[
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WizardStep {
     /// Waiting for the user to press the key for `action`.
-    AwaitKey { action: String },
+    AwaitKey {
+        action: String,
+    },
     /// A key arrived; user must confirm or retry.
-    Confirm { action: String, key: String },
+    Confirm {
+        action: String,
+        key: String,
+    },
     Done,
 }
 
@@ -48,14 +53,22 @@ impl KeyCaptureWizard {
             .iter()
             .map(|(i, n, c)| (i.to_string(), n.to_string(), *c))
             .collect();
-        KeyCaptureWizard { profile, queue, idx: 0, pending: None }
+        KeyCaptureWizard {
+            profile,
+            queue,
+            idx: 0,
+            pending: None,
+        }
     }
 
     pub fn step(&self) -> WizardStep {
         match self.queue.get(self.idx) {
             None => WizardStep::Done,
             Some((id, _, _)) => match &self.pending {
-                Some(k) => WizardStep::Confirm { action: id.clone(), key: k.clone() },
+                Some(k) => WizardStep::Confirm {
+                    action: id.clone(),
+                    key: k.clone(),
+                },
                 None => WizardStep::AwaitKey { action: id.clone() },
             },
         }
@@ -91,8 +104,12 @@ impl KeyCaptureWizard {
 
     /// User confirmed. Only now is the binding created.
     pub fn confirm(&mut self) {
-        let Some(key) = self.pending.take() else { return };
-        let Some((id, name, ctype)) = self.queue.get(self.idx).cloned() else { return };
+        let Some(key) = self.pending.take() else {
+            return;
+        };
+        let Some((id, name, ctype)) = self.queue.get(self.idx).cloned() else {
+            return;
+        };
         self.profile.actions.push(Action {
             id: id.clone(),
             display_name: name,
@@ -101,7 +118,10 @@ impl KeyCaptureWizard {
         });
         self.profile.bindings.push(Binding {
             action: id,
-            outputs: vec![Output::Key { key, modifiers: vec![] }],
+            outputs: vec![Output::Key {
+                key,
+                modifiers: vec![],
+            }],
             mode: PressMode::Hold,
             source: DetectionSource::UserConfirmed,
             confidence: Confidence::Verified,
@@ -112,13 +132,18 @@ impl KeyCaptureWizard {
 
     /// Special handling for the MOVE stick: user confirms WASD (or arrows) in one go.
     pub fn confirm_move_keys(&mut self, up: &str, down: &str, left: &str, right: &str) -> bool {
-        let Some((id, name, ctype)) = self.queue.get(self.idx).cloned() else { return false };
+        let Some((id, name, ctype)) = self.queue.get(self.idx).cloned() else {
+            return false;
+        };
         if id != "MOVE" {
             return false;
         }
-        let (Some(u), Some(d), Some(l), Some(r)) =
-            (normalize_key(up), normalize_key(down), normalize_key(left), normalize_key(right))
-        else {
+        let (Some(u), Some(d), Some(l), Some(r)) = (
+            normalize_key(up),
+            normalize_key(down),
+            normalize_key(left),
+            normalize_key(right),
+        ) else {
             return false;
         };
         self.profile.actions.push(Action {
@@ -129,7 +154,13 @@ impl KeyCaptureWizard {
         });
         self.profile.bindings.push(Binding {
             action: id,
-            outputs: vec![Output::StickKeys { up: u, down: d, left: l, right: r, threshold: 0.4 }],
+            outputs: vec![Output::StickKeys {
+                up: u,
+                down: d,
+                left: l,
+                right: r,
+                threshold: 0.4,
+            }],
             mode: PressMode::Hold,
             source: DetectionSource::UserConfirmed,
             confidence: Confidence::Verified,
@@ -153,12 +184,28 @@ mod tests {
     #[test]
     fn wizard_flow() {
         let mut w = KeyCaptureWizard::new("demo", "Demo", Some("demo.exe"));
-        assert_eq!(w.step(), WizardStep::AwaitKey { action: "MOVE".into() });
+        assert_eq!(
+            w.step(),
+            WizardStep::AwaitKey {
+                action: "MOVE".into()
+            }
+        );
         assert!(w.confirm_move_keys("w", "s", "a", "d"));
-        assert_eq!(w.step(), WizardStep::AwaitKey { action: "JUMP".into() });
+        assert_eq!(
+            w.step(),
+            WizardStep::AwaitKey {
+                action: "JUMP".into()
+            }
+        );
         assert!(!w.on_key("???")); // unknown key rejected
         assert!(w.on_key("space"));
-        assert_eq!(w.step(), WizardStep::Confirm { action: "JUMP".into(), key: "SPACE".into() });
+        assert_eq!(
+            w.step(),
+            WizardStep::Confirm {
+                action: "JUMP".into(),
+                key: "SPACE".into()
+            }
+        );
         w.retry();
         assert!(w.on_key("Spacebar"));
         w.confirm();
