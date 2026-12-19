@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "profile_id": "generic-racing",
+  "game_name": "Generic Racing",
+  "process_names": [],
+  "executable_paths": [],
+  "profile_version": 1,
+  "input_mode": "keyboard_mouse",
+  "actions": [
+    {
+      "id": "STEER",
+      "display_name": "Steer",
+      "control_type": "stick"
+    },
+    {
+      "id": "ACCELERATE",
+      "display_name": "Accelerate",
+      "control_type": "trigger"
+    },
+    {
+      "id": "BRAKE",
+      "display_name": "Brake",
+      "control_type": "trigger"
+    },
+    {
+      "id": "HANDBRAKE",
+      "display_name": "Handbrake",
+      "control_type": "button"
+    }
+  ],
+  "bindings": [
+    {
+      "action": "STEER",
+      "outputs": [
+        {
+          "type": "stick_keys",
+          "up": "W",
+          "down": "S",
+          "left": "A",
+          "right": "D",
+          "threshold": 0.4
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "ACCELERATE",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "W",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "BRAKE",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "S",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "HANDBRAKE",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    }
+  ],
+  "sensitivity": 1.0,
+  "deadzone": 0.12,
+  "detection_source": "builtin_database"
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "profile_id": "generic-wasd-shooter",
+  "game_name": "Generic WASD Shooter",
+  "process_names": [],
+  "executable_paths": [],
+  "profile_version": 1,
+  "input_mode": "keyboard_mouse",
+  "actions": [
+    {
+      "id": "MOVE",
+      "display_name": "Move",
+      "control_type": "stick"
+    },
+    {
+      "id": "JUMP",
+      "display_name": "Jump",
+      "control_type": "button"
+    },
+    {
+      "id": "SPRINT",
+      "display_name": "Sprint",
+      "control_type": "button"
+    },
+    {
+      "id": "INTERACT",
+      "display_name": "Interact",
+      "control_type": "button"
+    },
+    {
+      "id": "FIRE",
+      "display_name": "Fire",
+      "control_type": "button"
+    }
+  ],
+  "bindings": [
+    {
+      "action": "MOVE",
+      "outputs": [
+        {
+          "type": "stick_keys",
+          "up": "W",
+          "down": "S",
+          "left": "A",
+          "right": "D",
+          "threshold": 0.4
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "JUMP",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "SPRINT",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "LSHIFT",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "INTERACT",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "E",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "FIRE",
+      "outputs": [
+        {
+          "type": "mouse",
+          "button": "left"
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    }
+  ],
+  "sensitivity": 1.0,
+  "deadzone": 0.12,
+  "detection_source": "builtin_database"
+}
