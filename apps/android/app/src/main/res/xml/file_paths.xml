@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Updater.kt downloads the APK into this cache subfolder before handing
+         it to the system installer via this FileProvider. -->
+    <cache-path name="updates" path="updates/" />
+</paths>

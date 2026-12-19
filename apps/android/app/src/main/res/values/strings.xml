@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Universal Gamepad</string>
+    <string name="connect_title">Connect to PC</string>
+    <string name="connect_scan_qr">Scan QR code</string>
+    <string name="connect_manual_entry">Enter details manually</string>
+    <string name="connect_connecting">Connecting…</string>
+    <string name="connect_connected">Connected to %1$s</string>
+    <string name="connect_rejected">Connection refused: %1$s</string>
+    <string name="connect_reconnecting">Reconnecting…</string>
+    <string name="controller_title">Controller</string>
+    <string name="games_title">Games</string>
+    <string name="editor_title">Layout Editor</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_theme">Dark theme</string>
+    <string name="settings_update_channel">Update channel</string>
+</resources>

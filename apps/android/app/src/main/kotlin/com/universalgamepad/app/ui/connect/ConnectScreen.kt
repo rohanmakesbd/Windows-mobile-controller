@@ -1,0 +1,152 @@
+package com.universalgamepad.app.ui.connect
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import com.universalgamepad.app.net.ConnectionPhase
+
+@Composable
+fun ConnectScreen(
+    viewModel: ConnectViewModel,
+    onConnected: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val state by viewModel.connectionState.collectAsState()
+    var showManualEntry by remember { mutableStateOf(false) }
+    var entry by remember { mutableStateOf(ManualEntry()) }
+
+    val qrLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        viewModel.onQrScanned(result.contents)
+    }
+
+    LaunchedEffect(state.phase) {
+        if (state.phase == ConnectionPhase.CONNECTED) onConnected()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Connect to PC") },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                    }
+                },
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (state.phase) {
+                ConnectionPhase.CONNECTING -> Text("Connecting…")
+                ConnectionPhase.RECONNECTING -> Text("Reconnecting…")
+                ConnectionPhase.REJECTED -> Text(
+                    "Connection refused" + (state.rejectReason?.let { ": $it" } ?: "")
+                )
+                else -> {}
+            }
+
+            Button(
+                onClick = {
+                    val options = ScanOptions()
+                        .setOrientationLocked(false)
+                        .setBeepEnabled(true)
+                        .setPrompt("Point the camera at the QR code shown on your PC")
+                    qrLauncher.launch(options)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Scan QR code")
+            }
+
+            Button(
+                onClick = { showManualEntry = !showManualEntry },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (showManualEntry) "Hide manual entry" else "Enter details manually")
+            }
+
+            if (showManualEntry) {
+                OutlinedTextField(
+                    value = entry.host, onValueChange = { entry = entry.copy(host = it) },
+                    label = { Text("PC's IP address") }, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = entry.port, onValueChange = { entry = entry.copy(port = it) },
+                    label = { Text("Port (shown on PC, usually 47615)") }, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = entry.fingerprint, onValueChange = { entry = entry.copy(fingerprint = it) },
+                    label = { Text("Fingerprint (fp=... on PC screen)") }, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = entry.token, onValueChange = { entry = entry.copy(token = it) },
+                    label = { Text("One-time code (tok=... on PC screen)") }, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = entry.name, onValueChange = { entry = entry.copy(name = it) },
+                    label = { Text("PC's name (optional)") }, modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        viewModel.updateManualEntry(entry)
+                        viewModel.connectManually()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Connect") }
+            }
+
+            val known = viewModel.knownPcs()
+            if (known.isNotEmpty()) {
+                Text("Previously paired PCs")
+                LazyColumn {
+                    items(known) { pc ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(pc.name.ifBlank { pc.host })
+                                Text(pc.host, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                                Button(onClick = { viewModel.reconnectTo(pc) }) {
+                                    Text("Reconnect")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
