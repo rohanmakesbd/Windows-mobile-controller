@@ -15,14 +15,33 @@ pub mod win;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cmd {
-    KeyDown { vk: u16, extended: bool },
-    KeyUp { vk: u16, extended: bool },
+    KeyDown {
+        vk: u16,
+        extended: bool,
+    },
+    KeyUp {
+        vk: u16,
+        extended: bool,
+    },
     MouseDown(MouseButton),
     MouseUp(MouseButton),
-    MouseMove { dx: i32, dy: i32 },
-    PadButton { button: GamepadButton, pressed: bool },
-    PadStick { stick: GamepadStick, x: f32, y: f32 },
-    PadTrigger { right: bool, value: f32 },
+    MouseMove {
+        dx: i32,
+        dy: i32,
+    },
+    PadButton {
+        button: GamepadButton,
+        pressed: bool,
+    },
+    PadStick {
+        stick: GamepadStick,
+        x: f32,
+        y: f32,
+    },
+    PadTrigger {
+        right: bool,
+        value: f32,
+    },
 }
 
 /// Something that can deliver [`Cmd`]s to the OS (or a test log).
@@ -142,7 +161,9 @@ impl<B: Backend> Engine<B> {
     // ---- low level, refcounted -------------------------------------------------
 
     fn key_down(&mut self, name: &str) {
-        let Some((vk, ext)) = vk_for(name) else { return };
+        let Some((vk, ext)) = vk_for(name) else {
+            return;
+        };
         let c = self.keys.entry((vk, ext)).or_insert(0);
         *c += 1;
         if *c == 1 {
@@ -151,7 +172,9 @@ impl<B: Backend> Engine<B> {
     }
 
     fn key_up(&mut self, name: &str) {
-        let Some((vk, ext)) = vk_for(name) else { return };
+        let Some((vk, ext)) = vk_for(name) else {
+            return;
+        };
         if let Some(c) = self.keys.get_mut(&(vk, ext)) {
             *c -= 1;
             if *c == 0 {
@@ -183,7 +206,10 @@ impl<B: Backend> Engine<B> {
         let c = self.pad.entry(b).or_insert(0);
         *c += 1;
         if *c == 1 {
-            self.backend.send(Cmd::PadButton { button: b, pressed: true });
+            self.backend.send(Cmd::PadButton {
+                button: b,
+                pressed: true,
+            });
         }
     }
 
@@ -192,7 +218,10 @@ impl<B: Backend> Engine<B> {
             *c -= 1;
             if *c == 0 {
                 self.pad.remove(&b);
-                self.backend.send(Cmd::PadButton { button: b, pressed: false });
+                self.backend.send(Cmd::PadButton {
+                    button: b,
+                    pressed: false,
+                });
             }
         }
     }
@@ -240,7 +269,9 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
-        let Some((outs, mode, repeat_ms)) = self.outputs_of(action) else { return };
+        let Some((outs, mode, repeat_ms)) = self.outputs_of(action) else {
+            return;
+        };
         match mode {
             PressMode::Hold => {
                 if pressed {
@@ -274,7 +305,11 @@ impl<B: Backend> Engine<B> {
                         self.press_outputs(&outs);
                         self.repeats.insert(
                             action.to_string(),
-                            Repeat { down: true, next: now + half, half },
+                            Repeat {
+                                down: true,
+                                next: now + half,
+                                half,
+                            },
                         );
                     }
                 } else if let Some(r) = self.repeats.remove(action) {
@@ -291,12 +326,20 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
-        let Some((outs, _, _)) = self.outputs_of(action) else { return };
+        let Some((outs, _, _)) = self.outputs_of(action) else {
+            return;
+        };
         let dz = self.profile.as_ref().map(|p| p.deadzone).unwrap_or(0.12);
         let (x, y) = apply_deadzone(x, y, dz);
         for o in outs {
             match o {
-                Output::StickKeys { up, down, left, right, threshold } => {
+                Output::StickKeys {
+                    up,
+                    down,
+                    left,
+                    right,
+                    threshold,
+                } => {
                     let want = [y > threshold, y < -threshold, x < -threshold, x > threshold];
                     let have = self.stick_keys.get(action).copied().unwrap_or([false; 4]);
                     let names = [&up, &down, &left, &right];
@@ -338,7 +381,9 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
-        let Some((outs, _, _)) = self.outputs_of(action) else { return };
+        let Some((outs, _, _)) = self.outputs_of(action) else {
+            return;
+        };
         let psens = self.profile.as_ref().map(|p| p.sensitivity).unwrap_or(1.0);
         for o in outs {
             if let Output::MouseMove { sensitivity } = o {
@@ -354,17 +399,25 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
-        let Some((outs, _, _)) = self.outputs_of(action) else { return };
+        let Some((outs, _, _)) = self.outputs_of(action) else {
+            return;
+        };
         let v = value.clamp(0.0, 1.0);
         let mut digital = false;
         for o in &outs {
             match o {
-                Output::PadButton { button: GamepadButton::Lt } => {
-                    self.backend.send(Cmd::PadTrigger { right: false, value: v })
-                }
-                Output::PadButton { button: GamepadButton::Rt } => {
-                    self.backend.send(Cmd::PadTrigger { right: true, value: v })
-                }
+                Output::PadButton {
+                    button: GamepadButton::Lt,
+                } => self.backend.send(Cmd::PadTrigger {
+                    right: false,
+                    value: v,
+                }),
+                Output::PadButton {
+                    button: GamepadButton::Rt,
+                } => self.backend.send(Cmd::PadTrigger {
+                    right: true,
+                    value: v,
+                }),
                 _ => digital = true,
             }
         }
@@ -404,7 +457,9 @@ impl<B: Backend> Engine<B> {
         // repeats
         let names: Vec<String> = self.repeats.keys().cloned().collect();
         for a in names {
-            let Some((outs, _, _)) = self.outputs_of(&a) else { continue };
+            let Some((outs, _, _)) = self.outputs_of(&a) else {
+                continue;
+            };
             let toggle = {
                 let r = self.repeats.get_mut(&a).unwrap();
                 if now >= r.next {
@@ -430,8 +485,11 @@ impl<B: Backend> Engine<B> {
         self.last_tick = Some(now);
         if dt > 0.0 && !self.mouse_vec.is_empty() {
             let psens = self.profile.as_ref().map(|p| p.sensitivity).unwrap_or(1.0);
-            let vecs: Vec<(String, (f32, f32))> =
-                self.mouse_vec.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let vecs: Vec<(String, (f32, f32))> = self
+                .mouse_vec
+                .iter()
+                .map(|(k, v)| (k.clone(), *v))
+                .collect();
             for (a, (x, y)) in vecs {
                 let sens = self
                     .outputs_of(&a)
@@ -462,11 +520,18 @@ impl<B: Backend> Engine<B> {
         }
         let pad: Vec<GamepadButton> = self.pad.keys().copied().collect();
         for b in pad {
-            self.backend.send(Cmd::PadButton { button: b, pressed: false });
+            self.backend.send(Cmd::PadButton {
+                button: b,
+                pressed: false,
+            });
         }
         let sticks: Vec<GamepadStick> = self.pad_sticks.iter().copied().collect();
         for s in sticks {
-            self.backend.send(Cmd::PadStick { stick: s, x: 0.0, y: 0.0 });
+            self.backend.send(Cmd::PadStick {
+                stick: s,
+                x: 0.0,
+                y: 0.0,
+            });
         }
         self.keys.clear();
         self.mouse.clear();

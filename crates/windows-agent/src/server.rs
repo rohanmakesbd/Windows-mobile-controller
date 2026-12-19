@@ -1,0 +1,118 @@
+//! TLS TCP server, engine ticker and foreground-window poller.
+
+use crate::agent::Agent;
+use crate::session::Session;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::task::JoinHandle;
+use tokio_rustls::TlsAcceptor;
+use ug_input_keyboard::Backend;
+use ug_protocol::{decode, encode, ClientMsg, ServerMsg, MAX_LINE_BYTES};
+
+/// No message from an authenticated phone for this long = connection is dead.
+pub const IDLE_TIMEOUT: Duration = Duration::from_secs(3);
+const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
+
+pub async fn serve<B: Backend + 'static>(
+    agent: Arc<Agent<B>>,
+    listener: TcpListener,
+    acceptor: TlsAcceptor,
+) {
+    loop {
+        let Ok((stream, _addr)) = listener.accept().await else {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            continue;
+        };
+        let (agent, acceptor) = (agent.clone(), acceptor.clone());
+        tokio::spawn(async move { handle_conn(agent, stream, acceptor).await });
+    }
+}
+
+async fn handle_conn<B: Backend + 'static>(
+    agent: Arc<Agent<B>>,
+    stream: TcpStream,
+    acceptor: TlsAcceptor,
+) {
+    let _ = stream.set_nodelay(true);
+    let Ok(Ok(tls)) = tokio::time::timeout(HELLO_TIMEOUT, acceptor.accept(stream)).await else {
+        return;
+    };
+    let (rd, mut wr) = tokio::io::split(tls);
+    let mut rd = BufReader::new(rd);
+    let mut session = Session::new(agent);
+    let mut buf = String::new();
+    loop {
+        buf.clear();
+        let limit = if session.authed() {
+            IDLE_TIMEOUT
+        } else {
+            HELLO_TIMEOUT
+        };
+        let read = tokio::time::timeout(
+            limit,
+            (&mut rd)
+                .take(MAX_LINE_BYTES as u64 + 1)
+                .read_line(&mut buf),
+        )
+        .await;
+        match read {
+            Ok(Ok(n)) if n > 0 && buf.ends_with('\n') => {}
+            _ => break, // timeout, EOF, I/O error or oversized line
+        }
+        let msg = match decode::<ClientMsg>(&buf) {
+            Ok(m) => m,
+            Err(_) => {
+                let e = ServerMsg::Error {
+                    code: "bad_message".into(),
+                    message: "invalid json".into(),
+                };
+                let _ = wr.write_all(encode(&e).as_bytes()).await;
+                if !session.authed() {
+                    break;
+                }
+                continue;
+            }
+        };
+        let out = session.handle(msg);
+        for r in &out.replies {
+            if wr.write_all(encode(r).as_bytes()).await.is_err() {
+                break;
+            }
+        }
+        let _ = wr.flush().await;
+        if out.close {
+            break;
+        }
+    }
+    let _ = wr.shutdown().await;
+    // `session` drops here: release_all + free the phone slot.
+}
+
+/// Drives time-based input (tap release, turbo, stick->mouse) every 5 ms.
+pub fn spawn_ticker<B: Backend + 'static>(agent: Arc<Agent<B>>) -> JoinHandle<()> {
+    tokio::spawn(async move {
+        let mut iv = tokio::time::interval(Duration::from_millis(5));
+        iv.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            iv.tick().await;
+            let now = agent.now_ms();
+            agent.engine.lock().unwrap().tick(now);
+        }
+    })
+}
+
+/// Polls the foreground window once a second and auto-switches profiles.
+pub fn spawn_detector<B: Backend + 'static>(agent: Arc<Agent<B>>) -> JoinHandle<()> {
+    tokio::spawn(async move {
+        let mut iv = tokio::time::interval(Duration::from_secs(1));
+        loop {
+            iv.tick().await;
+            let fg = crate::detect::foreground_process();
+            if let Some(id) = agent.on_foreground(fg.as_ref().map(|f| f.process_name.as_str())) {
+                eprintln!("auto-selected profile: {id}");
+            }
+        }
+    })
+}

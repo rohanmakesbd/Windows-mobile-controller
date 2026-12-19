@@ -127,7 +127,10 @@ pub fn vk_for(name: &str) -> Option<(u16, bool)> {
         // VK codes for '0'-'9' and 'A'-'Z' equal their ASCII codes.
         return Some((n.as_bytes()[0] as u16, false));
     }
-    TABLE.iter().find(|(k, _, _)| *k == n).map(|(_, vk, ext)| (*vk, *ext))
+    TABLE
+        .iter()
+        .find(|(k, _, _)| *k == n)
+        .map(|(_, vk, ext)| (*vk, *ext))
 }
 
 /// True if `name` is a key this build can send.

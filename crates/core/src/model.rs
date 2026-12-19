@@ -74,7 +74,9 @@ pub enum Output {
         #[serde(default)]
         modifiers: Vec<String>,
     },
-    Mouse { button: MouseButton },
+    Mouse {
+        button: MouseButton,
+    },
     /// Analog 2-axis control drives four keys (classic WASD).
     StickKeys {
         up: String,
@@ -90,9 +92,13 @@ pub enum Output {
         sensitivity: f32,
     },
     /// Native gamepad button (needs a gamepad backend; see input-gamepad).
-    PadButton { button: GamepadButton },
+    PadButton {
+        button: GamepadButton,
+    },
     /// Native gamepad stick.
-    PadStick { stick: GamepadStick },
+    PadStick {
+        stick: GamepadStick,
+    },
 }
 
 fn default_threshold() -> f32 {
@@ -251,7 +257,11 @@ impl Profile {
 
     /// Insert or replace the binding for an action (used by the key capture wizard).
     pub fn set_binding(&mut self, binding: Binding) {
-        if let Some(slot) = self.bindings.iter_mut().find(|b| b.action == binding.action) {
+        if let Some(slot) = self
+            .bindings
+            .iter_mut()
+            .find(|b| b.action == binding.action)
+        {
             *slot = binding;
         } else {
             self.bindings.push(binding);

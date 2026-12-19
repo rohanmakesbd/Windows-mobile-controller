@@ -34,20 +34,48 @@ pub enum ClientMsg {
         secret: String,
     },
     /// Digital control (button / d-pad direction).
-    Button { seq: u64, action: String, state: ButtonState },
+    Button {
+        seq: u64,
+        action: String,
+        state: ButtonState,
+    },
     /// Analog 2-axis control, each axis in -1.0..=1.0 (stick, camera pad).
-    Axis { seq: u64, action: String, x: f32, y: f32 },
+    Axis {
+        seq: u64,
+        action: String,
+        x: f32,
+        y: f32,
+    },
     /// Relative motion, e.g. touchpad / gyro delta (pixels or counts).
-    Motion { seq: u64, action: String, dx: f32, dy: f32 },
+    Motion {
+        seq: u64,
+        action: String,
+        dx: f32,
+        dy: f32,
+    },
     /// Analog 1-axis (trigger) 0.0..=1.0.
-    Trigger { seq: u64, action: String, value: f32 },
-    Ping { seq: u64, ts: u64 },
+    Trigger {
+        seq: u64,
+        action: String,
+        value: f32,
+    },
+    Ping {
+        seq: u64,
+        ts: u64,
+    },
     /// Ask the agent to switch profile (manual game selection).
-    SelectProfile { seq: u64, profile_id: String },
+    SelectProfile {
+        seq: u64,
+        profile_id: String,
+    },
     /// Phone requests the list of profiles / current status.
-    GetStatus { seq: u64 },
+    GetStatus {
+        seq: u64,
+    },
     /// Phone is going away (screen off, app closed): release everything.
-    ReleaseAll { seq: u64 },
+    ReleaseAll {
+        seq: u64,
+    },
     Bye,
 }
 
@@ -81,7 +109,10 @@ pub enum ServerMsg {
         /// Long-lived per-device secret, only set when pairing succeeded with a token.
         device_secret: Option<String>,
     },
-    Pong { seq: u64, ts: u64 },
+    Pong {
+        seq: u64,
+        ts: u64,
+    },
     Status {
         active_game: Option<String>,
         active_profile: Option<String>,
@@ -89,7 +120,10 @@ pub enum ServerMsg {
         /// `false` while the emergency stop is engaged.
         input_enabled: bool,
     },
-    Error { code: String, message: String },
+    Error {
+        code: String,
+        message: String,
+    },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -243,11 +277,20 @@ mod tests {
 
     #[test]
     fn roundtrip_messages() {
-        let m = ClientMsg::Button { seq: 7, action: "JUMP".into(), state: ButtonState::Press };
+        let m = ClientMsg::Button {
+            seq: 7,
+            action: "JUMP".into(),
+            state: ButtonState::Press,
+        };
         let line = encode(&m);
         assert!(line.ends_with('\n'));
         assert_eq!(decode::<ClientMsg>(&line).unwrap(), m);
-        let a = ClientMsg::Axis { seq: 8, action: "MOVE".into(), x: 0.5, y: -1.0 };
+        let a = ClientMsg::Axis {
+            seq: 8,
+            action: "MOVE".into(),
+            x: 0.5,
+            y: -1.0,
+        };
         assert_eq!(decode::<ClientMsg>(&encode(&a)).unwrap(), a);
     }
 
@@ -255,7 +298,10 @@ mod tests {
     fn rejects_garbage_and_oversize() {
         assert!(decode::<ClientMsg>("not json").is_err());
         let big = "x".repeat(MAX_LINE_BYTES + 1);
-        assert!(matches!(decode::<ClientMsg>(&big), Err(ProtocolError::TooLong)));
+        assert!(matches!(
+            decode::<ClientMsg>(&big),
+            Err(ProtocolError::TooLong)
+        ));
     }
 
     #[test]

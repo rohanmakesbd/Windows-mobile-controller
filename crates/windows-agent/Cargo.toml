@@ -4,4 +4,31 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "ug_agent"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ug-agent"
+path = "src/main.rs"
+
 [dependencies]
+ug-core.workspace = true
+ug-protocol.workspace = true
+ug-input-keyboard.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "macros", "sync", "signal"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+sha2 = "0.10"
+getrandom = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }

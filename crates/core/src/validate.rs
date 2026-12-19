@@ -81,7 +81,13 @@ pub fn validate_profile(p: &Profile) -> Result<(), ValidationError> {
                         }
                     }
                 }
-                Output::StickKeys { up, down, left, right, threshold } => {
+                Output::StickKeys {
+                    up,
+                    down,
+                    left,
+                    right,
+                    threshold,
+                } => {
                     for k in [up, down, left, right] {
                         if !is_valid_key(k) {
                             return Err(bad(k));
@@ -141,7 +147,10 @@ mod tests {
         });
         p.bindings.push(Binding {
             action: "JUMP".into(),
-            outputs: vec![Output::Key { key: "SPACE".into(), modifiers: vec![] }],
+            outputs: vec![Output::Key {
+                key: "SPACE".into(),
+                modifiers: vec![],
+            }],
             mode: PressMode::Hold,
             source: DetectionSource::UserConfirmed,
             confidence: Confidence::Verified,
@@ -159,23 +168,43 @@ mod tests {
     fn rejects_unknown_action_and_bad_key() {
         let mut p = base();
         p.bindings[0].action = "FLY".into();
-        assert_eq!(validate_profile(&p), Err(ValidationError::UnknownAction("FLY".into())));
+        assert_eq!(
+            validate_profile(&p),
+            Err(ValidationError::UnknownAction("FLY".into()))
+        );
         let mut p = base();
-        p.bindings[0].outputs = vec![Output::Key { key: "BOGUS".into(), modifiers: vec![] }];
-        assert!(matches!(validate_profile(&p), Err(ValidationError::InvalidKey { .. })));
+        p.bindings[0].outputs = vec![Output::Key {
+            key: "BOGUS".into(),
+            modifiers: vec![],
+        }];
+        assert!(matches!(
+            validate_profile(&p),
+            Err(ValidationError::InvalidKey { .. })
+        ));
     }
 
     #[test]
     fn rejects_duplicates_bad_ids_and_mode_mismatch() {
         let mut p = base();
         p.actions.push(p.actions[0].clone());
-        assert!(matches!(validate_profile(&p), Err(ValidationError::DuplicateAction(_))));
+        assert!(matches!(
+            validate_profile(&p),
+            Err(ValidationError::DuplicateAction(_))
+        ));
         let mut p = base();
         p.actions[0].id = "jump".into();
-        assert!(matches!(validate_profile(&p), Err(ValidationError::BadActionId(_))));
+        assert!(matches!(
+            validate_profile(&p),
+            Err(ValidationError::BadActionId(_))
+        ));
         let mut p = base();
-        p.bindings[0].outputs = vec![Output::PadButton { button: GamepadButton::A }];
-        assert!(matches!(validate_profile(&p), Err(ValidationError::ModeMismatch(_))));
+        p.bindings[0].outputs = vec![Output::PadButton {
+            button: GamepadButton::A,
+        }];
+        assert!(matches!(
+            validate_profile(&p),
+            Err(ValidationError::ModeMismatch(_))
+        ));
         p.input_mode = InputMode::Hybrid;
         assert_eq!(validate_profile(&p), Ok(()));
     }
