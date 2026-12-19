@@ -1,0 +1,290 @@
+//! Versioned wire protocol between the Android client and the Windows agent.
+//!
+//! Transport: one TLS-protected TCP connection, newline-delimited JSON
+//! (one message per line). Input events travel on the same connection with
+//! TCP_NODELAY set; every message after `Hello` carries a strictly increasing
+//! sequence number so stale/replayed messages can be dropped.
+
+use serde::{Deserialize, Serialize};
+
+pub const PROTOCOL_VERSION: u32 = 1;
+/// Oldest client protocol version the agent still accepts.
+pub const MIN_PROTOCOL_VERSION: u32 = 1;
+pub const DEFAULT_PORT: u16 = 47615;
+/// Lines longer than this are rejected (DoS guard).
+pub const MAX_LINE_BYTES: usize = 64 * 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ButtonState {
+    Press,
+    Release,
+}
+
+/// Messages sent by the phone.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t", rename_all = "snake_case")]
+pub enum ClientMsg {
+    Hello {
+        protocol_version: u32,
+        device_id: String,
+        device_name: String,
+        /// One-time pairing token from the QR code (first connection) or the
+        /// long-lived device secret returned by `HelloAck` (reconnect).
+        secret: String,
+    },
+    /// Digital control (button / d-pad direction).
+    Button { seq: u64, action: String, state: ButtonState },
+    /// Analog 2-axis control, each axis in -1.0..=1.0 (stick, camera pad).
+    Axis { seq: u64, action: String, x: f32, y: f32 },
+    /// Relative motion, e.g. touchpad / gyro delta (pixels or counts).
+    Motion { seq: u64, action: String, dx: f32, dy: f32 },
+    /// Analog 1-axis (trigger) 0.0..=1.0.
+    Trigger { seq: u64, action: String, value: f32 },
+    Ping { seq: u64, ts: u64 },
+    /// Ask the agent to switch profile (manual game selection).
+    SelectProfile { seq: u64, profile_id: String },
+    /// Phone requests the list of profiles / current status.
+    GetStatus { seq: u64 },
+    /// Phone is going away (screen off, app closed): release everything.
+    ReleaseAll { seq: u64 },
+    Bye,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProfileSummary {
+    pub profile_id: String,
+    pub game_name: String,
+    pub input_mode: String,
+    /// "verified" | "suggested" | "needs_verification" (never "detected" unless verified)
+    pub confidence: String,
+    pub actions: Vec<ActionSummary>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ActionSummary {
+    pub id: String,
+    pub display_name: String,
+    pub control_type: String,
+}
+
+/// Messages sent by the agent.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t", rename_all = "snake_case")]
+pub enum ServerMsg {
+    HelloAck {
+        accepted: bool,
+        protocol_version: u32,
+        reason: Option<String>,
+        session_id: Option<String>,
+        server_name: String,
+        /// Long-lived per-device secret, only set when pairing succeeded with a token.
+        device_secret: Option<String>,
+    },
+    Pong { seq: u64, ts: u64 },
+    Status {
+        active_game: Option<String>,
+        active_profile: Option<String>,
+        profiles: Vec<ProfileSummary>,
+        /// `false` while the emergency stop is engaged.
+        input_enabled: bool,
+    },
+    Error { code: String, message: String },
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ProtocolError {
+    #[error("line too long")]
+    TooLong,
+    #[error("bad json: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("unsupported protocol version {0}")]
+    Version(u32),
+}
+
+pub fn encode<T: Serialize>(msg: &T) -> String {
+    let mut s = serde_json::to_string(msg).expect("serialisable");
+    s.push('\n');
+    s
+}
+
+pub fn decode<'a, T: Deserialize<'a>>(line: &'a str) -> Result<T, ProtocolError> {
+    if line.len() > MAX_LINE_BYTES {
+        return Err(ProtocolError::TooLong);
+    }
+    Ok(serde_json::from_str(line.trim())?)
+}
+
+impl ClientMsg {
+    /// Sequence number, if the message carries one.
+    pub fn seq(&self) -> Option<u64> {
+        match self {
+            ClientMsg::Button { seq, .. }
+            | ClientMsg::Axis { seq, .. }
+            | ClientMsg::Motion { seq, .. }
+            | ClientMsg::Trigger { seq, .. }
+            | ClientMsg::Ping { seq, .. }
+            | ClientMsg::SelectProfile { seq, .. }
+            | ClientMsg::GetStatus { seq }
+            | ClientMsg::ReleaseAll { seq } => Some(*seq),
+            ClientMsg::Hello { .. } | ClientMsg::Bye => None,
+        }
+    }
+}
+
+/// Rejects replayed / out-of-order messages. Motion deltas must not be
+/// replayed, so anything with `seq <= last` is dropped.
+#[derive(Debug, Default)]
+pub struct SeqGuard {
+    last: Option<u64>,
+}
+
+impl SeqGuard {
+    pub fn accept(&mut self, seq: u64) -> bool {
+        match self.last {
+            Some(l) if seq <= l => false,
+            _ => {
+                self.last = Some(seq);
+                true
+            }
+        }
+    }
+}
+
+pub fn check_version(v: u32) -> Result<(), ProtocolError> {
+    if (MIN_PROTOCOL_VERSION..=PROTOCOL_VERSION).contains(&v) {
+        Ok(())
+    } else {
+        Err(ProtocolError::Version(v))
+    }
+}
+
+/// QR payload: `ugp://<host>:<port>?fp=<sha256 hex of server cert>&tok=<token>&name=<pc name>`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PairingInfo {
+    pub host: String,
+    pub port: u16,
+    pub fingerprint: String,
+    pub token: String,
+    pub name: String,
+}
+
+impl PairingInfo {
+    pub fn to_uri(&self) -> String {
+        format!(
+            "ugp://{}:{}?fp={}&tok={}&name={}",
+            self.host,
+            self.port,
+            self.fingerprint,
+            self.token,
+            pct_encode(&self.name)
+        )
+    }
+
+    pub fn parse(uri: &str) -> Option<PairingInfo> {
+        let rest = uri.strip_prefix("ugp://")?;
+        let (hostport, query) = rest.split_once('?')?;
+        let (host, port) = hostport.rsplit_once(':')?;
+        let port: u16 = port.parse().ok()?;
+        let (mut fp, mut tok, mut name) = (None, None, String::new());
+        for kv in query.split('&') {
+            let (k, v) = kv.split_once('=')?;
+            match k {
+                "fp" => fp = Some(v.to_string()),
+                "tok" => tok = Some(v.to_string()),
+                "name" => name = pct_decode(v),
+                _ => {}
+            }
+        }
+        Some(PairingInfo {
+            host: host.to_string(),
+            port,
+            fingerprint: fp?,
+            token: tok?,
+            name,
+        })
+    }
+}
+
+fn pct_encode(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+fn pct_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            let hex = std::str::from_utf8(&b[i + 1..i + 3]).ok();
+            if let Some(v) = hex.and_then(|h| u8::from_str_radix(h, 16).ok()) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn roundtrip_messages() {
+        let m = ClientMsg::Button { seq: 7, action: "JUMP".into(), state: ButtonState::Press };
+        let line = encode(&m);
+        assert!(line.ends_with('\n'));
+        assert_eq!(decode::<ClientMsg>(&line).unwrap(), m);
+        let a = ClientMsg::Axis { seq: 8, action: "MOVE".into(), x: 0.5, y: -1.0 };
+        assert_eq!(decode::<ClientMsg>(&encode(&a)).unwrap(), a);
+    }
+
+    #[test]
+    fn rejects_garbage_and_oversize() {
+        assert!(decode::<ClientMsg>("not json").is_err());
+        let big = "x".repeat(MAX_LINE_BYTES + 1);
+        assert!(matches!(decode::<ClientMsg>(&big), Err(ProtocolError::TooLong)));
+    }
+
+    #[test]
+    fn seq_guard_drops_replays() {
+        let mut g = SeqGuard::default();
+        assert!(g.accept(1));
+        assert!(g.accept(5));
+        assert!(!g.accept(5));
+        assert!(!g.accept(3));
+        assert!(g.accept(6));
+    }
+
+    #[test]
+    fn version_negotiation() {
+        assert!(check_version(1).is_ok());
+        assert!(check_version(0).is_err());
+        assert!(check_version(PROTOCOL_VERSION + 1).is_err());
+    }
+
+    #[test]
+    fn pairing_uri_roundtrip() {
+        let p = PairingInfo {
+            host: "192.168.0.5".into(),
+            port: 47615,
+            fingerprint: "ab12".into(),
+            token: "tok123".into(),
+            name: "My PC & Co".into(),
+        };
+        assert_eq!(PairingInfo::parse(&p.to_uri()), Some(p));
+        assert_eq!(PairingInfo::parse("http://x"), None);
+    }
+}

@@ -1,0 +1,12 @@
+target/
+Cargo.lock.bak
+*.keystore
+*.jks
+*.pem
+*.key
+local.properties
+.gradle/
+build/
+.idea/
+node_modules/
+.env
