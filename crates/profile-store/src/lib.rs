@@ -3,7 +3,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 use thiserror::Error;
-use ug_core::Profile;
+use ug_core::{migrate_profile_json, validate_profile, Profile};
 
 const SCHEMA_VERSION: i64 = 1;
 const EXPORT_VERSION: u32 = 1;
@@ -20,6 +20,10 @@ pub enum StoreError {
     UnsupportedVersion(u32),
     #[error("profile not found: {0}")]
     NotFound(String),
+    #[error("profile id already exists: {0}")]
+    AlreadyExists(String),
+    #[error("invalid profile: {0}")]
+    Invalid(String),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -68,6 +72,7 @@ impl ProfileStore {
     }
 
     pub fn save_profile(&mut self, profile: &Profile) -> Result<(), StoreError> {
+        validate_profile(profile).map_err(|e| StoreError::Invalid(e.to_string()))?;
         let json = serde_json::to_string(profile)?;
         self.conn.execute("INSERT INTO profiles(profile_id,document) VALUES (?1,?2) ON CONFLICT(profile_id) DO UPDATE SET document=excluded.document", params![profile.profile_id, json])?;
         Ok(())
@@ -90,7 +95,7 @@ impl ProfileStore {
 
     pub fn duplicate_profile(&mut self, source: &str, new_id: &str) -> Result<Profile, StoreError> {
         let mut profile = self.get_profile(source)?.ok_or_else(|| StoreError::NotFound(source.into()))?;
-        if self.get_profile(new_id)?.is_some() { return Err(StoreError::NotFound(format!("duplicate profile id: {new_id}"))); }
+        if self.get_profile(new_id)?.is_some() { return Err(StoreError::AlreadyExists(new_id.into())); }
         profile.profile_id = new_id.into();
         profile.game_name = format!("{} (copy)", profile.game_name);
         self.save_profile(&profile)?;
@@ -115,9 +120,18 @@ impl ProfileStore {
     }
 
     pub fn import_profile(&mut self, json: &str) -> Result<Profile, StoreError> {
-        let export: ProfileExport = serde_json::from_str(json)?;
-        if export.format_version != EXPORT_VERSION { return Err(StoreError::UnsupportedVersion(export.format_version)); }
+        let mut raw: serde_json::Value = serde_json::from_str(json)?;
+        let version = raw.get("format_version").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
+        if version != EXPORT_VERSION { return Err(StoreError::UnsupportedVersion(version)); }
+        // Run the profile through schema migration + validation before it can be stored.
+        let profile_value = raw.get_mut("profile").map(serde_json::Value::take).ok_or_else(|| StoreError::Invalid("missing profile".into()))?;
+        let profile = migrate_profile_json(profile_value).map_err(StoreError::Invalid)?;
+        let layouts: Vec<Layout> = match raw.get_mut("layouts") { Some(v) => serde_json::from_value(v.take())?, None => vec![] };
+        let export = ProfileExport { format_version: version, profile, layouts };
         let id = export.profile.profile_id.clone();
+        if let Some(l) = export.layouts.iter().find(|l| l.profile_id != id) {
+            return Err(StoreError::Invalid(format!("layout {} belongs to another profile", l.layout_id)));
+        }
         let tx = self.conn.transaction()?;
         tx.execute("INSERT INTO profiles(profile_id,document) VALUES (?1,?2) ON CONFLICT(profile_id) DO UPDATE SET document=excluded.document", params![id, serde_json::to_string(&export.profile)?])?;
         for layout in &export.layouts {
@@ -129,9 +143,15 @@ impl ProfileStore {
 
     /// Consistent SQLite snapshot; destination is replaced only after backup succeeds.
     pub fn backup(&self, destination: impl AsRef<Path>) -> Result<(), StoreError> {
-        let mut backup_conn = Connection::open(destination)?;
-        let backup = rusqlite::backup::Backup::new(&self.conn, &mut backup_conn)?;
-        backup.run_to_completion(64, std::time::Duration::from_millis(10), None)?;
+        let destination = destination.as_ref();
+        let tmp = destination.with_extension("tmp");
+        let _ = fs::remove_file(&tmp);
+        {
+            let mut backup_conn = Connection::open(&tmp)?;
+            let backup = rusqlite::backup::Backup::new(&self.conn, &mut backup_conn)?;
+            backup.run_to_completion(64, std::time::Duration::from_millis(10), None)?;
+        }
+        fs::rename(&tmp, destination)?;
         Ok(())
     }
 
@@ -145,7 +165,8 @@ impl ProfileStore {
         for entry in fs::read_dir(path)? {
             let entry = entry?;
             if entry.path().extension().is_some_and(|ext| ext == "json") {
-                let profile: Profile = serde_json::from_slice(&fs::read(entry.path())?)?;
+                let value: serde_json::Value = serde_json::from_slice(&fs::read(entry.path())?)?;
+                let profile = migrate_profile_json(value).map_err(|e| StoreError::Invalid(format!("{}: {e}", entry.path().display())))?;
                 self.save_profile(&profile)?;
                 count += 1;
             }
@@ -191,5 +212,61 @@ mod tests {
         let mut other = ProfileStore::open_in_memory().unwrap();
         other.import_profile(&text).unwrap();
         assert_eq!(other.layouts_for("demo").unwrap().len(), 1);
+    }
+
+    fn demo_export() -> serde_json::Value {
+        let mut store = ProfileStore::open_in_memory().unwrap();
+        store.save_profile(&Profile::new("demo", "Demo")).unwrap();
+        serde_json::from_str(&store.export_profile("demo").unwrap()).unwrap()
+    }
+
+    #[test]
+    fn import_rejects_invalid_profile_and_foreign_layout() {
+        let mut store = ProfileStore::open_in_memory().unwrap();
+        let mut bad = demo_export();
+        bad["profile"]["deadzone"] = 5.0.into();
+        assert!(matches!(store.import_profile(&bad.to_string()), Err(StoreError::Invalid(_))));
+        let mut foreign = demo_export();
+        foreign["layouts"] = serde_json::json!([{"layout_id":"x","profile_id":"other","name":"X"}]);
+        assert!(matches!(store.import_profile(&foreign.to_string()), Err(StoreError::Invalid(_))));
+        let mut newer = demo_export();
+        newer["format_version"] = 99.into();
+        assert!(matches!(store.import_profile(&newer.to_string()), Err(StoreError::UnsupportedVersion(99))));
+        assert!(store.list_profiles().unwrap().is_empty(), "nothing stored from rejected imports");
+    }
+
+    #[test]
+    fn save_rejects_invalid_and_duplicate_id_has_proper_error() {
+        let mut store = ProfileStore::open_in_memory().unwrap();
+        let mut bad = Profile::new("bad", "Bad");
+        bad.sensitivity = 0.0;
+        assert!(matches!(store.save_profile(&bad), Err(StoreError::Invalid(_))));
+        store.save_profile(&Profile::new("a", "A")).unwrap();
+        store.save_profile(&Profile::new("b", "B")).unwrap();
+        assert!(matches!(store.duplicate_profile("a", "b"), Err(StoreError::AlreadyExists(_))));
+        assert!(matches!(store.duplicate_profile("zzz", "c"), Err(StoreError::NotFound(_))));
+    }
+
+    #[test]
+    fn backup_creates_readable_copy() {
+        let dir = std::env::temp_dir().join(format!("ug-bk-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut store = ProfileStore::open_in_memory().unwrap();
+        store.save_profile(&Profile::new("demo", "Demo")).unwrap();
+        let dest = dir.join("backup.db");
+        store.backup(&dest).unwrap();
+        assert!(!dir.join("backup.tmp").exists());
+        let copy = ProfileStore::open(&dest).unwrap();
+        assert!(copy.get_profile("demo").unwrap().is_some());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn builtin_dir_import_loads_all_profiles() {
+        let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../game-profiles/built-in");
+        let mut store = ProfileStore::open_in_memory().unwrap();
+        let n = store.import_builtin_dir(directory).unwrap();
+        assert!(n >= 6);
+        assert_eq!(store.list_profiles().unwrap().len(), n);
     }
 }
