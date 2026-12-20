@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod detect;
 pub mod devices;
+pub mod discover;
 pub mod hotkey;
 pub mod scanner;
 pub mod server;

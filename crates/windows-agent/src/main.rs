@@ -1,6 +1,6 @@
 //! `ug-agent` command line.
 //!
-//! ug-agent [--port 47615] [--data-dir DIR] [--profiles DIR] [--dry-run] [--scan GAME_FOLDER]
+//! ug-agent [--port 47615] [--data-dir DIR] [--profiles DIR] [--dry-run] [--scan GAME_FOLDER] [--no-discovery]
 //!
 //! Prints a pairing link (also shown as QR by the dashboard). Scan it with the phone app.
 
@@ -8,9 +8,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
+use ug_agent::discover::{run_responder, DiscoveryInfo};
 use ug_agent::{scanner, server, tls, Agent, DeviceStore};
 use ug_input_keyboard::Backend;
-use ug_protocol::{PairingInfo, DEFAULT_PORT};
+use ug_protocol::{PairingInfo, DEFAULT_PORT, DISCOVERY_DEFAULT_PORT};
 
 struct Args {
     port: u16,
@@ -18,6 +19,7 @@ struct Args {
     profiles: Option<PathBuf>,
     dry_run: bool,
     scan: Option<PathBuf>,
+    no_discovery: bool,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -27,6 +29,7 @@ fn parse_args() -> Result<Args, String> {
         profiles: None,
         dry_run: false,
         scan: None,
+        no_discovery: false,
     };
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
@@ -42,8 +45,9 @@ fn parse_args() -> Result<Args, String> {
             "--profiles" => a.profiles = Some(it.next().ok_or("--profiles needs a value")?.into()),
             "--scan" => a.scan = Some(it.next().ok_or("--scan needs a folder")?.into()),
             "--dry-run" => a.dry_run = true,
+            "--no-discovery" => a.no_discovery = true,
             "-h" | "--help" => {
-                println!("ug-agent [--port N] [--data-dir DIR] [--profiles DIR] [--dry-run] [--scan GAME_FOLDER]");
+                println!("ug-agent [--port N] [--data-dir DIR] [--profiles DIR] [--dry-run] [--scan GAME_FOLDER] [--no-discovery]");
                 std::process::exit(0);
             }
             other => return Err(format!("unknown argument: {other}")),
@@ -137,6 +141,26 @@ async fn run<B: Backend + 'static>(backend: B, args: Args) -> Result<(), String>
     ug_agent::hotkey::spawn_emergency_hotkey(agent.clone());
     server::spawn_ticker(agent.clone());
     server::spawn_detector(agent.clone());
+    if args.no_discovery {
+        println!("LAN discovery: disabled (--no-discovery)");
+    } else {
+        let disc_info = Arc::new(DiscoveryInfo {
+            host: info.host.clone(),
+            tcp_port: info.port,
+            fingerprint: info.fingerprint.clone(),
+            name: info.name.clone(),
+        });
+        tokio::spawn(async move {
+            if let Err(e) = run_responder(DISCOVERY_DEFAULT_PORT, disc_info).await {
+                // Not fatal: QR/manual-IP pairing still works without it.
+                eprintln!("warning: LAN discovery responder not running: {e}");
+            }
+        });
+        println!(
+            "LAN discovery: listening on UDP {} (convenience only; QR/manual pairing is still the secure path)",
+            DISCOVERY_DEFAULT_PORT
+        );
+    }
     let srv = tokio::spawn(server::serve(agent.clone(), listener, acceptor));
     let _ = tokio::signal::ctrl_c().await;
     srv.abort();

@@ -240,6 +240,56 @@ impl PairingInfo {
     }
 }
 
+/// LAN discovery (UDP broadcast), a convenience alongside the QR/manual-IP
+/// pairing path -- never the only way to find the agent, and never
+/// sufficient on its own to pair: the one-time token is deliberately left
+/// out, so a device still needs the QR code or a manually typed token.
+pub const DISCOVERY_REQUEST_MAGIC: &str = "UGP_DISCOVER_V1";
+pub const DISCOVERY_DEFAULT_PORT: u16 = 47616;
+
+/// What the agent broadcasts back: everything `PairingInfo` has, minus the
+/// one-time token, plus the host so the phone doesn't have to rely on
+/// guessing the sender's address from the UDP packet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DiscoveryResponse {
+    pub magic: String,
+    pub host: String,
+    pub port: u16,
+    pub fingerprint: String,
+    pub name: String,
+}
+
+impl DiscoveryResponse {
+    pub const MAGIC: &'static str = "UGP_AGENT_V1";
+
+    pub fn new(
+        host: impl Into<String>,
+        port: u16,
+        fingerprint: impl Into<String>,
+        name: impl Into<String>,
+    ) -> Self {
+        DiscoveryResponse {
+            magic: Self::MAGIC.to_string(),
+            host: host.into(),
+            port,
+            fingerprint: fingerprint.into(),
+            name: name.into(),
+        }
+    }
+
+    pub fn encode(&self) -> Vec<u8> {
+        serde_json::to_vec(self).expect("DiscoveryResponse always serializes")
+    }
+
+    /// `None` for anything that isn't a well-formed response with the
+    /// expected magic -- including garbage from something that isn't this
+    /// agent at all, which must never be treated as a real reply.
+    pub fn decode(bytes: &[u8]) -> Option<DiscoveryResponse> {
+        let r: DiscoveryResponse = serde_json::from_slice(bytes).ok()?;
+        (r.magic == Self::MAGIC).then_some(r)
+    }
+}
+
 fn pct_encode(s: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
@@ -332,5 +382,26 @@ mod tests {
         };
         assert_eq!(PairingInfo::parse(&p.to_uri()), Some(p));
         assert_eq!(PairingInfo::parse("http://x"), None);
+    }
+
+    #[test]
+    fn discovery_response_roundtrip_and_rejects_garbage() {
+        let r = DiscoveryResponse::new("192.168.0.5", 47615, "ab12", "My PC & Co");
+        assert_eq!(DiscoveryResponse::decode(&r.encode()), Some(r));
+        // Not JSON at all.
+        assert_eq!(DiscoveryResponse::decode(b"not json"), None);
+        // Well-formed JSON, but not this agent's reply (wrong/missing magic):
+        // must never be accepted as a real agent response.
+        let spoofed = serde_json::json!({
+            "magic": "something_else",
+            "host": "1.2.3.4",
+            "port": 1,
+            "fingerprint": "x",
+            "name": "y"
+        });
+        assert_eq!(
+            DiscoveryResponse::decode(spoofed.to_string().as_bytes()),
+            None
+        );
     }
 }
