@@ -1,0 +1,40 @@
+[workspace]
+# Deliberately its own workspace root: Tauri's dependency tree (webview,
+# GTK/WebKit bindings on Linux dev builds, etc.) must never be pulled into
+# `cargo test --workspace` at the repository root. See docs/DECISIONS.md.
+
+[package]
+name = "universal-gamepad-dashboard"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Universal Gamepad Windows dashboard (Tauri 2) wrapping ug-windows-agent"
+rust-version = "1.80"
+
+[lib]
+name = "universal_gamepad_dashboard_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "macros", "sync", "signal"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+ug-core = { path = "../../../crates/core" }
+ug-protocol = { path = "../../../crates/protocol" }
+ug-input-keyboard = { path = "../../../crates/input-keyboard" }
+ug-windows-agent = { path = "../../../crates/windows-agent" }
+ug-profile-store = { path = "../../../crates/profile-store" }
+
+[features]
+# No default features beyond the above; custom-protocol is set by tauri-build.
+custom-protocol = ["tauri/custom-protocol"]
