@@ -12,13 +12,44 @@ android {
         applicationId = "com.universalgamepad.app"
         minSdk = 29
         targetSdk = 34
-        // versionCode/versionName are the single source of truth for the
-        // whole project's version. release.yml checks that the git tag,
-        // Cargo.toml and tauri.conf.json all agree with versionName.
-        versionCode = 1
-        versionName = "0.1.0"
+        // versionCode/versionName below are the single source of truth for
+        // the whole project's version when building locally or in ci.yml.
+        // release.yml checks that the git tag, Cargo.toml, tauri.conf.json
+        // and these defaults all agree, then *also* passes -PversionName=
+        // and -PversionCode= (derived monotonically from the tag) so the
+        // actually-signed release build can never drift from the tag even
+        // if someone forgets to bump the hardcoded defaults below first.
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Release signing comes entirely from environment variables, never from
+    // committed files or gradle.properties. release.yml sets these from
+    // GitHub secrets (ANDROID_KEYSTORE_BASE64 is decoded to a temp .jks file
+    // first); nothing here is usable without those secrets, and a local
+    // `./gradlew assembleRelease` with no env vars set simply has no signing
+    // config attached (the build still succeeds, it just produces an
+    // unsigned release APK, same as stock Android Gradle Plugin behaviour).
+    val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
+        !releaseKeystorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank()
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -28,6 +59,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             isMinifyEnabled = false
