@@ -12,7 +12,8 @@ Legend: **Verified** = the stated tests were actually run and passed (Linux host
 | Built-in profiles (`game-profiles/built-in`, 6 generic templates) | Verified (format only) | All load and pass validation. They are **generic templates**, not verified mappings for any real game; bindings are suggestions. |
 | `ug-windows-agent` TLS server, pairing, sessions (one phone at a time, replay guard, 3 s idle timeout -> release_all) | Verified | 4 end-to-end tests over a real TLS socket on localhost (pinned fingerprint ok, wrong fingerprint refused, disconnect releases keys, idle timeout releases keys) + 11 unit tests |
 | `ug-windows-agent` config scanner (INI/CFG/TXT/JSON, folder-limited, suggestions only) | Verified | 5 tests. XML and game-specific binary formats are **not supported** |
-| `ug-windows-agent` foreground-window detection + auto profile switch | Logic verified (`on_foreground`); Windows API code compiles on the Windows runner, **not run against a real game** | `detect.rs` is `cfg(windows)`. Switching back to "no game" when a game closes is **not implemented** |
+| `ug-windows-agent` foreground-window detection + auto profile switch | Logic verified (`on_foreground`), **including returning to "no game" when the game process closes** | `detect.rs` is `cfg(windows)` and is unaffected (unchanged); the new logic lives in platform-independent `agent.rs` / `session.rs` so it is fully unit-testable off Windows. 4 new tests (reverts on a different window in front, reverts when there is no foreground window at all, never overrides a profile the user picked by hand, held input is actually released not just relabeled). `cargo test --workspace` run for real on this host (conda-forge Rust 1.100, see below): 57/57 tests passing, `cargo fmt --check` clean, `cargo clippy --workspace --all-targets -- -D warnings` clean. **Still not run against a real game/PC** — only the logic, not `GetForegroundWindow` itself, changed. |
+| `ug-windows-agent` pairing-attempt rate limit | **Verified** | Wrong one-time tokens / device secrets now arm an increasing backoff (1s, 2s, 4s, ... capped at 30s) shared across attempts; a *correct* secret or token is never delayed by someone else's wrong guesses (checked first, resets the backoff). 1 new test, part of the 57 above. |
 | `ug-windows-agent` emergency-stop hotkey (Ctrl+Alt+Pause) | Compiles on the Windows runner; **hotkey never pressed on a real PC** | The toggle itself is tested |
 | `ug-agent` command line (`--dry-run`, `--profiles DIR`, `--scan FOLDER`) | Compiles on Linux; not run on Windows | prints the pairing link |
 | `ug-input-gamepad` | Blocked / not started | No maintained, safely shippable signed driver chosen; ViGEmBus is retired and not used. See `docs/architecture/gamepad.md` |
@@ -48,9 +49,14 @@ Updated during the Android work on `feat/android-app`: a Rust 1.100 toolchain, J
 
 ## Known gaps in the agent (to do next)
 
-- No rate limit on failed pairing attempts (token is 128-bit random and expires in 10 min, so risk is low, but add throttling).
 - LAN discovery (mDNS/broadcast) is not implemented; pairing uses the QR link / manual IP.
 - The QR image will be drawn by the Tauri dashboard (not started); today the link is printed in the console.
+- `apps/windows` (Tauri 2 dashboard) is still **Not started**. This is the largest remaining piece of the plan and needs a real Windows host (Tauri's build and its WebView2-based UI cannot be meaningfully built or interaction-tested from a Linux-only sandbox) — tracked for a future branch, not attempted in this pass so nothing here is falsely marked done.
+- `release.yml`, Android Layout Editor undo/redo + share-sheet import, and LAN discovery (listed above) are also still **Not started** for the same reason: each needs either a real Windows/Tauri toolchain, the Android Gradle/SDK toolchain, or both, to verify rather than just hand-write.
+
+## 2026-12-19 session: Rust-only fixes, verified for real
+
+This session had no network access to an Android SDK or Windows host, so it deliberately limited itself to changes inside the pure-Rust, platform-independent parts of `ug-windows-agent` that `cargo test --workspace` can actually prove. It installed a real Rust 1.100 toolchain from conda-forge (`conda.anaconda.org` is an allowed domain; the public GitHub repo itself was cloned read-only over HTTPS, and GitHub's MCP connector was used to push branches/PRs since the sandbox has no git-push credentials of its own) and ran `cargo test --workspace`, `cargo fmt --all -- --check`, and `cargo clippy --workspace --all-targets -- -D warnings` for real, reading the actual output before writing anything here. See the branch/PR for exact commits. GitHub Actions CI on that PR is the next, independent confirmation and should still be checked before merging — this session could not query Actions run results itself (no such tool was available), so a human (or a future session with that access) must look at the PR's checks before merging.
 
 ## Note on repository history (2026-12-19)
 
