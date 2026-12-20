@@ -13,10 +13,7 @@ use std::cmp::Ordering;
 /// Returns `None` for anything that does not start with three dot-separated
 /// numbers, instead of guessing.
 pub fn parse(version: &str) -> Option<(u64, u64, u64)> {
-    let core = version
-        .split(['-', '+'])
-        .next()
-        .unwrap_or(version);
+    let core = version.split(['-', '+']).next().unwrap_or(version);
     let mut parts = core.trim().trim_start_matches('v').split('.');
     let major = parts.next()?.parse().ok()?;
     let minor = parts.next()?.parse().ok()?;
