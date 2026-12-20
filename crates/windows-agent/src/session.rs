@@ -157,7 +157,25 @@ impl<B: Backend + 'static> Session<B> {
         let mut new_secret = None;
         if self.agent.take_pairing_token(secret) {
             new_secret = Some(self.agent.pair_device(device_id, device_name));
-        } else if !self.agent.verify_device(device_id, secret) {
+            self.agent.record_successful_pairing_attempt();
+        } else if self.agent.verify_device(device_id, secret) {
+            self.agent.record_successful_pairing_attempt();
+        } else {
+            // Wrong token/secret: a repeat offender gets throttled instead of
+            // being told anything new about *why* it failed. Correct
+            // credentials above are never delayed by this, even right after
+            // someone else's failed guess.
+            if let Some(remaining) = self.agent.pairing_throttled() {
+                return Outcome::close_with(ServerMsg::HelloAck {
+                    accepted: false,
+                    protocol_version: PROTOCOL_VERSION,
+                    reason: Some(format!("rate_limited:{}s", remaining.as_secs().max(1))),
+                    session_id: None,
+                    server_name: self.agent.server_name.clone(),
+                    device_secret: None,
+                });
+            }
+            self.agent.record_failed_pairing_attempt();
             return Outcome::close_with(self.agent.hello_ack_rejected("not_paired"));
         }
         if !self.agent.try_acquire() {
@@ -379,6 +397,67 @@ mod tests {
         assert_eq!(a.on_foreground(Some("DEMO.EXE")), Some("demo".into()));
         assert_eq!(a.on_foreground(Some("DEMO.EXE")), None);
         assert_eq!(a.active_profile_id().as_deref(), Some("demo"));
+    }
+
+    #[test]
+    fn foreground_detection_reverts_to_no_game_when_game_closes() {
+        let a = agent();
+        assert_eq!(a.on_foreground(Some("DEMO.EXE")), Some("demo".into()));
+        assert_eq!(a.active_profile_id().as_deref(), Some("demo"));
+        a.engine.lock().unwrap().handle_button("JUMP", true, 0);
+        assert_eq!(a.engine.lock().unwrap().held_count(), 1);
+        // The game process closed; some other window (could also be `None`,
+        // no foreground window at all) is now in front.
+        assert_eq!(a.on_foreground(Some("explorer.exe")), None);
+        assert_eq!(a.active_profile_id(), None);
+        // Held input must actually be released, not just the label cleared.
+        assert_eq!(a.engine.lock().unwrap().held_count(), 0);
+    }
+
+    #[test]
+    fn foreground_detection_reverts_on_no_foreground_window_too() {
+        let a = agent();
+        assert_eq!(a.on_foreground(Some("DEMO.EXE")), Some("demo".into()));
+        // `None` means `GetForegroundWindow` found nothing at all.
+        assert_eq!(a.on_foreground(None), None);
+        assert_eq!(a.active_profile_id(), None);
+    }
+
+    #[test]
+    fn foreground_detection_never_overrides_a_manual_profile_pick() {
+        let a = agent();
+        // The user (or `SelectProfile`) picked this profile by hand.
+        assert!(a.activate("demo", None));
+        assert_eq!(a.active_profile_id().as_deref(), Some("demo"));
+        // A non-matching window comes to the front; the manual choice must stick.
+        assert_eq!(a.on_foreground(Some("explorer.exe")), None);
+        assert_eq!(a.active_profile_id().as_deref(), Some("demo"));
+    }
+
+    #[test]
+    fn repeated_wrong_secret_is_throttled_but_a_correct_one_never_waits() {
+        let a = agent();
+        let mut s1 = Session::new(a.clone());
+        let o1 = s1.handle(hello("nope"));
+        assert!(o1.close && !accepted(&o1));
+        assert!(matches!(
+            o1.replies.first(),
+            Some(ServerMsg::HelloAck { reason: Some(r), .. }) if r == "not_paired"
+        ));
+        // Immediately retrying with another wrong secret is throttled, not
+        // given a fresh "not_paired" answer.
+        let mut s2 = Session::new(a.clone());
+        let o2 = s2.handle(hello("still-nope"));
+        assert!(matches!(
+            o2.replies.first(),
+            Some(ServerMsg::HelloAck { accepted: false, reason: Some(r), .. })
+                if r.starts_with("rate_limited")
+        ));
+        // The real device, with its real pairing token, is never delayed by
+        // someone else's wrong guesses.
+        let tok = a.new_pairing_token();
+        let (s, _secret) = pair_with(&a, &tok);
+        assert!(s.authed());
     }
 
     #[test]

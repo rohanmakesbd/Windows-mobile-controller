@@ -12,12 +12,30 @@ use ug_protocol::{ActionSummary, ProfileSummary, ServerMsg, PROTOCOL_VERSION};
 
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
 
+/// Base delay for the pairing-attempt backoff; doubles per consecutive
+/// failure (1s, 2s, 4s, ...) up to `MAX_PAIRING_BACKOFF`.
+const BASE_PAIRING_BACKOFF: Duration = Duration::from_secs(1);
+const MAX_PAIRING_BACKOFF: Duration = Duration::from_secs(30);
+/// Cap how many consecutive failures count towards the backoff, so the
+/// shift below can never overflow.
+const MAX_TRACKED_FAILURES: u32 = 8;
+
 struct State {
     profiles: Vec<Profile>,
     active: Option<String>,
     active_game: Option<String>,
     pairing: Option<(String, Instant)>,
     last_foreground: Option<String>,
+    /// True when `active` was switched in automatically by the foreground
+    /// poller, as opposed to a profile the user picked themselves
+    /// (`SelectProfile` / a manual `activate` call).
+    auto_activated: bool,
+    /// Consecutive failed pairing/auth attempts (any device id), reset on
+    /// the next successful `Hello`.
+    failed_attempts: u32,
+    /// If set and still in the future, new pairing/auth attempts with
+    /// invalid credentials are rejected without checking them further.
+    locked_until: Option<Instant>,
 }
 
 pub struct Agent<B: Backend + 'static> {
@@ -39,6 +57,9 @@ impl<B: Backend + 'static> Agent<B> {
                 active_game: None,
                 pairing: None,
                 last_foreground: None,
+                auto_activated: false,
+                failed_attempts: 0,
+                locked_until: None,
             }),
             devices: Mutex::new(devices),
             start: Instant::now(),
@@ -92,8 +113,13 @@ impl<B: Backend + 'static> Agent<B> {
         self.state.lock().unwrap().active.clone()
     }
 
-    /// Activate a profile by id (manual selection). Releases all held input first.
+    /// Activate a profile by id (manual selection, e.g. `SelectProfile` from
+    /// the phone). Releases all held input first.
     pub fn activate(&self, profile_id: &str, game: Option<&str>) -> bool {
+        self.activate_with(profile_id, game, false)
+    }
+
+    fn activate_with(&self, profile_id: &str, game: Option<&str>, auto: bool) -> bool {
         let prof = {
             let mut st = self.state.lock().unwrap();
             let Some(p) = st
@@ -106,6 +132,7 @@ impl<B: Backend + 'static> Agent<B> {
             };
             st.active = Some(p.profile_id.clone());
             st.active_game = game.map(|g| g.to_string()).or(Some(p.game_name.clone()));
+            st.auto_activated = auto;
             p
         };
         self.engine.lock().unwrap().set_profile(Some(prof));
@@ -117,27 +144,55 @@ impl<B: Backend + 'static> Agent<B> {
             let mut st = self.state.lock().unwrap();
             st.active = None;
             st.active_game = None;
+            st.auto_activated = false;
         }
         self.engine.lock().unwrap().set_profile(None);
     }
 
     /// Called by the foreground-window poller. Switches profile when a known
-    /// game comes to the front. Returns the id of the newly activated profile.
+    /// game comes to the front, and returns to "no game" when the foreground
+    /// stops being a known game at all (the game process closed, or some
+    /// other window/the desktop is in front) -- but only for a profile that
+    /// this same poller switched in; a profile the user picked by hand
+    /// (`SelectProfile` / a direct `activate` call) is left alone so tabbing
+    /// to another window can never silently undo the user's own choice.
+    /// Returns the id of a newly auto-activated profile, or `None` (which
+    /// covers both "nothing changed" and "went back to no game").
     pub fn on_foreground(&self, process_name: Option<&str>) -> Option<String> {
-        let id = {
+        let name = process_name.map(|s| s.to_string());
+        let hit = {
             let mut st = self.state.lock().unwrap();
-            let name = process_name?.to_string();
-            if st.last_foreground.as_deref() == Some(name.as_str()) {
+            if st.last_foreground == name {
                 return None;
             }
-            st.last_foreground = Some(name.clone());
-            let hit = st.profiles.iter().find(|p| p.matches_process(&name))?;
-            if st.active.as_deref() == Some(hit.profile_id.as_str()) {
-                return None;
+            st.last_foreground = name.clone();
+            match name.as_deref() {
+                Some(n) => st.profiles.iter().find(|p| p.matches_process(n)).cloned(),
+                None => None,
             }
-            hit.profile_id.clone()
         };
-        self.activate(&id, None).then_some(id)
+        if let Some(hit) = hit {
+            let already_active = {
+                let st = self.state.lock().unwrap();
+                st.active.as_deref() == Some(hit.profile_id.as_str())
+            };
+            if already_active {
+                return None;
+            }
+            let id = hit.profile_id.clone();
+            return self.activate_with(&id, None, true).then_some(id);
+        }
+        // No known game is in the foreground any more. Only step back to
+        // "no game" if the current profile was auto-activated by this same
+        // poller; a manually-chosen profile stays active.
+        let should_revert = {
+            let st = self.state.lock().unwrap();
+            st.auto_activated && st.active.is_some()
+        };
+        if should_revert {
+            self.deactivate();
+        }
+        None
     }
 
     pub fn status(&self) -> ServerMsg {
@@ -208,6 +263,40 @@ impl<B: Backend + 'static> Agent<B> {
             }
             _ => false,
         }
+    }
+
+    /// `Some(remaining)` if a prior run of failed pairing/auth attempts has
+    /// armed a backoff window that has not yet elapsed; `None` if a new
+    /// attempt's credentials should be checked normally.
+    pub(crate) fn pairing_throttled(&self) -> Option<Duration> {
+        let st = self.state.lock().unwrap();
+        match st.locked_until {
+            Some(until) => {
+                let now = Instant::now();
+                (until > now).then(|| until - now)
+            }
+            None => None,
+        }
+    }
+
+    /// Record a failed pairing/auth attempt (bad one-time token and bad
+    /// device secret) and arm/extend the backoff window: 1s, 2s, 4s, ...
+    /// capped at `MAX_PAIRING_BACKOFF`. A correct secret always succeeds
+    /// immediately regardless of this window; it only throttles further
+    /// wrong guesses.
+    pub(crate) fn record_failed_pairing_attempt(&self) {
+        let mut st = self.state.lock().unwrap();
+        st.failed_attempts = (st.failed_attempts + 1).min(MAX_TRACKED_FAILURES);
+        let shift = st.failed_attempts - 1;
+        let backoff = (BASE_PAIRING_BACKOFF * (1u32 << shift)).min(MAX_PAIRING_BACKOFF);
+        st.locked_until = Some(Instant::now() + backoff);
+    }
+
+    /// Clear the backoff after a successful `Hello`.
+    pub(crate) fn record_successful_pairing_attempt(&self) {
+        let mut st = self.state.lock().unwrap();
+        st.failed_attempts = 0;
+        st.locked_until = None;
     }
 
     pub(crate) fn pair_device(&self, id: &str, name: &str) -> String {
