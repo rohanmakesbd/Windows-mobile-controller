@@ -136,13 +136,17 @@ committed:
    that doesn't match across the three files in step 2 — the workflow
    checks this and tells you exactly which file disagreed.
 
-## Known limitation: this pipeline has never actually been run
+## Release workflow status
 
-As of this document being written, an AI agent wrote and carefully
-reviewed `release.yml`, but **could not run it even once**, on purpose:
-doing so would require a real signing key and a real git tag, and the
-agent was explicitly told never to create those. The very first real tag
-you push will be the first real test of this entire pipeline. Read the
-Actions log the first time, and be ready to fix a small mistake (most
-likely a GitHub Actions syntax detail or an asset filename that doesn't
-match exactly) rather than assuming it is perfect on the first try.
+The first release attempt for `v0.1.0` failed during Android signing:
+the workflow decoded the keystore into `apps/android/release.jks`, while
+Gradle looks for the configured path relative to the Android app module
+(`apps/android/app`). The workflow now decodes it to the module directory
+and removes it after the build, including on failure. It also stops with
+an explicit error if the base64 keystore secret is missing or decodes to
+an empty file.
+
+GitHub runs the workflow from the commit referenced by the pushed tag, so
+this fix applies to tags created after it is merged. The existing
+`v0.1.0` tag still points to the earlier workflow; do not expect rerunning
+that tag to use this fix.
