@@ -146,6 +146,15 @@ jobs:
           workspaces: apps/windows/src-tauri -> target
       - name: Install tauri-cli
         run: cargo install tauri-cli --version "^2" --locked
+      - name: Validate updater signing secret
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not configured for this repository"
+            exit 1
+          fi
       - name: Build signed NSIS installer + updater bundle
         working-directory: apps/windows
         env:
@@ -160,14 +169,22 @@ jobs:
           BUNDLE_DIR="apps/windows/src-tauri/target/release/bundle/nsis"
           EXE=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.exe" | head -1)
           ZIP=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.nsis.zip" | head -1)
-          SIG=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.nsis.zip.sig" | head -1)
-          if [ -z "$EXE" ] || [ -z "$ZIP" ] || [ -z "$SIG" ]; then
-            echo "::error::Missing NSIS build output (exe=$EXE zip=$ZIP sig=$SIG). Were TAURI_SIGNING_PRIVATE_KEY(+_PASSWORD) set in this repository's secrets?"
+          ZIP_SIG=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.nsis.zip.sig" | head -1)
+          EXE_SIG=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.exe.sig" | head -1)
+          if [ -z "$EXE" ]; then
+            echo "::error::Missing NSIS installer output in $BUNDLE_DIR"
             exit 1
           fi
           cp "$EXE" release-staging/UniversalGamepad-Windows-x64-Setup.exe
-          cp "$ZIP" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip
-          cp "$SIG" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig
+          if [ -n "$ZIP" ] && [ -n "$ZIP_SIG" ]; then
+            cp "$ZIP" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip
+            cp "$ZIP_SIG" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig
+          elif [ -n "$EXE_SIG" ]; then
+            cp "$EXE_SIG" release-staging/UniversalGamepad-Windows-x64-Setup.exe.sig
+          else
+            echo "::error::NSIS installer was built, but no updater signature was produced (zip_sig=$ZIP_SIG exe_sig=$EXE_SIG). Check TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: windows-release
@@ -203,15 +220,25 @@ jobs:
         run: |
           set -euo pipefail
           cd assets
-          sha256sum *.exe *.apk *.nsis.zip > SHA256SUMS.txt
-          SIGNATURE=$(cat UniversalGamepad-Windows-x64-Setup.nsis.zip.sig)
+          sha256sum *.exe *.apk > SHA256SUMS.txt
+          if [ -f "UniversalGamepad-Windows-x64-Setup.nsis.zip" ]; then
+            sha256sum UniversalGamepad-Windows-x64-Setup.nsis.zip >> SHA256SUMS.txt
+            SIGNATURE=$(cat UniversalGamepad-Windows-x64-Setup.nsis.zip.sig)
+            UPDATER_NAME="UniversalGamepad-Windows-x64-Setup.nsis.zip"
+          elif [ -f "UniversalGamepad-Windows-x64-Setup.exe.sig" ]; then
+            SIGNATURE=$(cat UniversalGamepad-Windows-x64-Setup.exe.sig)
+            UPDATER_NAME="UniversalGamepad-Windows-x64-Setup.exe"
+          else
+            echo "::error::No Windows updater bundle or signature was staged"
+            exit 1
+          fi
           APK_SHA256=$(sha256sum UniversalGamepad-Android-universal.apk | cut -d' ' -f1)
           PUB_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 
-          python3 - "$VERSION" "$SIGNATURE" "$PUB_DATE" "$BASE_URL" <<'PYEOF'
+          python3 - "$VERSION" "$SIGNATURE" "$PUB_DATE" "$BASE_URL" "$UPDATER_NAME" <<'PYEOF'
           import json, sys
-          version, signature, pub_date, base_url = sys.argv[1:5]
+          version, signature, pub_date, base_url, updater_name = sys.argv[1:6]
           manifest = {
               "version": version,
               "notes": f"Universal Gamepad {version}. See CHANGELOG-v{version}.md in this release for details.",
@@ -219,7 +246,7 @@ jobs:
               "platforms": {
                   "windows-x86_64": {
                       "signature": signature,
-                      "url": f"{base_url}/UniversalGamepad-Windows-x64-Setup.nsis.zip",
+                      "url": f"{base_url}/{updater_name}",
                   }
               },
           }
@@ -261,25 +288,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          ASSETS=(
+            assets/UniversalGamepad-Windows-x64-Setup.exe
+            assets/UniversalGamepad-Android-universal.apk
+            assets/windows-latest.json
+            assets/android-update.json
+            assets/SHA256SUMS.txt
+            "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+          )
+          if [ -f "assets/UniversalGamepad-Windows-x64-Setup.nsis.zip" ]; then
+            ASSETS+=(assets/UniversalGamepad-Windows-x64-Setup.nsis.zip assets/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig)
+          elif [ -f "assets/UniversalGamepad-Windows-x64-Setup.exe.sig" ]; then
+            ASSETS+=(assets/UniversalGamepad-Windows-x64-Setup.exe.sig)
+          else
+            echo "::error::No Windows updater signature asset was found"
+            exit 1
+          fi
           gh release create "${{ github.ref_name }}" \
             --repo "${{ github.repository }}" \
             --title "Universal Gamepad ${{ needs.validate-versions.outputs.version }}" \
             --notes-file "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md" \
             --draft \
-            assets/UniversalGamepad-Windows-x64-Setup.exe \
-            assets/UniversalGamepad-Windows-x64-Setup.nsis.zip \
-            assets/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig \
-            assets/UniversalGamepad-Android-universal.apk \
-            assets/windows-latest.json \
-            assets/android-update.json \
-            assets/SHA256SUMS.txt \
-            "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+            "${ASSETS[@]}"
       - name: Verify every asset uploaded
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          EXPECTED="UniversalGamepad-Windows-x64-Setup.exe UniversalGamepad-Windows-x64-Setup.nsis.zip UniversalGamepad-Windows-x64-Setup.nsis.zip.sig UniversalGamepad-Android-universal.apk windows-latest.json android-update.json SHA256SUMS.txt CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+          EXPECTED="UniversalGamepad-Windows-x64-Setup.exe UniversalGamepad-Android-universal.apk windows-latest.json android-update.json SHA256SUMS.txt CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+          if [ -f "assets/UniversalGamepad-Windows-x64-Setup.nsis.zip" ]; then
+            EXPECTED="$EXPECTED UniversalGamepad-Windows-x64-Setup.nsis.zip UniversalGamepad-Windows-x64-Setup.nsis.zip.sig"
+          else
+            EXPECTED="$EXPECTED UniversalGamepad-Windows-x64-Setup.exe.sig"
+          fi
           UPLOADED=$(gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
           for f in $EXPECTED; do
             if ! grep -qx "$f" <<< "$UPLOADED"; then
