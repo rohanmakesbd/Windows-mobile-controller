@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are recorded here, newest first. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATUS.md) for what "done" currently means (almost everything below is verified by automated build/test only, not by running on real hardware).
+
+## [Unreleased]
+
+### Added
+- Core domain model: actions, bindings, profiles, validation, key table, and an interactive key-capture wizard (`crates/core`).
+- Versioned JSON-lines wire protocol over TLS, with a pairing URI format and a replay guard (`crates/protocol`).
+- Input engine supporting Hold/Toggle/Tap/Repeat actions, stick-to-WASD and stick-to-mouse mapping, reference-counted key state, a release-all safety mechanism, and a Windows `SendInput` backend (`crates/input-keyboard`).
+- SQLite-backed profile and layout storage with JSON import/export, backup, duplicate, and reset (`crates/profile-store`).
+- Windows agent: self-signed TLS server, one-time-token pairing with a per-device secret, one-phone-at-a-time sessions with an idle-timeout release-all, a config-file scanner that only ever produces *suggested* bindings, foreground-window detection with automatic (and automatically-reverting) profile switching, a pairing-attempt rate limiter, a LAN discovery responder, and an emergency stop hotkey (Ctrl+Alt+Pause) that always works (`crates/windows-agent`).
+- Android app (Kotlin + Compose): Connect, Games, Controller, Layout Editor, and Settings screens; a TLS client with certificate pinning; a Layout Editor with undo/redo and both paste-JSON and Android-share-sheet layout import; an in-app updater that verifies a downloaded release's checksum and signing certificate before ever prompting an install (which is always a user-confirmed system install, never silent).
+- Windows desktop dashboard (Tauri 2): Home (pairing QR + status), paired-devices list with revoke, profile manager, the Key Capture Wizard and config-scanner UI (both require explicit confirmation before anything becomes an active binding), an emergency-stop button, a system tray with Start/Stop/Open/Quit, and diagnostics export with a preview before saving.
+- CI: Rust fmt/clippy/tests on Ubuntu and Windows, `cargo audit`, an Android lint/unit-test/debug-build job, and a Windows-dashboard build job.
+- A tag-triggered release pipeline (`release.yml`) that validates version numbers across the project, builds and signs both platform installers, generates update manifests and checksums, and publishes a GitHub release only once every expected file is confirmed present — not yet exercised by a real release.
+- A backend-agnostic data model for a future real virtual-gamepad driver (`crates/input-gamepad`), plus a documented explanation of why no such driver is bundled yet.
+- Documentation: a user guide (one page per screen), a security threat model, a beginner's guide to cutting a signed release, and this changelog.
+
+### Known limitations
+See the [README's Known Limitations section](README.md#known-limitations) — in short: no real virtual-controller output yet, Android installs are always user-confirmed (never silent), and nothing in this list has been run on real hardware yet, only built and tested automatically.
