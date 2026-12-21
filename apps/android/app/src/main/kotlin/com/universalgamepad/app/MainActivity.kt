@@ -61,7 +61,10 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
      */
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
-        val uri: Uri? = when (intent.action) {
+        // No explicit `Uri?` type annotation here: with one, Kotlin uses the
+        // declared type literally and loses the `?: return` smart-cast to
+        // non-null `Uri`, which `openInputStream` below requires.
+        val uri = when (intent.action) {
             Intent.ACTION_SEND -> intent.getParcelableExtraCompat(Intent.EXTRA_STREAM)
             Intent.ACTION_VIEW -> intent.data
             else -> null
