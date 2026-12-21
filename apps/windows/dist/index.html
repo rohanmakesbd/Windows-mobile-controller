@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Universal Gamepad</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <nav id="sidebar">
+      <div class="brand">Universal&nbsp;Gamepad</div>
+      <button class="nav-btn active" data-view="home">Home</button>
+      <button class="nav-btn" data-view="devices">Paired devices</button>
+      <button class="nav-btn" data-view="profiles">Profiles</button>
+      <button class="nav-btn" data-view="wizard">Key Capture Wizard</button>
+      <button class="nav-btn" data-view="scanner">Config scanner</button>
+      <button class="nav-btn" data-view="settings">Settings</button>
+      <div class="sidebar-footer">
+        <span id="agent-dot" class="dot"></span>
+        <span id="agent-dot-label">checking…</span>
+      </div>
+    </nav>
+    <main id="content"></main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

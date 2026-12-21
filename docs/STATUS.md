@@ -4,7 +4,7 @@ Legend: **Verified** = the stated tests were actually run and passed (Linux host
 
 | Area | State | Notes |
 |---|---|---|
-| `ug-core` (model, key table, validation, migration, key-capture wizard) | Verified | 8 tests |
+| `ug-core` (model, key table, validation, migration, key-capture wizard) | Verified | 9 tests (added `KeyCaptureWizard::progress()` + its test on `feat/windows-dashboard`, for the dashboard's wizard progress bar; the state machine itself is unchanged) |
 | `ug-protocol` (messages, pairing URI, SeqGuard, version check) | Verified | 5 tests |
 | `ug-input-keyboard` engine (Hold/Toggle/Tap/Repeat, stick->keys, stick->mouse, refcounted keys, release_all, emergency stop) | Verified | 14 tests with `MockBackend` |
 | `ug-input-keyboard::win` (SendInput backend, scan-code mode) | Compiles and passes tests on the GitHub Windows runner; **not tried on a real game/PC** | Needs a manual test on Windows 11 |
@@ -24,15 +24,15 @@ Legend: **Verified** = the stated tests were actually run and passed (Linux host
 | `apps/android` network client (`GamepadClient`) | Compiles and its pure-logic tests pass; **never run against the real agent or a real phone** | TLS + pinning, Hello/HelloAck, strictly increasing `seq`, 1s ping loop, exponential-backoff reconnect, `ReleaseAll` on background/screen-off. No instrumented or on-device test yet. |
 | `apps/android` screens (Connect, Games, Controller, Layout Editor, Settings) | Compiles and builds a debug APK on CI; **never opened on a device or emulator** | All five exist and are wired to real ViewModels and the network client — none are fake/placeholder screens. Known incomplete pieces, each labeled in docs/DECISIONS.md: Layout Editor has no undo/redo and imports via paste-JSON rather than the share sheet; Controller's on-screen stick/d-pad/trigger gesture math is unverified on a real touchscreen. |
 | `apps/android` in-app updater (`Updater`, `InstallHelper`) | Compiles, checksum/version logic unit-tested; **never exercised against a real GitHub release or a real device install** | Checks GitHub's latest release, downloads the APK, verifies SHA-256 **and** that the downloaded APK's package name and signing certificate match the installed app, before handing off to the system installer. Never silently installs — the user always confirms via the OS's own screen. Not yet exercised against a real release. |
-| `apps/windows` (Tauri 2 dashboard, QR image, updater) | Not started | |
-| `.github/workflows/ci.yml` | Verified green: fmt, clippy -D warnings, tests on Ubuntu + Windows, `cargo audit` | |
-| `release.yml`, update manifests, signing | Not started | Needs Android + Tauri projects first |
+| `apps/windows` (Tauri 2 dashboard, QR image, updater) | CI-build-verified, **not interaction-tested on a real PC** | See note below the table. Home/pairing QR, paired devices (revoke), profile manager (list/activate/import/export/duplicate/delete, confidence badges), Key Capture Wizard UI, config scanner UI (checklist-confirm), emergency stop, tray (Start/Stop/Open/Quit), diagnostics export (preview before save), updater plugin wiring and NSIS bundle target all exist and are wired to the real `ug-agent`/`ug-core`/`ug-profile-store` crates — no placeholder screens. A raw binding *editor* (hand-editing an existing binding outside the wizard) is **not built**; new/changed bindings only come from the Wizard or the Scanner's confirm step. `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, and `cargo test` (10/10: QR SVG rendering + pairing-URI round trip, SemVer-ish version-compare) all pass for real on this Linux sandbox (Tauri's Linux dev dependencies were installed via `apt` so the whole crate — not just its logic — compiles and links here); the `windows-dashboard` CI job on `windows-latest` additionally runs `cargo tauri build --debug --bundles nsis` to produce a real installer. Nothing has been clicked on an actual Windows 11 machine yet. |
+| `.github/workflows/ci.yml` | Verified green: fmt, clippy -D warnings, tests on Ubuntu + Windows, `cargo audit`; **+ new `windows-dashboard` job** (fmt/clippy/tests + `cargo tauri build --debug --bundles nsis`, uploads the installer) pending its first CI run | |
+| `release.yml`, update manifests, signing | Not started | Needs Android + Tauri projects first — Tauri project now exists (see row above); this is next |
 | User guide, threat model, release instructions | Not started | |
 | LICENSE | MIT file added by the Arena agent | Owner should confirm the license choice |
 
-Total: `cargo test --workspace` = 62 Rust tests passing on Linux and the GitHub Windows runner (53 as of the last Android-focused pass; +4 for the foreground "game closed" revert, +1 for the pairing rate limit, +4 for LAN discovery), plus 36 Android JUnit tests passing on GitHub Actions (`ubuntu-latest`, JDK 17, Gradle 8.7). A debug APK is produced and uploaded as a CI artifact; it has not been installed on a real device.
+Total: `cargo test --workspace` (root workspace) = 63 Rust tests passing on Linux and the GitHub Windows runner (62 as of the previous pass; +1 for `KeyCaptureWizard::progress()`), plus 10 tests in the separate `apps/windows/src-tauri` crate (QR rendering + version-compare, not part of `--workspace`), plus 36 Android JUnit tests passing on GitHub Actions (`ubuntu-latest`, JDK 17, Gradle 8.7). A debug APK is produced and uploaded as a CI artifact; it has not been installed on a real device.
 
-(Exact breakdown, read from a real `cargo test --workspace` run: 8 `ug-core` + 0 `ug-input-gamepad` + 14 `ug-input-keyboard` + 7 `ug-profile-store` + 6 `ug-protocol` + 23 `ug-windows-agent` unit + 4 `ug-windows-agent` TLS integration = 62.)
+(Exact breakdown, read from a real `cargo test --workspace` run: 9 `ug-core` + 0 `ug-input-gamepad` + 14 `ug-input-keyboard` + 7 `ug-profile-store` + 6 `ug-protocol` + 23 `ug-windows-agent` unit + 4 `ug-windows-agent` TLS integration = 63. `apps/windows/src-tauri`, being its own workspace, is tested separately: `cargo test` there = 10/10.)
 
 Security note: `cargo audit` found RUSTSEC-2026-0459 in the SQLite library Arena chose (rusqlite 0.32); fixed by upgrading to rusqlite 0.44.
 
@@ -52,9 +52,9 @@ Updated during the Android work on `feat/android-app`: a Rust 1.100 toolchain, J
 
 ## Known gaps in the agent (to do next)
 
-- The QR image will be drawn by the Tauri dashboard (not started); today the link is printed in the console.
-- `apps/windows` (Tauri 2 dashboard) is still **Not started**. This is the largest remaining piece of the plan and needs a real Windows host (Tauri's build and its WebView2-based UI cannot be meaningfully built or interaction-tested from a Linux-only sandbox) — tracked for a future branch, not attempted in this pass so nothing here is falsely marked done.
-- `release.yml` and the Android Layout Editor undo/redo + share-sheet import are also still **Not started** for the same reason: each needs either a real Windows/Tauri toolchain or the Android Gradle/SDK toolchain to verify rather than just hand-write. (LAN discovery's agent side is now done — see the table above — but the Android "PCs found on this network" UI to show it is part of that same still-missing Android toolchain work.)
+- The QR image is now drawn by the Tauri dashboard (`apps/windows/src-tauri/src/qr.rs`, SVG via the `qrcode` crate); `ug-agent`'s own console output is unchanged (still prints the plain-text link, for anyone running the CLI instead of the dashboard).
+- `apps/windows` (Tauri 2 dashboard) moved from **Not started** to **CI-build-verified** on `feat/windows-dashboard` this session (see the table above for exactly what that does and does not mean) — this sandbox turned out to have `apt` access, so the Linux Tauri dev dependencies (`libwebkit2gtk-4.1-dev` etc.) could actually be installed, letting the whole crate compile, lint, and test for real here, not just on the `windows-latest` CI runner. Interaction-testing on a real Windows 11 PC, and the NSIS installer bundle itself, still need that CI job (or the owner's own machine) to confirm.
+- `release.yml` and the Android Layout Editor undo/redo + share-sheet import are still **Not started** as of this point in the session (addressed later on `feat/release` / `feat/polish` branches — see further down this file / the PRs opened after this one).
 
 ## 2026-12-19 session: Rust-only fixes, verified for real
 

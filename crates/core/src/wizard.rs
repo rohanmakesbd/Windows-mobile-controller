@@ -74,6 +74,14 @@ impl KeyCaptureWizard {
         }
     }
 
+    /// `(actions already confirmed or skipped, total actions in the wizard)`,
+    /// for a UI progress indicator (e.g. "4 / 9"). Added for the Windows
+    /// dashboard's Key Capture Wizard screen; does not change the state
+    /// machine itself.
+    pub fn progress(&self) -> (usize, usize) {
+        (self.idx.min(self.queue.len()), self.queue.len())
+    }
+
     /// Feed a captured key name. Returns false if the key is unrecognised or
     /// the wizard is not waiting for a key.
     pub fn on_key(&mut self, raw: &str) -> bool {
@@ -217,6 +225,19 @@ mod tests {
         assert_eq!(p.bindings.len(), 2);
         assert_eq!(validate_profile(&p), Ok(()));
         assert!(p.matches_process("DEMO.EXE"));
+    }
+
+    #[test]
+    fn progress_tracks_index_and_total() {
+        let mut w = KeyCaptureWizard::new("demo", "Demo", None);
+        let total = DEFAULT_WIZARD_ACTIONS.len();
+        assert_eq!(w.progress(), (0, total));
+        assert!(w.confirm_move_keys("w", "s", "a", "d"));
+        assert_eq!(w.progress(), (1, total));
+        while w.step() != WizardStep::Done {
+            w.skip();
+        }
+        assert_eq!(w.progress(), (total, total));
     }
 
     #[test]
