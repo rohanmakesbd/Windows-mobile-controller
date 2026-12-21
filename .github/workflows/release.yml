@@ -1,0 +1,295 @@
+name: Release
+
+# Triggered only by pushing a tag like v1.2.3. A tag push cannot come from a
+# fork PR, so the secret-dependent jobs below never need a fork guard — but
+# we still never print a secret, and the workflow's own GITHUB_TOKEN keeps
+# the default permissions below (contents: write is only what "create a
+# release and upload assets" needs).
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # ------------------------------------------------------------------------
+  # 1. The whole release fails fast, before touching any secret, if the tag
+  #    does not match every place the project's version is recorded.
+  # ------------------------------------------------------------------------
+  validate-versions:
+    name: Validate tag matches project version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute version and derived Android versionCode
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not of the form vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          # Monotonic as long as MINOR and PATCH each stay below 1000, which
+          # is an explicit, documented assumption of this project's
+          # versioning scheme (see docs/release-process/README.md).
+          VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Tag vVERSION => version=$VERSION versionCode=$VERSION_CODE"
+      - name: Check Cargo.toml
+        shell: bash
+        run: |
+          set -euo pipefail
+          CARGO_VERSION=$(grep -A2 '^\[workspace.package\]' Cargo.toml | grep '^version' | head -1 | sed -E 's/version = "([^"]+)"/\1/')
+          if [ "$CARGO_VERSION" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::Cargo.toml [workspace.package] version is '$CARGO_VERSION', tag says '${{ steps.version.outputs.version }}'"
+            exit 1
+          fi
+      - name: Check apps/windows/src-tauri/tauri.conf.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAURI_VERSION=$(python3 -c "import json;print(json.load(open('apps/windows/src-tauri/tauri.conf.json'))['version'])")
+          if [ "$TAURI_VERSION" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::tauri.conf.json version is '$TAURI_VERSION', tag says '${{ steps.version.outputs.version }}'"
+            exit 1
+          fi
+      - name: Check apps/android/app/build.gradle.kts
+        shell: bash
+        run: |
+          set -euo pipefail
+          GRADLE_VERSION=$(grep -oE 'versionName = \(project\.findProperty\("versionName"\) as String\?\) \?: "[^"]+"' apps/android/app/build.gradle.kts | sed -E 's/.*"([^"]+)"$/\1/')
+          if [ "$GRADLE_VERSION" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::build.gradle.kts default versionName is '$GRADLE_VERSION', tag says '${{ steps.version.outputs.version }}'. Bump the hardcoded default before tagging, even though the real release build also passes -PversionName= explicitly."
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------------
+  # 2. Android: signed release APK.
+  # ------------------------------------------------------------------------
+  build-android:
+    name: Build signed Android APK
+    needs: validate-versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Decode keystore
+        working-directory: apps/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.jks
+      - name: Assemble signed release APK
+        working-directory: apps/android
+        env:
+          ANDROID_KEYSTORE_PATH: release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew assembleRelease \
+            -PversionName="${{ needs.validate-versions.outputs.version }}" \
+            -PversionCode="${{ needs.validate-versions.outputs.version_code }}" \
+            --no-daemon
+      - name: Remove keystore
+        if: always()
+        working-directory: apps/android
+        run: rm -f release.jks
+      - name: Rename and stage APK
+        working-directory: apps/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../../release-staging
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::No release APK found. Was ANDROID_KEYSTORE_BASE64 (and the other 3 Android secrets) set in this repository?"
+            exit 1
+          fi
+          cp "$APK" ../../release-staging/UniversalGamepad-Android-universal.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: release-staging/UniversalGamepad-Android-universal.apk
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------------
+  # 3. Windows: signed NSIS installer + Tauri updater bundle/.sig.
+  # ------------------------------------------------------------------------
+  build-windows:
+    name: Build signed Windows installer
+    needs: validate-versions
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/windows/src-tauri -> target
+      - name: Install tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build signed NSIS installer + updater bundle
+        working-directory: apps/windows
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: cargo tauri build --bundles nsis
+      - name: Rename and stage installer + updater bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-staging
+          BUNDLE_DIR="apps/windows/src-tauri/target/release/bundle/nsis"
+          EXE=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.exe" | head -1)
+          ZIP=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.nsis.zip" | head -1)
+          SIG=$(find "$BUNDLE_DIR" -maxdepth 1 -name "*.nsis.zip.sig" | head -1)
+          if [ -z "$EXE" ] || [ -z "$ZIP" ] || [ -z "$SIG" ]; then
+            echo "::error::Missing NSIS build output (exe=$EXE zip=$ZIP sig=$SIG). Were TAURI_SIGNING_PRIVATE_KEY(+_PASSWORD) set in this repository's secrets?"
+            exit 1
+          fi
+          cp "$EXE" release-staging/UniversalGamepad-Windows-x64-Setup.exe
+          cp "$ZIP" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip
+          cp "$SIG" release-staging/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: release-staging/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------------
+  # 4. Publish: manifests, checksums, changelog, draft -> verify -> publish.
+  #    `needs: [build-android, build-windows]` is itself the "fail if either
+  #    platform's build fails" rule: this job is skipped (so no release is
+  #    ever created, draft or otherwise) unless both succeeded.
+  # ------------------------------------------------------------------------
+  publish:
+    name: Publish GitHub release
+    needs: [validate-versions, build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-release"
+          path: assets
+          merge-multiple: true
+      - name: List staged assets
+        run: ls -la assets
+      - name: Generate update manifests, checksums and changelog
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate-versions.outputs.version }}
+          VERSION_CODE: ${{ needs.validate-versions.outputs.version_code }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd assets
+          sha256sum *.exe *.apk *.nsis.zip > SHA256SUMS.txt
+          SIGNATURE=$(cat UniversalGamepad-Windows-x64-Setup.nsis.zip.sig)
+          APK_SHA256=$(sha256sum UniversalGamepad-Android-universal.apk | cut -d' ' -f1)
+          PUB_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
+
+          python3 - "$VERSION" "$SIGNATURE" "$PUB_DATE" "$BASE_URL" <<'PYEOF'
+          import json, sys
+          version, signature, pub_date, base_url = sys.argv[1:5]
+          manifest = {
+              "version": version,
+              "notes": f"Universal Gamepad {version}. See CHANGELOG-v{version}.md in this release for details.",
+              "pub_date": pub_date,
+              "platforms": {
+                  "windows-x86_64": {
+                      "signature": signature,
+                      "url": f"{base_url}/UniversalGamepad-Windows-x64-Setup.nsis.zip",
+                  }
+              },
+          }
+          with open("windows-latest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PYEOF
+
+          python3 - "$VERSION" "$VERSION_CODE" "$APK_SHA256" "$PUB_DATE" "$BASE_URL" <<'PYEOF'
+          import json, sys
+          version, version_code, sha256, pub_date, base_url = sys.argv[1:6]
+          manifest = {
+              "versionName": version,
+              "versionCode": int(version_code),
+              "minSupportedVersionCode": int(version_code),
+              "apkUrl": f"{base_url}/UniversalGamepad-Android-universal.apk",
+              "sha256": sha256,
+              "packageName": "com.universalgamepad.app",
+              "releaseNotes": f"Universal Gamepad {version}.",
+              "publishedAt": pub_date,
+              "mandatory": False,
+          }
+          with open("android-update.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PYEOF
+
+          {
+            echo "# Universal Gamepad $VERSION"
+            echo
+            echo "Released $PUB_DATE."
+            echo
+            echo "See CHANGELOG.md in the repository for the full history."
+          } > "CHANGELOG-v${VERSION}.md"
+
+          sha256sum windows-latest.json android-update.json >> SHA256SUMS.txt
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --title "Universal Gamepad ${{ needs.validate-versions.outputs.version }}" \
+            --notes-file "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md" \
+            --draft \
+            assets/UniversalGamepad-Windows-x64-Setup.exe \
+            assets/UniversalGamepad-Windows-x64-Setup.nsis.zip \
+            assets/UniversalGamepad-Windows-x64-Setup.nsis.zip.sig \
+            assets/UniversalGamepad-Android-universal.apk \
+            assets/windows-latest.json \
+            assets/android-update.json \
+            assets/SHA256SUMS.txt \
+            "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+      - name: Verify every asset uploaded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          EXPECTED="UniversalGamepad-Windows-x64-Setup.exe UniversalGamepad-Windows-x64-Setup.nsis.zip UniversalGamepad-Windows-x64-Setup.nsis.zip.sig UniversalGamepad-Android-universal.apk windows-latest.json android-update.json SHA256SUMS.txt CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md"
+          UPLOADED=$(gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
+          for f in $EXPECTED; do
+            if ! grep -qx "$f" <<< "$UPLOADED"; then
+              echo "::error::Asset '$f' is missing from the draft release"
+              exit 1
+            fi
+          done
+      - name: Publish release (draft -> public)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release edit "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft=false
