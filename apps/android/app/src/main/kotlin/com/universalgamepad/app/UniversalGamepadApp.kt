@@ -8,6 +8,7 @@ import com.universalgamepad.app.net.GamepadClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * There is deliberately no dependency-injection framework here (no Hilt) —
@@ -27,6 +28,15 @@ class UniversalGamepadApp : Application() {
 
     lateinit var layoutRepository: LayoutRepository
         private set
+
+    /**
+     * Set by MainActivity when the OS hands the app a layout JSON file
+     * through the Android share sheet (ACTION_SEND) or by opening one
+     * directly (ACTION_VIEW). The Layout Editor screen observes this and
+     * imports+clears it the moment it's composed; null means "nothing
+     * pending" so re-observing never re-imports the same file twice.
+     */
+    val pendingLayoutImport: MutableStateFlow<String?> = MutableStateFlow(null)
 
     override fun onCreate() {
         super.onCreate()

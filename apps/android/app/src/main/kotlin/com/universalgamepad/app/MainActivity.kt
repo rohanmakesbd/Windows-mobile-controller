@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
         // ambiguous to the compiler even though the parameter types differ.
         super<ComponentActivity>.onCreate(savedInstanceState)
         lifecycle.addObserver(this)
+        handleIncomingIntent(intent)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -41,6 +43,46 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    /**
+     * Handles a layout .json shared into the app (ACTION_SEND, from the
+     * Android share sheet) or opened directly (ACTION_VIEW, e.g. "Open
+     * with" from a file manager). Reads the file's text and hands it to
+     * [UniversalGamepadApp.pendingLayoutImport]; the Layout Editor screen
+     * picks it up from there and imports it, same as a pasted-JSON import.
+     * Anything that isn't one of these two shapes (a plain app launch, a
+     * share of some other mime type Android still routed here) is ignored.
+     */
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        val uri: Uri? = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getParcelableExtraCompat(Intent.EXTRA_STREAM)
+            Intent.ACTION_VIEW -> intent.data
+            else -> null
+        } ?: return
+        val json = try {
+            contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        } catch (e: Exception) {
+            null
+        }
+        if (!json.isNullOrBlank()) {
+            app().pendingLayoutImport.value = json
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun Intent.getParcelableExtraCompat(name: String): Uri? =
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getParcelableExtra(name, Uri::class.java)
+        } else {
+            getParcelableExtra(name)
+        }
 
     override fun onStart(owner: LifecycleOwner) {
         registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
