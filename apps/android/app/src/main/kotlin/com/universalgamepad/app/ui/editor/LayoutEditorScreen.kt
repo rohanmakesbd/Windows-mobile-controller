@@ -34,6 +34,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.compose.runtime.LaunchedEffect
+import android.widget.Toast
 import com.universalgamepad.app.layout.Control
 import kotlin.math.roundToInt
 
@@ -43,9 +45,23 @@ private const val GRID_SNAP_PX = 16f
 fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
     val layout by viewModel.layout.collectAsState()
     val selectedId by viewModel.selectedControlId.collectAsState()
+    val canUndo by viewModel.canUndo.collectAsState()
+    val canRedo by viewModel.canRedo.collectAsState()
+    val importResult by viewModel.importResult.collectAsState()
     var showImport by remember { mutableStateOf(false) }
     var importText by remember { mutableStateOf("") }
     val context = LocalContext.current
+
+    LaunchedEffect(importResult) {
+        when (importResult) {
+            LayoutEditorViewModel.ImportResult.SUCCESS ->
+                Toast.makeText(context, "Layout imported", Toast.LENGTH_SHORT).show()
+            LayoutEditorViewModel.ImportResult.FAILURE ->
+                Toast.makeText(context, "Couldn't read that layout file", Toast.LENGTH_LONG).show()
+            null -> {}
+        }
+        if (importResult != null) viewModel.dismissImportResult()
+    }
 
     Scaffold(
         topBar = {
@@ -73,6 +89,14 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                         .fillMaxWidth()
                         .padding(8.dp),
                 ) {
+                    Button(onClick = { viewModel.undo() }, enabled = canUndo) { Text("Undo") }
+                    Button(onClick = { viewModel.redo() }, enabled = canRedo) { Text("Redo") }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                ) {
                     Button(onClick = {
                         val file = viewModel.exportFile()
                         val uri = FileProvider.getUriForFile(context, "com.universalgamepad.app.fileprovider", file)
@@ -86,6 +110,12 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                     Button(onClick = { showImport = !showImport }) { Text("Import") }
                 }
                 if (showImport) {
+                    Text(
+                        "Paste JSON below, or share a layout .json file to this app from " +
+                            "a file manager / chat app — it imports the same way.",
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
                     OutlinedTextField(
                         value = importText,
                         onValueChange = { importText = it },

@@ -2,6 +2,7 @@ package com.universalgamepad.app.ui.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.universalgamepad.app.UniversalGamepadApp
 import com.universalgamepad.app.data.LayoutRepository
 import com.universalgamepad.app.layout.Control
@@ -10,18 +11,21 @@ import com.universalgamepad.app.layout.newButton
 import com.universalgamepad.app.layout.newDpad
 import com.universalgamepad.app.layout.newStick
 import com.universalgamepad.app.layout.newTrigger
+import com.universalgamepad.app.util.UndoRedoStack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Undo/redo is not implemented yet (see docs/STATUS.md — marked Prototype,
- * not Complete). Every edit here saves immediately, so at worst the user
- * loses the single most recent change rather than the whole layout.
+ * Undo/redo for every edit (add/delete/duplicate/move/resize/rename, and
+ * an import) is delegated to [UndoRedoStack], a plain non-Android class
+ * tested directly in isolation.
  */
 class LayoutEditorViewModel(
     private val repository: LayoutRepository,
     status: com.universalgamepad.app.net.GamepadClient,
+    private val pendingImport: MutableStateFlow<String?>,
 ) : ViewModel() {
 
     private val activeProfileId: String = status.status.value?.activeProfile ?: "default"
@@ -32,14 +36,71 @@ class LayoutEditorViewModel(
     private val _selectedControlId = MutableStateFlow<String?>(null)
     val selectedControlId: StateFlow<String?> = _selectedControlId
 
+    private val history = UndoRedoStack<Layout>()
+
+    private val _canUndo = MutableStateFlow(false)
+    val canUndo: StateFlow<Boolean> = _canUndo
+
+    private val _canRedo = MutableStateFlow(false)
+    val canRedo: StateFlow<Boolean> = _canRedo
+
+    enum class ImportResult { SUCCESS, FAILURE }
+
+    private val _importResult = MutableStateFlow<ImportResult?>(null)
+    val importResult: StateFlow<ImportResult?> = _importResult
+
+    init {
+        // Picks up a layout shared into the app via the Android share sheet
+        // (ACTION_SEND / ACTION_VIEW on a .json file — see MainActivity),
+        // in addition to the existing paste-JSON import box below.
+        viewModelScope.launch {
+            pendingImport.collect { json ->
+                if (json != null) {
+                    val ok = importFrom(json)
+                    _importResult.value = if (ok) ImportResult.SUCCESS else ImportResult.FAILURE
+                    pendingImport.value = null
+                }
+            }
+        }
+    }
+
+    fun dismissImportResult() {
+        _importResult.value = null
+    }
+
     fun select(id: String?) {
         _selectedControlId.value = id
     }
 
-    private fun mutate(transform: (Layout) -> Layout) {
-        val updated = transform(_layout.value)
+    private fun applyNewState(updated: Layout) {
         _layout.value = updated
         repository.save(updated)
+        if (_selectedControlId.value != null && updated.controls.none { it.id == _selectedControlId.value }) {
+            _selectedControlId.value = null
+        }
+        refreshUndoRedoFlags()
+    }
+
+    private fun mutate(transform: (Layout) -> Layout) {
+        val before = _layout.value
+        val updated = transform(before)
+        history.push(before)
+        applyNewState(updated)
+    }
+
+    private fun refreshUndoRedoFlags() {
+        _canUndo.value = history.canUndo
+        _canRedo.value = history.canRedo
+    }
+
+    fun undo() {
+        val previous = history.undo(_layout.value) ?: return
+        applyNewState(previous)
+    }
+
+    fun redo() {
+        val next = history.redo(_layout.value) ?: return
+        applyNewState(next)
     }
 
     fun addButton() = mutate { it.copy(controls = it.controls + newButton("NEW_ACTION", 100f, 100f)) }
@@ -76,7 +137,8 @@ class LayoutEditorViewModel(
 
     fun importFrom(json: String): Boolean {
         val imported = repository.importFrom(json) ?: return false
-        _layout.value = imported
+        history.push(_layout.value)
+        applyNewState(imported)
         return true
     }
 
@@ -84,7 +146,7 @@ class LayoutEditorViewModel(
         fun factory(app: UniversalGamepadApp) = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                LayoutEditorViewModel(app.layoutRepository, app.gamepadClient) as T
+                LayoutEditorViewModel(app.layoutRepository, app.gamepadClient, app.pendingLayoutImport) as T
         }
     }
 }
