@@ -67,7 +67,25 @@ jobs:
         run: cargo test
       - name: Install tauri-cli
         run: cargo install tauri-cli --version "^2" --locked
-      - name: Build dashboard (debug, unsigned updater artifacts)
+      - name: Generate a throwaway updater signing key for this CI build only
+        # `cargo tauri build` with `createUpdaterArtifacts: true` refuses to
+        # run at all unless a private key matching the configured pubkey is
+        # available — even for an unsigned, never-shipped debug build. This
+        # job isn't a release (that's release.yml, using the real
+        # TAURI_SIGNING_PRIVATE_KEY secret); it exists only to prove the
+        # Tauri project still builds. So a fresh keypair is generated here,
+        # the repo's tauri.conf.json is patched in-place (on the runner's
+        # checkout only — nothing is committed) to match it, and both are
+        # discarded when the job ends.
+        shell: pwsh
+        run: |
+          cargo tauri signer generate -w "$env:RUNNER_TEMP\ci-dashboard.key" --ci
+          $pub = (Get-Content "$env:RUNNER_TEMP\ci-dashboard.key.pub" -Raw).Trim()
+          $confPath = "src-tauri/tauri.conf.json"
+          (Get-Content $confPath -Raw) -replace '("pubkey":\s*")[^"]*(")', "`${1}$pub`${2}" |
+            Set-Content $confPath
+          echo "TAURI_SIGNING_PRIVATE_KEY=$env:RUNNER_TEMP\ci-dashboard.key" >> $env:GITHUB_ENV
+      - name: Build dashboard (debug, CI-only throwaway-signed updater artifacts)
         run: cargo tauri build --debug --bundles nsis
       - name: Upload NSIS installer
         uses: actions/upload-artifact@v4
