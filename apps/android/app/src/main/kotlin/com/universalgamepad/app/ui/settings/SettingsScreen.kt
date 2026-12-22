@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.RadioButton
@@ -20,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, onCheckForUpdate: () -> Unit, onBack: () -> Unit) {
     val settings by viewModel.settings.collectAsState()
 
     Scaffold(
@@ -60,6 +61,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     onClick = { viewModel.setUpdateChannel(UpdateChannel.BETA) },
                 )
                 Text("Beta")
+            }
+            Button(onClick = onCheckForUpdate, modifier = Modifier.padding(top = 16.dp)) {
+                Text("Check for updates")
             }
         }
     }

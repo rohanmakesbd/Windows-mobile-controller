@@ -1,23 +1,23 @@
 package com.universalgamepad.app.update
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.Json
 
 /**
  * Matches the `android-update.json` schema produced by `.github/workflows/release.yml`
- * (see task C in docs/AGENT_PROMPT.md and docs/release-process/).
+ * (see task C in docs/AGENT_PROMPT.md and docs/release-process/). The property
+ * names are the JSON keys, so renaming one breaks updates for installed apps.
  */
 @Serializable
 data class UpdateManifest(
-    @SerialName("version_name") val versionName: String,
-    @SerialName("version_code") val versionCode: Long,
-    @SerialName("min_supported_version_code") val minSupportedVersionCode: Long,
-    @SerialName("apk_url") val apkUrl: String,
+    val versionName: String,
+    val versionCode: Long,
+    val minSupportedVersionCode: Long,
+    val apkUrl: String,
     val sha256: String,
-    @SerialName("package_name") val packageName: String,
-    @SerialName("release_notes") val releaseNotes: String = "",
-    @SerialName("published_at") val publishedAt: String = "",
+    val packageName: String,
+    val releaseNotes: String = "",
+    val publishedAt: String = "",
     val mandatory: Boolean = false,
 )
 
