@@ -24,6 +24,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,7 +54,7 @@ import kotlin.math.roundToInt
 
 private const val SIZE_STEP_DP = 12f
 
-private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT }
+private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT, CAMERA }
 
 /** Looks like the controller itself: what you place here is where it shows up in the game. */
 @Composable
@@ -123,6 +125,10 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(onClick = { popup = Popup.ADD }) { Text("+ Add") }
+            Button(onClick = {
+                viewModel.useFpsSet(canvas.width.toFloat(), canvas.height.toFloat(), density.density)
+            }) { Text("FPS set") }
+            Button(onClick = { popup = Popup.CAMERA }) { Text("Camera") }
             Button(onClick = viewModel::undo, enabled = canUndo) { Text("Undo") }
             Button(onClick = viewModel::redo, enabled = canRedo) { Text("Redo") }
             Button(onClick = viewModel::reset) { Text("Reset") }
@@ -158,6 +164,9 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                     }
                     if (selected is Control.ButtonControl) {
                         PanelButton("Change key") { popup = Popup.CHANGE_KEY }
+                        PanelButton(if (selected.aimsWhileHeld) "Drag aim: On" else "Drag aim: Off") {
+                            viewModel.toggleDragLook(selected.id)
+                        }
                         PanelButton(if (selected.mode == PressMode.TOGGLE) "Mode: Toggle" else "Mode: Hold") {
                             viewModel.toggleHoldMode(selected.id)
                         }
@@ -199,6 +208,12 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
             onConfirm = { text -> selected?.let { viewModel.rename(it.id, text) }; popup = Popup.NONE },
             onClose = { popup = Popup.NONE },
         )
+        Popup.CAMERA -> CameraPopup(
+            enabled = layout.swipeLook,
+            sensitivity = layout.lookSensitivity,
+            onConfirm = { enabled, value -> viewModel.setCamera(enabled, value); popup = Popup.NONE },
+            onClose = { popup = Popup.NONE },
+        )
         Popup.IMPORT -> TextPopup(
             title = "Paste layout JSON",
             initial = "",
@@ -211,6 +226,33 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
 @Composable
 private fun PanelButton(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
+}
+
+@Composable
+private fun CameraPopup(
+    enabled: Boolean,
+    sensitivity: Float,
+    onConfirm: (Boolean, Float) -> Unit,
+    onClose: () -> Unit,
+) {
+    var on by remember { mutableStateOf(enabled) }
+    var value by remember { mutableStateOf(sensitivity) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Camera") },
+        text = {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Swipe to look around", modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = { on = it })
+                }
+                Text("Speed: ${(value * 100).roundToInt()}%")
+                Slider(value = value, onValueChange = { value = it }, valueRange = 0.3f..3f)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onConfirm(on, value) }) { Text("OK") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+    )
 }
 
 @Composable
