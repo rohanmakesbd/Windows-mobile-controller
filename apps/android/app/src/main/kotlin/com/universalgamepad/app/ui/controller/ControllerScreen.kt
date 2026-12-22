@@ -34,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.ControlFace
 import com.universalgamepad.app.ui.common.Keyboard
+import com.universalgamepad.app.ui.settings.hapticsFlow
 import kotlin.math.roundToInt
 
 @Composable
@@ -55,7 +58,17 @@ fun ControllerScreen(
     LaunchedEffect(Unit) { viewModel.reloadLayout() }
 
     val layout by viewModel.layout.collectAsState()
-    val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val hapticsOn = remember { context.applicationContext.hapticsFlow() }.collectAsState(initial = false)
+    val phone = LocalHapticFeedback.current
+    // Reads the switch at the moment of each press, so running gesture handlers stay current.
+    val haptics = remember(phone) {
+        object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                if (hapticsOn.value) phone.performHapticFeedback(hapticFeedbackType)
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
