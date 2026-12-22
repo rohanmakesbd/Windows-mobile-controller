@@ -1,12 +1,13 @@
 package com.universalgamepad.app.data
 
 import android.content.Context
+import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
+import com.universalgamepad.app.layout.defaultControls
 import com.universalgamepad.app.layout.layoutFromJson
-import com.universalgamepad.app.layout.newButton
 import com.universalgamepad.app.layout.newLayout
-import com.universalgamepad.app.layout.newStick
 import com.universalgamepad.app.layout.toJson
+import com.universalgamepad.app.net.ActionSummary
 import java.io.File
 
 /**
@@ -55,19 +56,39 @@ class LayoutRepository(private val context: Context) {
         return file
     }
 
-    /** First-run convenience: a basic layout so Controller isn't empty before the user edits one. */
-    fun defaultLayoutFor(profileId: String): Layout {
-        val existing = listLayouts(profileId)
-        if (existing.isNotEmpty()) return existing.first()
+    /** The saved layout for this profile, or a new one built from the profile's own actions. */
+    fun defaultLayoutFor(profileId: String, actions: List<ActionSummary>): Layout {
+        val existing = listLayouts(profileId).firstOrNull()
+        if (existing != null && !isUnusable(existing, actions)) return existing
+        existing?.let { delete(it) }
+
+        // The controller is always landscape, even if the phone is still portrait right now.
+        val metrics = context.resources.displayMetrics
         val layout = newLayout(profileId, "Default").copy(
-            controls = listOf(
-                newStick("MOVE", x = 40f, y = 600f),
-                newButton("JUMP", x = 900f, y = 700f),
-                newButton("FIRE", x = 1000f, y = 600f),
-                newButton("AIM", x = 900f, y = 500f),
+            controls = defaultControls(
+                actions,
+                widthPx = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                density = metrics.density,
             )
         )
-        save(layout)
+        // Don't persist an empty layout when the PC hasn't reported the actions yet.
+        if (actions.isNotEmpty()) save(layout)
         return layout
+    }
+
+    /** True for layouts where no button or stick matches anything in the profile (older
+     *  versions saved a fixed MOVE/JUMP/FIRE/AIM layout for every game). */
+    private fun isUnusable(layout: Layout, actions: List<ActionSummary>): Boolean {
+        if (actions.isEmpty()) return false
+        val oldDefault = setOf("MOVE" to 600f, "JUMP" to 700f, "FIRE" to 600f, "AIM" to 500f)
+        val placed = layout.controls.mapNotNull {
+            when (it) {
+                is Control.ButtonControl -> it.action to it.style.y
+                is Control.StickControl -> it.action to it.style.y
+                else -> null
+            }
+        }.toSet()
+        return placed == oldDefault
     }
 }

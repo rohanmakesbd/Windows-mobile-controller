@@ -1,5 +1,6 @@
 package com.universalgamepad.app.layout
 
+import com.universalgamepad.app.net.ActionSummary
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.Json
@@ -154,3 +155,42 @@ fun newTrigger(action: String, x: Float, y: Float): Control.TriggerControl =
         style = ControlStyle(x = x, y = y, width = 120f, height = 60f, label = action),
         action = action,
     )
+
+/**
+ * Default controls for a profile: one per action, always inside the screen.
+ * Positions are in pixels, sizes in dp (matching how ControllerScreen draws them).
+ * Sticks and d-pads go bottom-left, everything else in a grid bottom-right.
+ */
+fun defaultControls(actions: List<ActionSummary>, widthPx: Float, heightPx: Float, density: Float): List<Control> {
+    val widthDp = widthPx / density
+    val heightDp = heightPx / density
+    val margin = 24f
+    val gap = 12f
+    val (sticks, buttons) = actions.partition { it.controlType == "stick" || it.controlType == "dpad" }
+
+    val stickSize = minOf(160f, heightDp / 2f, widthDp / (2f * maxOf(1, sticks.size)))
+    val stickControls = sticks.mapIndexed { i, a ->
+        val x = margin + i * (stickSize + gap)
+        val y = heightDp - margin - stickSize
+        Control.StickControl(
+            id = UUID.randomUUID().toString(),
+            style = ControlStyle(x * density, y * density, stickSize, stickSize, label = a.displayName),
+            action = a.id,
+        )
+    }
+
+    val columns = if (buttons.size > 9) 4 else 3
+    val rows = maxOf(1, (buttons.size + columns - 1) / columns)
+    val size = minOf(72f, (heightDp - 2 * margin) / rows - gap, widthDp / 2f / columns - gap)
+    val buttonControls = buttons.mapIndexed { i, a ->
+        // The first button (usually the main action) sits in the bottom-right corner.
+        val x = widthDp - margin - size - (i % columns) * (size + gap)
+        val y = heightDp - margin - size - (i / columns) * (size + gap)
+        Control.ButtonControl(
+            id = UUID.randomUUID().toString(),
+            style = ControlStyle(x * density, y * density, size, size, label = a.displayName),
+            action = a.id,
+        )
+    }
+    return stickControls + buttonControls
+}

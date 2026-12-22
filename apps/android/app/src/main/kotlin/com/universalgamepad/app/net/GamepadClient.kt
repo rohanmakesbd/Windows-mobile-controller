@@ -191,6 +191,8 @@ class GamepadClient(
         while (true) {
             delay(PING_INTERVAL_MS)
             trySend(ClientMsg.Ping(nextSeq(), System.currentTimeMillis()))
+            // The agent never pushes status, so ask: picks up new profiles and game changes.
+            trySend(ClientMsg.GetStatus(nextSeq()))
         }
     }
 
