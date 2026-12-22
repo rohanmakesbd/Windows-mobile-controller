@@ -3,4 +3,6 @@
     <!-- Updater.kt downloads the APK into this cache subfolder before handing
          it to the system installer via this FileProvider. -->
     <cache-path name="updates" path="updates/" />
+    <!-- "Export" in the layout editor shares a file from here. -->
+    <cache-path name="exports" path="exports/" />
 </paths>

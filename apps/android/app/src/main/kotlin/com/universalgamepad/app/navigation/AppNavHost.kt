@@ -1,6 +1,9 @@
 package com.universalgamepad.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.universalgamepad.app.ui.common.ImmersiveLandscape
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -33,6 +36,12 @@ fun AppNavHost(app: UniversalGamepadApp, navController: NavHostController = reme
     // Outside the NavHost so it is scoped to the Activity and shared by all screens.
     val updateViewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.factory(app))
     UpdateDialog(updateViewModel)
+
+    // Owned here, not by the screens: during a screen transition both are on
+    // screen at once, and the leaving one would undo the new one's orientation.
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route
+    ImmersiveLandscape(enabled = route == Routes.CONTROLLER || route == Routes.EDITOR)
 
     NavHost(navController = navController, startDestination = Routes.CONNECT) {
         composable(Routes.CONNECT) {

@@ -1,8 +1,5 @@
 package com.universalgamepad.app.ui.controller
 
-import android.app.Activity
-import android.content.pm.ActivityInfo
-import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -21,9 +18,10 @@ import androidx.compose.material3.Button
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,15 +30,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.ui.common.Keyboard
 import kotlin.math.roundToInt
 
 @Composable
@@ -49,7 +43,8 @@ fun ControllerScreen(
     onOpenEditor: () -> Unit,
     onBackToGames: () -> Unit,
 ) {
-    ImmersiveLandscape()
+    // Picks up changes made in the editor when returning to this screen.
+    LaunchedEffect(Unit) { viewModel.reloadLayout() }
 
     val layout by viewModel.layout.collectAsState()
     val haptics = LocalHapticFeedback.current
@@ -60,69 +55,69 @@ fun ControllerScreen(
             .background(Color.Black),
     ) {
         val controls = layout?.controls.orEmpty()
-        var editing by remember { mutableStateOf(false) }
-        var mouseMode by remember { mutableStateOf(false) }
+        var mode by remember { mutableStateOf(PlayMode.GAMEPAD) }
 
-        if (mouseMode) {
-            MousePad(viewModel)
-        } else if (editing) {
-            controls.forEach { MovableControl(it, viewModel) }
-        } else if (controls.isEmpty()) {
-            Text("No layout yet — open the editor to add controls", color = Color.White)
+        fun switchTo(next: PlayMode) {
+            viewModel.releaseAll()
+            mode = next
         }
-        if (!mouseMode && !editing) controls.forEach { control ->
-            when (control) {
-                is Control.ButtonControl -> ButtonControlView(control, viewModel, haptics)
-                is Control.StickControl -> StickControlView(control, viewModel, haptics)
-                is Control.DpadControl -> DpadControlView(control, viewModel, haptics)
-                is Control.TriggerControl -> TriggerControlView(control, viewModel, haptics)
+
+        when (mode) {
+            PlayMode.MOUSE -> MousePad(viewModel)
+            PlayMode.KEYBOARD -> TypingKeyboard(viewModel)
+            PlayMode.GAMEPAD -> {
+                if (controls.isEmpty()) {
+                    Text("No buttons yet: tap Edit to add some", color = Color.White, modifier = Modifier.align(Alignment.Center))
+                }
+                controls.forEach { control ->
+                    // Rebuild the gesture handlers whenever the control itself changes.
+                    key(control) {
+                        when (control) {
+                            is Control.ButtonControl -> ButtonControlView(control, viewModel, haptics)
+                            is Control.StickControl -> StickControlView(control, viewModel, haptics)
+                            is Control.DpadControl -> DpadControlView(control, viewModel, haptics)
+                            is Control.TriggerControl -> TriggerControlView(control, viewModel, haptics)
+                        }
+                    }
+                }
             }
         }
 
         Row(
-            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (!mouseMode) {
-                Button(onClick = {
-                    if (editing) viewModel.saveLayout() else viewModel.releaseAll()
-                    editing = !editing
-                }) { Text(if (editing) "Done" else "Move buttons") }
-            }
-            if (!editing) {
-                Button(onClick = {
-                    viewModel.releaseAll()
-                    mouseMode = !mouseMode
-                }) { Text(if (mouseMode) "Gamepad" else "Mouse") }
+            if (mode == PlayMode.GAMEPAD) {
+                Button(onClick = { viewModel.releaseAll(); onOpenEditor() }) { Text("Edit") }
+                Button(onClick = { switchTo(PlayMode.KEYBOARD) }) { Text("Keyboard") }
+                Button(onClick = { switchTo(PlayMode.MOUSE) }) { Text("Mouse") }
+            } else {
+                Button(onClick = { switchTo(PlayMode.GAMEPAD) }) { Text("Gamepad") }
             }
         }
     }
 }
 
-/** Fullscreen immersive mode + forced landscape, restored when the screen leaves composition. */
+private enum class PlayMode { GAMEPAD, KEYBOARD, MOUSE }
+
+/** A full PC keyboard. Keys stay down while touched, so Shift and Ctrl combos work. */
 @Composable
-private fun ImmersiveLandscape() {
-    val view = LocalView.current
-    val activity = LocalContext.current as? Activity
-    DisposableEffect(Unit) {
-        val originalOrientation = activity?.requestedOrientation
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val window = activity?.window
-        if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            val controller = WindowInsetsControllerCompat(window, view)
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-        onDispose {
-            if (window != null) {
-                WindowCompat.setDecorFitsSystemWindows(window, true)
-                WindowInsetsControllerCompat(window, view).show(WindowInsetsCompat.Type.systemBars())
-            }
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            if (originalOrientation != null) activity.requestedOrientation = originalOrientation
+private fun TypingKeyboard(vm: ControllerViewModel) {
+    Keyboard(modifier = Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 56.dp, bottom = 6.dp)) { def, modifier ->
+        Box(
+            modifier = modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(Color.White.copy(alpha = 0.2f))
+                .pointerInput(def.action) {
+                    detectTapGestures(onPress = {
+                        vm.onButton(def.action, true)
+                        tryAwaitRelease()
+                        vm.onButton(def.action, false)
+                    })
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(def.label, color = Color.White, maxLines = 1)
         }
     }
 }
@@ -237,34 +232,35 @@ private fun DpadControlView(
     vm: ControllerViewModel,
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
 ) {
-    val quadrant = control.style.width / 2f
+    val cell = control.style.width / 3f
     Box(
         modifier = Modifier
             .offset { androidx.compose.ui.unit.IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
             .size(control.style.width.dp, control.style.height.dp),
     ) {
-        DpadQuadrant(0.dp, 0.dp, quadrant, control.upAction, vm, haptics)
-        DpadQuadrant(0.dp, (control.style.height / 2).dp, quadrant, control.downAction, vm, haptics)
-        DpadQuadrant((-control.style.width / 4).dp, (control.style.height / 4).dp, quadrant, control.leftAction, vm, haptics)
-        DpadQuadrant((control.style.width / 4).dp, (control.style.height / 4).dp, quadrant, control.rightAction, vm, haptics)
+        DpadKey(cell, 0f, cell, "▲", control.upAction, vm, haptics)
+        DpadKey(cell, cell * 2, cell, "▼", control.downAction, vm, haptics)
+        DpadKey(0f, cell, cell, "◀", control.leftAction, vm, haptics)
+        DpadKey(cell * 2, cell, cell, "▶", control.rightAction, vm, haptics)
     }
 }
 
 @Composable
-private fun DpadQuadrant(
-    offsetX: androidx.compose.ui.unit.Dp,
-    offsetY: androidx.compose.ui.unit.Dp,
+private fun DpadKey(
+    offsetX: Float,
+    offsetY: Float,
     size: Float,
+    arrow: String,
     action: String,
     vm: ControllerViewModel,
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
 ) {
     Box(
         modifier = Modifier
-            .offset(x = offsetX, y = offsetY)
+            .offset(x = offsetX.dp, y = offsetY.dp)
             .size(size.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.White.copy(alpha = 0.15f))
+            .background(Color.White.copy(alpha = 0.2f))
             .pointerInput(action) {
                 detectTapGestures(onPress = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -273,7 +269,10 @@ private fun DpadQuadrant(
                     vm.onButton(action, false)
                 })
             },
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(arrow, color = Color.White)
+    }
 }
 
 @Composable
@@ -351,32 +350,5 @@ private fun MouseButtonView(label: String, action: String, vm: ControllerViewMod
             },
     ) {
         Text(label, color = Color.White, modifier = Modifier.align(Alignment.Center))
-    }
-}
-
-@Composable
-private fun MovableControl(control: Control, vm: ControllerViewModel) {
-    val density = LocalDensity.current
-    val screen = LocalContext.current.resources.displayMetrics
-    Box(
-        modifier = Modifier
-            .offset { IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
-            .size(control.style.width.dp, control.style.height.dp)
-            .clip(CircleShape)
-            .background(Color.Yellow.copy(alpha = 0.3f))
-            .pointerInput(control.id, control.style.width) {
-                val width = with(density) { control.style.width.dp.toPx() }
-                val height = with(density) { control.style.height.dp.toPx() }
-                detectDragGestures { change, drag ->
-                    change.consume()
-                    vm.moveControl(
-                        control.id, drag.x, drag.y,
-                        maxX = maxOf(screen.widthPixels, screen.heightPixels) - width,
-                        maxY = minOf(screen.widthPixels, screen.heightPixels) - height,
-                    )
-                }
-            },
-    ) {
-        Text(control.style.label, color = Color.White, modifier = Modifier.align(Alignment.Center))
     }
 }

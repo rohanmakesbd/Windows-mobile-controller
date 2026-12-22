@@ -1,8 +1,13 @@
 package com.universalgamepad.app.ui.editor
 
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,203 +16,211 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.compose.runtime.LaunchedEffect
-import android.widget.Toast
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.layout.PressMode
 import kotlin.math.roundToInt
 
-private const val GRID_SNAP_PX = 16f
+private const val SIZE_STEP_DP = 12f
 
+private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT }
+
+/** Looks like the controller itself: what you place here is where it shows up in the game. */
 @Composable
 fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
     val layout by viewModel.layout.collectAsState()
     val selectedId by viewModel.selectedControlId.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
     val canRedo by viewModel.canRedo.collectAsState()
-    val importResult by viewModel.importResult.collectAsState()
-    var showImport by remember { mutableStateOf(false) }
-    var importText by remember { mutableStateOf("") }
+    val message by viewModel.message.collectAsState()
     val context = LocalContext.current
+    val density = LocalDensity.current
+    var popup by remember { mutableStateOf(Popup.NONE) }
+    var canvas by remember { mutableStateOf(IntSize.Zero) }
 
-    LaunchedEffect(importResult) {
-        when (importResult) {
-            LayoutEditorViewModel.ImportResult.SUCCESS ->
-                Toast.makeText(context, "Layout imported", Toast.LENGTH_SHORT).show()
-            LayoutEditorViewModel.ImportResult.FAILURE ->
-                Toast.makeText(context, "Couldn't read that layout file", Toast.LENGTH_LONG).show()
-            null -> {}
+    LaunchedEffect(message) {
+        message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.messageShown()
         }
-        if (importResult != null) viewModel.dismissImportResult()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Layout editor — ${layout.name}") },
-                navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.Filled.Close, contentDescription = "Done") }
-                },
-            )
-        },
-        bottomBar = {
-            Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                ) {
-                    Button(onClick = { viewModel.addButton() }) { Text("+Button") }
-                    Button(onClick = { viewModel.addStick() }) { Text("+Stick") }
-                    Button(onClick = { viewModel.addDpad() }) { Text("+D-pad") }
-                    Button(onClick = { viewModel.addTrigger() }) { Text("+Trigger") }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                ) {
-                    Button(onClick = { viewModel.undo() }, enabled = canUndo) { Text("Undo") }
-                    Button(onClick = { viewModel.redo() }, enabled = canRedo) { Text("Redo") }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                ) {
-                    Button(onClick = {
-                        val file = viewModel.exportFile()
-                        val uri = FileProvider.getUriForFile(context, "com.universalgamepad.app.fileprovider", file)
-                        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                            type = "application/json"
-                            putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        context.startActivity(android.content.Intent.createChooser(intent, "Share layout"))
-                    }) { Text("Export") }
-                    Button(onClick = { showImport = !showImport }) { Text("Import") }
-                }
-                if (showImport) {
-                    Text(
-                        "Paste JSON below, or share a layout .json file to this app from " +
-                            "a file manager / chat app — it imports the same way.",
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
-                    OutlinedTextField(
-                        value = importText,
-                        onValueChange = { importText = it },
-                        label = { Text("Paste layout JSON") },
-                        modifier = Modifier.fillMaxWidth().padding(8.dp),
-                    )
-                    Button(
-                        onClick = { if (viewModel.importFrom(importText)) showImport = false },
-                        modifier = Modifier.padding(8.dp),
-                    ) { Text("Import") }
-                }
-            }
-        },
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(Color(0xFF111418)),
-        ) {
-            layout.controls.forEach { control ->
+    val selected = layout.controls.find { it.id == selectedId }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .onSizeChanged { canvas = it }
+            .pointerInput(Unit) { detectTapGestures { viewModel.select(null) } },
+    ) {
+        if (layout.controls.isEmpty()) {
+            Text("Tap \"+ Add\" to put a button here", color = Color.White, modifier = Modifier.align(Alignment.Center))
+        }
+        layout.controls.forEach { control ->
+            key(control.id) {
                 val isSelected = control.id == selectedId
                 Box(
                     modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
+                        .offset { IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
                         .size(control.style.width.dp, control.style.height.dp)
-                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) Color.Yellow else Color.Gray)
-                        .background(Color.White.copy(alpha = 0.1f))
-                        .pointerInput(control.id) {
+                        .border(if (isSelected) 3.dp else 1.dp, if (isSelected) Color.Yellow else Color.Gray)
+                        .background(Color.White.copy(alpha = if (isSelected) 0.3f else 0.15f))
+                        .pointerInput(control.id) { detectTapGestures { viewModel.select(control.id) } }
+                        .pointerInput(control.id, control.style.width, control.style.height, canvas) {
+                            val width = with(density) { control.style.width.dp.toPx() }
+                            val height = with(density) { control.style.height.dp.toPx() }
                             detectDragGestures(
-                                onDragStart = { viewModel.select(control.id) },
+                                onDragStart = { viewModel.startDrag(control.id) },
+                                onDragEnd = { viewModel.endDrag() },
+                                onDragCancel = { viewModel.endDrag() },
                             ) { change, drag ->
                                 change.consume()
-                                val newX = control.style.x + drag.x
-                                val newY = control.style.y + drag.y
-                                val snappedX = (newX / GRID_SNAP_PX).roundToInt() * GRID_SNAP_PX
-                                val snappedY = (newY / GRID_SNAP_PX).roundToInt() * GRID_SNAP_PX
-                                viewModel.moveTo(control.id, snappedX, snappedY)
+                                viewModel.dragBy(
+                                    control.id, drag.x, drag.y,
+                                    maxX = canvas.width - width,
+                                    maxY = canvas.height - height,
+                                )
                             }
                         },
                 ) {
-                    Text(
-                        control.style.label,
-                        color = Color.White,
-                        modifier = Modifier.align(androidx.compose.ui.Alignment.Center),
-                    )
+                    Text(control.style.label, color = Color.White, modifier = Modifier.align(Alignment.Center))
                 }
             }
+        }
 
-            val selected = layout.controls.find { it.id == selectedId }
-            if (selected != null) {
-                ControlPropertiesPanel(
-                    control = selected,
-                    onRename = { viewModel.rename(selected.id, it) },
-                    onDelete = { viewModel.delete(selected.id); viewModel.select(null) },
-                    onDuplicate = { viewModel.duplicate(selected.id) },
-                    onResize = { w, h -> viewModel.resize(selected.id, w, h) },
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+        Row(
+            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(onClick = { popup = Popup.ADD }) { Text("+ Add") }
+            Button(onClick = viewModel::undo, enabled = canUndo) { Text("Undo") }
+            Button(onClick = viewModel::redo, enabled = canRedo) { Text("Redo") }
+            Button(onClick = viewModel::reset) { Text("Reset") }
+            Button(onClick = {
+                val uri = FileProvider.getUriForFile(
+                    context, "com.universalgamepad.app.fileprovider", viewModel.exportFile()
                 )
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "Share layout"))
+            }) { Text("Export") }
+            Button(onClick = { popup = Popup.IMPORT }) { Text("Import") }
+            Button(onClick = onDone) { Text("✓ Done") }
+        }
+
+        if (selected != null) {
+            // Sit on the other side of the screen from the control being edited.
+            val onLeftHalf = selected.style.x < canvas.width / 2f
+            Surface(
+                modifier = Modifier
+                    .align(if (onLeftHalf) Alignment.CenterEnd else Alignment.CenterStart)
+                    .padding(top = 56.dp)
+                    .width(180.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { viewModel.resize(selected.id, -SIZE_STEP_DP) }) { Text("−") }
+                        Button(onClick = { viewModel.resize(selected.id, SIZE_STEP_DP) }) { Text("+") }
+                    }
+                    if (selected is Control.ButtonControl) {
+                        PanelButton("Change key") { popup = Popup.CHANGE_KEY }
+                        PanelButton(if (selected.mode == PressMode.TOGGLE) "Mode: Toggle" else "Mode: Hold") {
+                            viewModel.toggleHoldMode(selected.id)
+                        }
+                    }
+                    PanelButton("Rename") { popup = Popup.RENAME }
+                    PanelButton("Copy") { viewModel.duplicate(selected.id) }
+                    PanelButton("Delete") { viewModel.delete(selected.id) }
+                }
             }
         }
+    }
+
+    when (popup) {
+        Popup.NONE -> {}
+        Popup.ADD -> ControlPicker(
+            gameActions = viewModel.gameActions,
+            buttonsOnly = false,
+            x = canvas.width * 0.4f,
+            y = canvas.height * 0.35f,
+            onPick = { viewModel.add(it); popup = Popup.NONE },
+            onClose = { popup = Popup.NONE },
+        )
+        Popup.CHANGE_KEY -> ControlPicker(
+            gameActions = viewModel.gameActions,
+            buttonsOnly = true,
+            x = 0f,
+            y = 0f,
+            onPick = { picked ->
+                if (picked is Control.ButtonControl && selected != null) {
+                    viewModel.assign(selected.id, picked.action, picked.style.label)
+                }
+                popup = Popup.NONE
+            },
+            onClose = { popup = Popup.NONE },
+        )
+        Popup.RENAME -> TextPopup(
+            title = "Button name",
+            initial = selected?.style?.label.orEmpty(),
+            onConfirm = { text -> selected?.let { viewModel.rename(it.id, text) }; popup = Popup.NONE },
+            onClose = { popup = Popup.NONE },
+        )
+        Popup.IMPORT -> TextPopup(
+            title = "Paste layout JSON",
+            initial = "",
+            onConfirm = { viewModel.importFrom(it); popup = Popup.NONE },
+            onClose = { popup = Popup.NONE },
+        )
     }
 }
 
 @Composable
-private fun ControlPropertiesPanel(
-    control: Control,
-    onRename: (String) -> Unit,
-    onDelete: () -> Unit,
-    onDuplicate: () -> Unit,
-    onResize: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var label by remember(control.id) { mutableStateOf(control.style.label) }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(12.dp),
-    ) {
-        OutlinedTextField(
-            value = label,
-            onValueChange = { label = it; onRename(it) },
-            label = { Text("Label / action name") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(modifier = Modifier.padding(top = 8.dp)) {
-            Button(onClick = onDuplicate) { Text("Duplicate") }
-            Button(onClick = { onResize(control.style.width + 16f, control.style.height + 16f) }) { Text("Bigger") }
-            Button(onClick = { onResize((control.style.width - 16f).coerceAtLeast(32f), (control.style.height - 16f).coerceAtLeast(32f)) }) { Text("Smaller") }
-            Button(onClick = onDelete) { Text("Delete") }
-        }
-    }
+private fun PanelButton(label: String, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
 }
 
+@Composable
+private fun TextPopup(title: String, initial: String, onConfirm: (String) -> Unit, onClose: () -> Unit) {
+    var text by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(title) },
+        text = { OutlinedTextField(value = text, onValueChange = { text = it }, maxLines = 3) },
+        confirmButton = { TextButton(onClick = { onConfirm(text) }) { Text("OK") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+    )
+}

@@ -7,10 +7,13 @@ import com.universalgamepad.app.UniversalGamepadApp
 import com.universalgamepad.app.data.LayoutRepository
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
-import com.universalgamepad.app.layout.newButton
-import com.universalgamepad.app.layout.newDpad
-import com.universalgamepad.app.layout.newStick
-import com.universalgamepad.app.layout.newTrigger
+import com.universalgamepad.app.layout.PressMode
+import com.universalgamepad.app.layout.layoutFromJson
+import com.universalgamepad.app.layout.moved
+import com.universalgamepad.app.layout.resized
+import com.universalgamepad.app.layout.updated
+import com.universalgamepad.app.net.ActionSummary
+import com.universalgamepad.app.net.GamepadClient
 import com.universalgamepad.app.util.UndoRedoStack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,24 +21,22 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Undo/redo for every edit (add/delete/duplicate/move/resize/rename, and
- * an import) is delegated to [UndoRedoStack], a plain non-Android class
- * tested directly in isolation.
+ * Every edit can be undone via [UndoRedoStack]. A whole drag is one undo step,
+ * and is written to disk once, when the finger lifts.
  */
 class LayoutEditorViewModel(
     private val repository: LayoutRepository,
-    status: com.universalgamepad.app.net.GamepadClient,
+    client: GamepadClient,
     private val pendingImport: MutableStateFlow<String?>,
 ) : ViewModel() {
 
-    private val activeProfileId: String = status.status.value?.activeProfile ?: "default"
+    private val profileId: String = client.status.value?.activeProfile ?: "default"
 
-    private val _layout = MutableStateFlow(
-        repository.defaultLayoutFor(
-            activeProfileId,
-            status.status.value?.profiles?.find { it.profileId == activeProfileId }?.actions.orEmpty(),
-        )
-    )
+    /** The current game's own actions, offered in the "Add" list. */
+    val gameActions: List<ActionSummary> =
+        client.status.value?.profiles?.find { it.profileId == profileId }?.actions.orEmpty()
+
+    private val _layout = MutableStateFlow(repository.defaultLayoutFor(profileId, gameActions))
     val layout: StateFlow<Layout> = _layout
 
     private val _selectedControlId = MutableStateFlow<String?>(null)
@@ -49,102 +50,130 @@ class LayoutEditorViewModel(
     private val _canRedo = MutableStateFlow(false)
     val canRedo: StateFlow<Boolean> = _canRedo
 
-    enum class ImportResult { SUCCESS, FAILURE }
-
-    private val _importResult = MutableStateFlow<ImportResult?>(null)
-    val importResult: StateFlow<ImportResult?> = _importResult
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message
 
     init {
-        // Picks up a layout shared into the app via the Android share sheet
-        // (ACTION_SEND / ACTION_VIEW on a .json file — see MainActivity),
-        // in addition to the existing paste-JSON import box below.
+        // A layout .json shared into the app (see MainActivity).
         viewModelScope.launch {
             pendingImport.collect { json ->
                 if (json != null) {
-                    val ok = importFrom(json)
-                    _importResult.value = if (ok) ImportResult.SUCCESS else ImportResult.FAILURE
+                    importFrom(json)
                     pendingImport.value = null
                 }
             }
         }
     }
 
-    fun dismissImportResult() {
-        _importResult.value = null
+    fun messageShown() {
+        _message.value = null
     }
 
     fun select(id: String?) {
         _selectedControlId.value = id
     }
 
-    private fun applyNewState(updated: Layout) {
+    private fun show(updated: Layout) {
         _layout.value = updated
-        repository.save(updated)
-        if (_selectedControlId.value != null && updated.controls.none { it.id == _selectedControlId.value }) {
-            _selectedControlId.value = null
-        }
-        refreshUndoRedoFlags()
-    }
-
-    private fun mutate(transform: (Layout) -> Layout) {
-        val before = _layout.value
-        val updated = transform(before)
-        history.push(before)
-        applyNewState(updated)
-    }
-
-    private fun refreshUndoRedoFlags() {
+        if (updated.controls.none { it.id == _selectedControlId.value }) _selectedControlId.value = null
         _canUndo.value = history.canUndo
         _canRedo.value = history.canRedo
     }
 
+    private fun commit(updated: Layout) {
+        if (updated == _layout.value) return
+        history.push(_layout.value)
+        repository.save(updated)
+        show(updated)
+    }
+
     fun undo() {
         val previous = history.undo(_layout.value) ?: return
-        applyNewState(previous)
+        repository.save(previous)
+        show(previous)
     }
 
     fun redo() {
         val next = history.redo(_layout.value) ?: return
-        applyNewState(next)
+        repository.save(next)
+        show(next)
     }
 
-    fun addButton() = mutate { it.copy(controls = it.controls + newButton("NEW_ACTION", 100f, 100f)) }
-    fun addStick() = mutate { it.copy(controls = it.controls + newStick("NEW_STICK", 100f, 300f)) }
-    fun addDpad() = mutate { it.copy(controls = it.controls + newDpad("NEW_DPAD", 300f, 300f)) }
-    fun addTrigger() = mutate { it.copy(controls = it.controls + newTrigger("NEW_TRIGGER", 500f, 100f)) }
+    private var beforeDrag: Layout? = null
 
-    fun delete(controlId: String) = mutate { l -> l.copy(controls = l.controls.filterNot { it.id == controlId }) }
-
-    fun duplicate(controlId: String) = mutate { l ->
-        val found = l.controls.find { it.id == controlId } ?: return@mutate l
-        l.copy(controls = l.controls + found.duplicated())
+    fun startDrag(id: String) {
+        beforeDrag = _layout.value
+        select(id)
     }
 
-    fun moveTo(controlId: String, x: Float, y: Float) = mutate { l ->
-        l.copy(controls = l.controls.map {
-            if (it.id == controlId) it.withStyle(it.style.copy(x = x, y = y)) else it
-        })
+    fun dragBy(id: String, dx: Float, dy: Float, maxX: Float, maxY: Float) {
+        _layout.value = _layout.value.moved(id, dx, dy, maxX, maxY)
     }
 
-    fun resize(controlId: String, width: Float, height: Float) = mutate { l ->
-        l.copy(controls = l.controls.map {
-            if (it.id == controlId) it.withStyle(it.style.copy(width = width, height = height)) else it
-        })
+    fun endDrag() {
+        val before = beforeDrag ?: return
+        beforeDrag = null
+        if (before == _layout.value) return
+        history.push(before)
+        repository.save(_layout.value)
+        show(_layout.value)
     }
 
-    fun rename(controlId: String, label: String) = mutate { l ->
-        l.copy(controls = l.controls.map {
-            if (it.id == controlId) it.withStyle(it.style.copy(label = label)) else it
-        })
+    fun add(control: Control) {
+        commit(_layout.value.copy(controls = _layout.value.controls + control))
+        select(control.id)
+    }
+
+    fun delete(id: String) = commit(_layout.value.copy(controls = _layout.value.controls.filterNot { it.id == id }))
+
+    fun duplicate(id: String) {
+        val found = _layout.value.controls.find { it.id == id } ?: return
+        add(found.duplicated())
+    }
+
+    fun resize(id: String, stepDp: Float) = commit(_layout.value.resized(id, stepDp))
+
+    fun rename(id: String, label: String) =
+        commit(_layout.value.updated(id) { it.withStyle(it.style.copy(label = label)) })
+
+    /** Change what a button presses. */
+    fun assign(id: String, action: String, label: String) = commit(
+        _layout.value.updated(id) {
+            if (it is Control.ButtonControl) it.copy(action = action, style = it.style.copy(label = label)) else it
+        }
+    )
+
+    fun toggleHoldMode(id: String) = commit(
+        _layout.value.updated(id) {
+            if (it is Control.ButtonControl) {
+                it.copy(mode = if (it.mode == PressMode.TOGGLE) PressMode.HOLD else PressMode.TOGGLE)
+            } else {
+                it
+            }
+        }
+    )
+
+    /** Throw this layout away and build the automatic one again. */
+    fun reset() {
+        val current = _layout.value
+        repository.delete(current)
+        history.push(current)
+        val fresh = repository.defaultLayoutFor(profileId, gameActions).copy(id = current.id)
+        repository.save(fresh)
+        show(fresh)
     }
 
     fun exportFile(): File = repository.exportFile(_layout.value)
 
-    fun importFrom(json: String): Boolean {
-        val imported = repository.importFrom(json) ?: return false
-        history.push(_layout.value)
-        applyNewState(imported)
-        return true
+    fun importFrom(json: String) {
+        val imported = layoutFromJson(json)
+        if (imported == null) {
+            _message.value = "Couldn't read that layout"
+            return
+        }
+        // Replace the layout being edited, so the controller screen picks it up.
+        commit(imported.copy(id = _layout.value.id, profileId = profileId))
+        _message.value = "Layout imported"
     }
 
     companion object {
