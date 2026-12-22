@@ -7,7 +7,7 @@
 //! profile switch, emergency stop and drop) guarantees nothing stays stuck.
 
 use std::collections::{HashMap, HashSet};
-use ug_core::keys::vk_for;
+use ug_core::keys::{is_valid_key, vk_for};
 use ug_core::model::*;
 
 #[cfg(windows)]
@@ -227,8 +227,18 @@ impl<B: Backend> Engine<B> {
     }
 
     fn outputs_of(&self, action: &str) -> Option<(Vec<Output>, PressMode, u32)> {
-        // Reserved actions: the phone's touchpad works with any profile, or none.
+        // Reserved actions: the phone's touchpad, keyboard keys and joystick
+        // presets work with any profile, or none.
+        let stick = |up: &str, down: &str, left: &str, right: &str| Output::StickKeys {
+            up: up.into(),
+            down: down.into(),
+            left: left.into(),
+            right: right.into(),
+            threshold: 0.35,
+        };
         let system = match action {
+            "SYS_WASD" => Some(stick("W", "S", "A", "D")),
+            "SYS_ARROWS" => Some(stick("UP", "DOWN", "LEFT", "RIGHT")),
             "SYS_MOUSE" => Some(Output::MouseMove { sensitivity: 1.5 }),
             "SYS_CLICK_LEFT" => Some(Output::Mouse {
                 button: MouseButton::Left,
@@ -236,7 +246,15 @@ impl<B: Backend> Engine<B> {
             "SYS_CLICK_RIGHT" => Some(Output::Mouse {
                 button: MouseButton::Right,
             }),
-            _ => None,
+            // "KEY_<NAME>" presses that key. The Windows key is left out so the
+            // phone cannot open the Start menu or Run box with one tap.
+            _ => action
+                .strip_prefix("KEY_")
+                .filter(|key| *key != "LWIN" && is_valid_key(key))
+                .map(|key| Output::Key {
+                    key: key.into(),
+                    modifiers: vec![],
+                }),
         };
         if let Some(out) = system {
             return Some((vec![out], PressMode::Hold, 80));

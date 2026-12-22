@@ -10,6 +10,34 @@ import org.junit.Test
 class LayoutTest {
 
     @Test
+    fun `dragging accumulates and stays on screen`() {
+        val button = newButton("JUMP", 100f, 100f)
+        var layout = newLayout("demo", "Default").copy(controls = listOf(button))
+        repeat(3) { layout = layout.moved(button.id, 10f, -5f, 500f, 500f) }
+        assertEquals(130f, layout.controls.single().style.x)
+        assertEquals(85f, layout.controls.single().style.y)
+        layout = layout.moved(button.id, 9999f, -9999f, 500f, 500f)
+        assertEquals(500f, layout.controls.single().style.x)
+        assertEquals(0f, layout.controls.single().style.y)
+    }
+
+    @Test
+    fun `resizing keeps the shape and respects limits`() {
+        val trigger = newTrigger("AIM", 0f, 0f)
+        val layout = newLayout("demo", "Default").copy(controls = listOf(trigger))
+        val bigger = layout.resized(trigger.id, 30f).controls.single().style
+        assertEquals(150f, bigger.width)
+        assertEquals(75f, bigger.height)
+        assertEquals(MIN_CONTROL_DP, layout.resized(trigger.id, -999f).controls.single().style.width)
+    }
+
+    @Test
+    fun `keyboard keys use the reserved action prefix`() {
+        assertEquals("KEY_SPACE", KeyDef("SPACE", "Space").action)
+        assertEquals("KEY_UP", arrowPad(0f, 0f).upAction)
+    }
+
+    @Test
     fun `a layout with one of every control type round trips through json`() {
         val layout = newLayout(profileId = "demo", name = "On Foot").copy(
             controls = listOf(

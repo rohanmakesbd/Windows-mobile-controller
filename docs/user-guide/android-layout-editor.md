@@ -3,12 +3,12 @@
 Where you customize the on-screen controller's layout — what controls exist, and where they sit on your screen.
 
 **What's here:**
-- **+Button / +Stick / +D-pad / +Trigger** — add a new control of that type.
-- Drag a control to move it; use its handles to resize it.
-- **Undo / Redo** — step backward or forward through your recent edits. Every add, delete, duplicate, move, resize, rename, and import can be undone.
-- **Import** — paste a layout as JSON text, or share a layout `.json` file into the app from a file manager or chat app (it'll show up in Android's own "Share" menu) — both end up importing the same layout.
-- **Export** — share your current layout out as a `.json` file, so you (or someone else) can import it elsewhere.
+- The editor looks like the controller itself, so a control shows up exactly where you put it.
+- **+ Add** - joysticks, arrow pads, mouse clicks, the current game's actions, or any keyboard key.
+- Drag a control to move it. Tap it to change its size, key, name or Hold/Toggle mode, or to copy or delete it.
+- **Undo / Redo / Reset** - Reset rebuilds the automatic layout.
+- **Export / Import** - share your layout as a `.json` file or paste one in. A shared `.json` file opened with the app is imported the next time the editor opens.
 
 **Things to know:**
-- Changes here are about the *layout* (positions, sizes, labels) — what each button actually does in-game is set up on the PC side, via the [Key Capture Wizard](windows-wizard.md) or [Config Scanner](windows-scanner.md), not here.
+- Keyboard, mouse and joystick presets work in any game. "This game" actions are set up on the PC, via the [Key Capture Wizard](windows-wizard.md) or [Config Scanner](windows-scanner.md).
 - Importing a layout replaces your current one immediately (no separate confirmation step) — if you want to keep what you had, export it first, or just use Undo afterward.

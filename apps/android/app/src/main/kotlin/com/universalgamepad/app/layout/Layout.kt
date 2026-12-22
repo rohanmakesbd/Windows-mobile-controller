@@ -194,3 +194,40 @@ fun defaultControls(actions: List<ActionSummary>, widthPx: Float, heightPx: Floa
     }
     return stickControls + buttonControls
 }
+
+/** Move one control by a drag delta (pixels), keeping it inside [maxX] / [maxY]. */
+fun Layout.moved(id: String, dx: Float, dy: Float, maxX: Float, maxY: Float): Layout = updated(id) {
+    it.withStyle(
+        it.style.copy(
+            x = (it.style.x + dx).coerceIn(0f, maxX.coerceAtLeast(0f)),
+            y = (it.style.y + dy).coerceIn(0f, maxY.coerceAtLeast(0f)),
+        )
+    )
+}
+
+/** Grow (positive [stepDp]) or shrink one control, keeping its shape. */
+fun Layout.resized(id: String, stepDp: Float): Layout = updated(id) {
+    val longest = maxOf(it.style.width, it.style.height)
+    val scale = (longest + stepDp).coerceIn(MIN_CONTROL_DP, MAX_CONTROL_DP) / longest
+    it.withStyle(it.style.copy(width = it.style.width * scale, height = it.style.height * scale))
+}
+
+fun Layout.updated(id: String, change: (Control) -> Control): Layout =
+    copy(controls = controls.map { if (it.id == id) change(it) else it })
+
+const val MIN_CONTROL_DP = 40f
+const val MAX_CONTROL_DP = 260f
+
+private fun keyPad(label: String, up: String, down: String, left: String, right: String, x: Float, y: Float) =
+    Control.DpadControl(
+        id = UUID.randomUUID().toString(),
+        style = ControlStyle(x = x, y = y, width = 160f, height = 160f, label = label),
+        upAction = "KEY_$up",
+        downAction = "KEY_$down",
+        leftAction = "KEY_$left",
+        rightAction = "KEY_$right",
+    )
+
+fun wasdPad(x: Float, y: Float): Control.DpadControl = keyPad("WASD", "W", "S", "A", "D", x, y)
+
+fun arrowPad(x: Float, y: Float): Control.DpadControl = keyPad("Arrows", "UP", "DOWN", "LEFT", "RIGHT", x, y)

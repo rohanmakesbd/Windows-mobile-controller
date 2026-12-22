@@ -312,3 +312,35 @@ fn system_mouse_actions_work_without_a_profile() {
         ]
     );
 }
+
+#[test]
+fn keyboard_and_stick_presets_work_without_a_profile() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_button("KEY_SPACE", true, 0);
+    e.handle_button("KEY_SPACE", false, 1);
+    e.handle_axis("SYS_WASD", 0.0, 1.0);
+    e.handle_axis("SYS_WASD", 0.0, 0.0);
+    e.handle_axis("SYS_ARROWS", -1.0, 0.0);
+    e.release_all();
+    let down = |vk, extended| Cmd::KeyDown { vk, extended };
+    let up = |vk, extended| Cmd::KeyUp { vk, extended };
+    assert_eq!(
+        e.backend().log,
+        vec![
+            down(0x20, false),
+            up(0x20, false),
+            down(0x57, false),
+            up(0x57, false),
+            down(0x25, true),
+            up(0x25, true),
+        ]
+    );
+}
+
+#[test]
+fn windows_key_and_unknown_keys_are_refused() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_button("KEY_LWIN", true, 0);
+    e.handle_button("KEY_NOPE", true, 0);
+    assert!(e.backend().log.is_empty());
+}
