@@ -8,9 +8,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-private const val GITHUB_API_LATEST_RELEASE =
-    "https://api.github.com/repos/rohanmakesbd/Windows-mobile-controller/releases/latest"
-private const val MANIFEST_ASSET_NAME = "android-update.json"
+private const val MANIFEST_URL =
+    "https://github.com/rohanmakesbd/Windows-mobile-controller/releases/latest/download/android-update.json"
 
 sealed class UpdateCheckResult {
     data class UpToDate(val installedVersionCode: Long) : UpdateCheckResult()
@@ -38,10 +37,7 @@ class Updater(private val context: Context) {
 
     suspend fun checkForUpdate(): UpdateCheckResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         try {
-            val manifestUrl = findManifestAssetUrl() ?: return@withContext UpdateCheckResult.Error(
-                "Could not find $MANIFEST_ASSET_NAME in the latest release"
-            )
-            val raw = httpGetString(manifestUrl)
+            val raw = httpGetString(MANIFEST_URL)
             val manifest = parseUpdateManifest(raw)
             val installed = installedVersionCode()
 
@@ -127,24 +123,8 @@ class Updater(private val context: Context) {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    private fun findManifestAssetUrl(): String? {
-        val raw = httpGetString(GITHUB_API_LATEST_RELEASE)
-        // Minimal, dependency-free JSON scan for this one field — the release
-        // payload is large and we only need one asset's browser_download_url.
-        val assetBlockStart = raw.indexOf("\"name\":\"$MANIFEST_ASSET_NAME\"")
-        if (assetBlockStart < 0) return null
-        val urlKey = "\"browser_download_url\":\""
-        val urlStart = raw.indexOf(urlKey, assetBlockStart)
-        if (urlStart < 0) return null
-        val from = urlStart + urlKey.length
-        val to = raw.indexOf('"', from)
-        if (to < 0) return null
-        return raw.substring(from, to)
-    }
-
     private fun httpGetString(url: String): String {
         val conn = URL(url).openConnection() as HttpURLConnection
-        conn.setRequestProperty("Accept", "application/vnd.github+json")
         conn.setRequestProperty("User-Agent", "UniversalGamepad-Android-Updater")
         conn.connectTimeout = 10_000
         conn.readTimeout = 10_000

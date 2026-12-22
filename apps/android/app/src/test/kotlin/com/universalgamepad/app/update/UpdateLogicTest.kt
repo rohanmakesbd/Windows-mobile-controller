@@ -64,14 +64,14 @@ class UpdateLogicTest {
     fun `update manifest json round trips with the schema release yml produces`() {
         val json = """
             {
-              "version_name": "0.2.0",
-              "version_code": 200,
-              "min_supported_version_code": 100,
-              "apk_url": "https://github.com/rohanmakesbd/Windows-mobile-controller/releases/download/v0.2.0/UniversalGamepad-Android-universal.apk",
+              "versionName": "0.2.0",
+              "versionCode": 200,
+              "minSupportedVersionCode": 100,
+              "apkUrl": "https://github.com/rohanmakesbd/Windows-mobile-controller/releases/download/v0.2.0/UniversalGamepad-Android-universal.apk",
               "sha256": "abc123",
-              "package_name": "com.universalgamepad.app",
-              "release_notes": "Bug fixes",
-              "published_at": "2026-12-19T00:00:00Z",
+              "packageName": "com.universalgamepad.app",
+              "releaseNotes": "Bug fixes",
+              "publishedAt": "2026-12-19T00:00:00Z",
               "mandatory": false
             }
         """.trimIndent()

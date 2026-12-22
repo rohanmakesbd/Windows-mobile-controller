@@ -359,7 +359,8 @@ jobs:
           manifest = {
               "versionName": version,
               "versionCode": int(version_code),
-              "minSupportedVersionCode": int(version_code),
+              # Raise only when older installs must be forced to update.
+              "minSupportedVersionCode": 1,
               "apkUrl": f"{base_url}/UniversalGamepad-Android-universal.apk",
               "sha256": sha256,
               "packageName": "com.universalgamepad.app",

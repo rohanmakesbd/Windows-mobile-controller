@@ -17,6 +17,8 @@ import com.universalgamepad.app.ui.games.GamesScreen
 import com.universalgamepad.app.ui.games.GamesViewModel
 import com.universalgamepad.app.ui.settings.SettingsScreen
 import com.universalgamepad.app.ui.settings.SettingsViewModel
+import com.universalgamepad.app.ui.update.UpdateDialog
+import com.universalgamepad.app.ui.update.UpdateViewModel
 
 object Routes {
     const val CONNECT = "connect"
@@ -28,6 +30,10 @@ object Routes {
 
 @Composable
 fun AppNavHost(app: UniversalGamepadApp, navController: NavHostController = rememberNavController()) {
+    // Outside the NavHost so it is scoped to the Activity and shared by all screens.
+    val updateViewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.factory(app))
+    UpdateDialog(updateViewModel)
+
     NavHost(navController = navController, startDestination = Routes.CONNECT) {
         composable(Routes.CONNECT) {
             val vm: ConnectViewModel = viewModel(factory = ConnectViewModel.factory(app))
@@ -63,7 +69,11 @@ fun AppNavHost(app: UniversalGamepadApp, navController: NavHostController = reme
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(app))
-            SettingsScreen(viewModel = vm, onBack = { navController.popBackStack() })
+            SettingsScreen(
+                viewModel = vm,
+                onCheckForUpdate = { updateViewModel.check(userInitiated = true) },
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

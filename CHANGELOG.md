@@ -6,6 +6,10 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ## [Unreleased]
 
+### Fixed
+- Android never offered updates: the updater was not connected to any screen, and it expected different field names in `android-update.json` than releases publish. The app now checks on startup and from Settings.
+- Releases are no longer all marked as mandatory updates.
+
 ### Added
 - Core domain model: actions, bindings, profiles, validation, key table, and an interactive key-capture wizard (`crates/core`).
 - Versioned JSON-lines wire protocol over TLS, with a pairing URI format and a replay guard (`crates/protocol`).
