@@ -551,7 +551,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 
 [[package]]
 name = "ug-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -560,11 +560,11 @@ dependencies = [
 
 [[package]]
 name = "ug-input-gamepad"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "ug-input-keyboard"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ug-core",
  "windows-sys 0.59.0",
@@ -572,7 +572,7 @@ dependencies = [
 
 [[package]]
 name = "ug-profile-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "ug-protocol"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -592,7 +592,7 @@ dependencies = [
 
 [[package]]
 name = "ug-windows-agent"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "getrandom 0.3.4",
  "rcgen",

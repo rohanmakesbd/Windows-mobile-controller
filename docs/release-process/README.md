@@ -150,3 +150,16 @@ GitHub runs the workflow from the commit referenced by the pushed tag, so
 this fix applies to tags created after it is merged. The existing
 `v0.1.0` tag still points to the earlier workflow; do not expect rerunning
 that tag to use this fix.
+
+A second attempt also failed, this time during the Windows job: it
+expected an NSIS `.zip` + `.zip.sig` updater bundle, but the installed
+Tauri CLI only produced a plain `.exe` + `.exe.sig` (the zip/zip.sig pair
+is only emitted in some Tauri CLI versions/configurations). The workflow
+now accepts either shape and adjusts the generated `windows-latest.json`
+and release assets accordingly.
+
+Both fixes are on `main`, but — same reasoning as above — the `v0.1.0`
+tag predates them, and GitHub tags are not meant to be deleted/moved for
+a release that real users might already be watching. The project moved
+on to `v0.1.1` for the first real release attempt instead of re-pushing
+`v0.1.0`.
