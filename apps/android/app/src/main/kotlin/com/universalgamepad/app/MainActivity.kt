@@ -11,6 +11,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.core.view.WindowCompat
+import com.universalgamepad.app.ui.settings.darkThemeFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -36,7 +44,15 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
         lifecycle.addObserver(this)
         handleIncomingIntent(intent)
         setContent {
-            MaterialTheme {
+            val dark by remember { applicationContext.darkThemeFlow() }.collectAsState(initial = true)
+            SideEffect {
+                // Keep the status bar icons readable on either background.
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavHost(app = app())
                 }

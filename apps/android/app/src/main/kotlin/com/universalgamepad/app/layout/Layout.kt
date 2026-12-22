@@ -27,6 +27,8 @@ data class ControlStyle(
     val opacity: Float = 1.0f,
     val color: String = "#FFFFFF",
     val label: String = "",
+    /** Id of a picture from [buttonIcons]; empty shows [label]. Looks only, never what is pressed. */
+    val icon: String = "",
 )
 
 @OptIn(ExperimentalSerializationApi::class)
