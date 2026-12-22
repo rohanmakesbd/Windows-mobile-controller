@@ -293,7 +293,7 @@ jobs:
           } > "CHANGELOG-v${VERSION}.md"
 
           sha256sum windows-latest.json android-update.json >> SHA256SUMS.txt
-      - name: Create draft release
+      - name: Create draft release (or fill an existing one)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -314,12 +314,24 @@ jobs:
             echo "::error::No Windows updater signature asset was found"
             exit 1
           fi
-          gh release create "${{ github.ref_name }}" \
-            --repo "${{ github.repository }}" \
-            --title "Universal Gamepad ${{ needs.validate-versions.outputs.version }}" \
-            --notes-file "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md" \
-            --draft \
-            "${ASSETS[@]}"
+          # A release may already exist for this tag (created from the GitHub
+          # web UI, or left over from an earlier attempt). A second draft with
+          # the same tag would be shadowed by it in `gh release view`, so
+          # upload into the existing release instead.
+          if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release ${{ github.ref_name }} already exists, uploading assets to it"
+            gh release upload "${{ github.ref_name }}" \
+              --repo "${{ github.repository }}" \
+              --clobber \
+              "${ASSETS[@]}"
+          else
+            gh release create "${{ github.ref_name }}" \
+              --repo "${{ github.repository }}" \
+              --title "Universal Gamepad ${{ needs.validate-versions.outputs.version }}" \
+              --notes-file "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md" \
+              --draft \
+              "${ASSETS[@]}"
+          fi
       - name: Verify every asset uploaded
         env:
           GH_TOKEN: ${{ github.token }}
