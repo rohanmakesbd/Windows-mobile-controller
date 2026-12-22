@@ -163,3 +163,15 @@ tag predates them, and GitHub tags are not meant to be deleted/moved for
 a release that real users might already be watching. The project moved
 on to `v0.1.1` for the first real release attempt instead of re-pushing
 `v0.1.0`.
+
+A third attempt (tag `v0.1.1`) got further — the Windows job succeeded
+end to end — but the Android job failed during `minifyReleaseWithR8`:
+`androidx.security:security-crypto` pulls in Google Tink, which
+references `javax.annotation.Nullable` and
+`javax.annotation.concurrent.GuardedBy` (JSR-305) at compile time but
+never needs them at runtime. In release builds (`isMinifyEnabled = true`)
+R8 treated the missing classes as a hard error. Fixed by adding
+`-dontwarn` rules for both classes to
+`apps/android/app/proguard-rules.pro`. Same tag-immutability reasoning as
+before: this fix lands on `main` after `v0.1.1` was already tagged, so
+the project moves on to `v0.1.2` rather than reusing `v0.1.1`.
