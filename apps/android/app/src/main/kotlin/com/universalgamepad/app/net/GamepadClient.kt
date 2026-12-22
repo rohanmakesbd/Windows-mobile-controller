@@ -78,7 +78,7 @@ class GamepadClient(
     /** Called when the app goes to background or the screen turns off: tells the agent to let go
      * of every held key immediately, rather than waiting for the 3s idle timeout. */
     fun releaseAllAndKeepConnection() {
-        scope.launch(Dispatchers.IO) { trySend(ClientMsg.ReleaseAll(nextSeq())) }
+        send { ClientMsg.ReleaseAll(it) }
     }
 
     fun disconnect() {
@@ -89,32 +89,36 @@ class GamepadClient(
     }
 
     fun sendButton(action: String, pressed: Boolean) {
-        send(ClientMsg.Button(nextSeq(), action, if (pressed) ButtonState.PRESS else ButtonState.RELEASE))
+        send { ClientMsg.Button(it, action, if (pressed) ButtonState.PRESS else ButtonState.RELEASE) }
     }
 
     fun sendAxis(action: String, x: Float, y: Float) {
-        send(ClientMsg.Axis(nextSeq(), action, clampAxis(x), clampAxis(y)))
+        send { ClientMsg.Axis(it, action, clampAxis(x), clampAxis(y)) }
     }
 
     fun sendMotion(action: String, dx: Float, dy: Float) {
-        send(ClientMsg.Motion(nextSeq(), action, dx, dy))
+        send { ClientMsg.Motion(it, action, dx, dy) }
     }
 
     fun sendTrigger(action: String, value: Float) {
-        send(ClientMsg.Trigger(nextSeq(), action, clampAxis(value).coerceAtLeast(0f)))
+        send { ClientMsg.Trigger(it, action, clampAxis(value).coerceAtLeast(0f)) }
     }
 
     fun selectProfile(profileId: String) {
-        send(ClientMsg.SelectProfile(nextSeq(), profileId))
+        send { ClientMsg.SelectProfile(it, profileId) }
     }
 
     fun requestStatus() {
-        send(ClientMsg.GetStatus(nextSeq()))
+        send { ClientMsg.GetStatus(it) }
     }
 
-    private fun nextSeq(): Long = seq.getAndIncrement()
-
-    private fun send(msg: ClientMsg) {
+    /**
+     * Numbers and queues a message in one step. If a later number reached the socket first, the
+     * agent would silently drop the earlier message, which could be a button release.
+     */
+    @Synchronized
+    private fun send(build: (Long) -> ClientMsg) {
+        val msg = build(seq.getAndIncrement())
         scope.launch(sendDispatcher) { trySend(msg) }
     }
 
@@ -193,9 +197,9 @@ class GamepadClient(
     private suspend fun pingLoop() {
         while (true) {
             delay(PING_INTERVAL_MS)
-            trySend(ClientMsg.Ping(nextSeq(), System.currentTimeMillis()))
+            send { ClientMsg.Ping(it, System.currentTimeMillis()) }
             // The agent never pushes status, so ask: picks up new profiles and game changes.
-            trySend(ClientMsg.GetStatus(nextSeq()))
+            send { ClientMsg.GetStatus(it) }
         }
     }
 

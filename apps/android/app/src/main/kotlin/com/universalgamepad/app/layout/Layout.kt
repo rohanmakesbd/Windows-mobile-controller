@@ -45,7 +45,12 @@ sealed class Control {
         val mode: PressMode = PressMode.HOLD,
         /** Only used when mode == REPEAT. */
         val repeatMs: Long = 80,
-    ) : Control()
+        /** Whether sliding the finger on this button turns the camera. Null = automatic. */
+        @SerialName("drag_look") val dragLook: Boolean? = null,
+    ) : Control() {
+        /** Mouse-click buttons aim while held unless switched off, for drag shooting. */
+        val aimsWhileHeld: Boolean get() = dragLook ?: action.startsWith("SYS_CLICK")
+    }
 
     @Serializable
     @SerialName("stick")
@@ -105,6 +110,9 @@ data class Layout(
     val controls: List<Control> = emptyList(),
     /** Format version for this layout file, bumped only on a breaking schema change. */
     @SerialName("schema_version") val schemaVersion: Int = 1,
+    /** Sliding on empty screen space moves the PC mouse, like the camera in a mobile game. */
+    @SerialName("swipe_look") val swipeLook: Boolean = true,
+    @SerialName("look_sensitivity") val lookSensitivity: Float = 1.0f,
 )
 
 val layoutJson = Json {
@@ -231,3 +239,24 @@ private fun keyPad(label: String, up: String, down: String, left: String, right:
 fun wasdPad(x: Float, y: Float): Control.DpadControl = keyPad("WASD", "W", "S", "A", "D", x, y)
 
 fun arrowPad(x: Float, y: Float): Control.DpadControl = keyPad("Arrows", "UP", "DOWN", "LEFT", "RIGHT", x, y)
+
+/** A shooter set-up: move on the left; fire, aim and actions on the right. Positions in pixels. */
+fun fpsControls(widthPx: Float, heightPx: Float, density: Float): List<Control> {
+    fun button(action: String, label: String, size: Float, right: Float, bottom: Float): Control {
+        val x = widthPx - (right + size) * density
+        val y = heightPx - (bottom + size) * density
+        val control = newButton(action, x.coerceAtLeast(0f), y.coerceAtLeast(0f))
+        return control.copy(style = control.style.copy(width = size, height = size, label = label))
+    }
+
+    val stick = newStick("SYS_WASD", 32f * density, (heightPx - 174f * density).coerceAtLeast(0f))
+    return listOf(
+        stick.copy(style = stick.style.copy(width = 150f, height = 150f, label = "Move")),
+        button("SYS_CLICK_LEFT", "Fire", 84f, right = 96f, bottom = 96f),
+        button("SYS_CLICK_RIGHT", "Aim", 64f, right = 24f, bottom = 188f),
+        button("KEY_SPACE", "Jump", 64f, right = 16f, bottom = 24f),
+        button("KEY_C", "Crouch", 60f, right = 188f, bottom = 24f),
+        button("KEY_R", "Reload", 56f, right = 188f, bottom = 100f),
+        button("KEY_LSHIFT", "Run", 56f, right = 260f, bottom = 24f),
+    )
+}

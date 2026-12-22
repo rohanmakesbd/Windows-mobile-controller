@@ -1,6 +1,12 @@
 package com.universalgamepad.app.ui.controller
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -34,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.Keyboard
 import kotlin.math.roundToInt
 
@@ -66,6 +73,9 @@ fun ControllerScreen(
             PlayMode.MOUSE -> MousePad(viewModel)
             PlayMode.KEYBOARD -> TypingKeyboard(viewModel)
             PlayMode.GAMEPAD -> {
+                val sensitivity = layout?.lookSensitivity ?: 1f
+                // Drawn first, so buttons and sticks on top keep their own touches.
+                if (layout?.swipeLook == true) LookArea(viewModel, sensitivity)
                 if (controls.isEmpty()) {
                     Text("No buttons yet: tap Edit to add some", color = Color.White, modifier = Modifier.align(Alignment.Center))
                 }
@@ -73,7 +83,11 @@ fun ControllerScreen(
                     // Rebuild the gesture handlers whenever the control itself changes.
                     key(control) {
                         when (control) {
-                            is Control.ButtonControl -> ButtonControlView(control, viewModel, haptics)
+                            is Control.ButtonControl -> if (control.aimsWhileHeld) {
+                                AimButtonView(control, viewModel, haptics, sensitivity)
+                            } else {
+                                ButtonControlView(control, viewModel, haptics)
+                            }
                             is Control.StickControl -> StickControlView(control, viewModel, haptics)
                             is Control.DpadControl -> DpadControlView(control, viewModel, haptics)
                             is Control.TriggerControl -> TriggerControlView(control, viewModel, haptics)
@@ -119,6 +133,81 @@ private fun TypingKeyboard(vm: ControllerViewModel) {
         ) {
             Text(def.label, color = Color.White, maxLines = 1)
         }
+    }
+}
+
+/** Follows the first finger from touch to lift, with no movement threshold. */
+private suspend fun PointerInputScope.trackFinger(
+    onDown: () -> Unit,
+    onMove: (Offset) -> Unit,
+    onUp: () -> Unit,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        onDown()
+        try {
+            drag(down.id) { change ->
+                onMove(change.positionChange())
+                change.consume()
+            }
+        } finally {
+            onUp()
+        }
+    }
+}
+
+/** Swipe to turn the camera. Only the mouse moves: walking stays on the stick. */
+@Composable
+private fun LookArea(vm: ControllerViewModel, sensitivity: Float) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(sensitivity) {
+                trackFinger(
+                    onDown = {},
+                    onMove = { vm.onMouseMove(it.x * sensitivity, it.y * sensitivity) },
+                    onUp = {},
+                )
+            },
+    )
+}
+
+/** Holds its button while touched, and sliding the same finger aims. */
+@Composable
+private fun AimButtonView(
+    control: Control.ButtonControl,
+    vm: ControllerViewModel,
+    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
+    sensitivity: Float,
+) {
+    val toggle = control.mode == PressMode.TOGGLE
+    var pressed by remember(control.id) { mutableStateOf(false) }
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
+            .size(control.style.width.dp, control.style.height.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = if (pressed) 0.4f else control.style.opacity * 0.18f))
+            .pointerInput(control, sensitivity) {
+                trackFinger(
+                    onDown = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        pressed = if (toggle) !pressed else true
+                        vm.onButton(control.action, pressed)
+                    },
+                    onMove = { vm.onMouseMove(it.x * sensitivity, it.y * sensitivity) },
+                    onUp = {
+                        if (!toggle) {
+                            pressed = false
+                            vm.onButton(control.action, false)
+                        }
+                    },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(control.style.label, color = Color.White)
     }
 }
 

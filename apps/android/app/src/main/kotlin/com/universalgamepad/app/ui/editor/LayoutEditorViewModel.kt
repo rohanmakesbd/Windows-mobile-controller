@@ -8,6 +8,7 @@ import com.universalgamepad.app.data.LayoutRepository
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
 import com.universalgamepad.app.layout.PressMode
+import com.universalgamepad.app.layout.fpsControls
 import com.universalgamepad.app.layout.layoutFromJson
 import com.universalgamepad.app.layout.moved
 import com.universalgamepad.app.layout.resized
@@ -152,6 +153,19 @@ class LayoutEditorViewModel(
             }
         }
     )
+
+    fun toggleDragLook(id: String) = commit(
+        _layout.value.updated(id) {
+            if (it is Control.ButtonControl) it.copy(dragLook = !it.aimsWhileHeld) else it
+        }
+    )
+
+    fun setCamera(enabled: Boolean, sensitivity: Float) =
+        commit(_layout.value.copy(swipeLook = enabled, lookSensitivity = sensitivity))
+
+    /** Replace everything with the shooter set-up (Undo brings the old one back). */
+    fun useFpsSet(widthPx: Float, heightPx: Float, density: Float) =
+        commit(_layout.value.copy(controls = fpsControls(widthPx, heightPx, density), swipeLook = true))
 
     /** Throw this layout away and build the automatic one again. */
     fun reset() {

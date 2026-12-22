@@ -10,6 +10,31 @@ import org.junit.Test
 class LayoutTest {
 
     @Test
+    fun `mouse buttons aim while held unless switched off`() {
+        assertTrue(newButton("SYS_CLICK_LEFT", 0f, 0f).aimsWhileHeld)
+        assertTrue(!newButton("KEY_SPACE", 0f, 0f).aimsWhileHeld)
+        assertTrue(!newButton("SYS_CLICK_LEFT", 0f, 0f).copy(dragLook = false).aimsWhileHeld)
+    }
+
+    @Test
+    fun `old layouts get swipe to look switched on`() {
+        val old = layoutFromJson("""{"id":"a","profile_id":"demo","name":"Default"}""")!!
+        assertTrue(old.swipeLook)
+        assertEquals(1.0f, old.lookSensitivity)
+    }
+
+    @Test
+    fun `fps set has both mouse buttons and stays on a small screen`() {
+        val controls = fpsControls(widthPx = 1280f, heightPx = 720f, density = 2f)
+        val actions = controls.filterIsInstance<Control.ButtonControl>().map { it.action }
+        assertTrue(actions.containsAll(listOf("SYS_CLICK_LEFT", "SYS_CLICK_RIGHT")))
+        controls.forEach {
+            assertTrue(it.style.x >= 0f && it.style.x + it.style.width * 2f <= 1280f)
+            assertTrue(it.style.y >= 0f && it.style.y + it.style.height * 2f <= 720f)
+        }
+    }
+
+    @Test
     fun `dragging accumulates and stays on screen`() {
         val button = newButton("JUMP", 100f, 100f)
         var layout = newLayout("demo", "Default").copy(controls = listOf(button))
