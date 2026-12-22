@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:none">
+  <title>Universal Gamepad Controller Icons</title>
+  <desc>123 non-weapon controller and game interface symbols. Use by referencing #icon-ID.</desc>
+  <defs>
+  <symbol id="icon-jump" viewBox="0 0 24 24">
+    <title>Jump</title>
+    <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7L11 9L13 8L18 5M12 9L11 14L16 14L15 18M11 14L8 18L4 17M7 22H17"/>
+  </symbol>
+  <symbol id="icon-crouch" viewBox="0 0 24 24">
+    <title>Crouch</title>
+    <path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 9L9 15L15 14L14 21H17M9 15L11 19L5 21"/>
+  </symbol>
+  <symbol id="icon-prone" viewBox="0 0 24 24">
+    <title>Prone</title>
+    <path d="M17 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 13L9 16L3 16M14 14L16 18H20M2 20H22"/>
+  </symbol>
+  <symbol id="icon-run" viewBox="0 0 24 24">
+    <title>Run</title>
+    <path d="M13 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 7L10 13L14 16L13 22M10 13L8 18L3 19M13 8L8 8L6 11M13 8L16 11L20 11"/>
+  </symbol>
+  <symbol id="icon-walk" viewBox="0 0 24 24">
+    <title>Walk</title>
+    <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 7L12 14L15 22M12 14L9 22M12 8L8 12M12 8L16 12"/>
+  </symbol>
+  <symbol id="icon-slide" viewBox="0 0 24 24">
+    <title>Slide</title>
+    <path d="M5 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 10L12 16L21 15M12 16L17 19M9 11L5 16M2 21H20"/>
+  </symbol>
+  <symbol id="icon-climb" viewBox="0 0 24 24">
+    <title>Climb</title>
+    <path d="M7 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 10V15L6 21M9 15L14 14V18M9 11L14 4M15 2V22"/>
+  </symbol>
+  <symbol id="icon-swim" viewBox="0 0 24 24">
+    <title>Swim</title>
+    <path d="M14 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 13L10 9L14 13M2 17q3 -3 5 0t5 0t5 0t5 0"/>
+  </symbol>
+  <symbol id="icon-roll" viewBox="0 0 24 24">
+    <title>Roll</title>
+    <path d="M20 12a8 8 0 1 1 -3 -6.2M17 2V6H13M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+  </symbol>
+  <symbol id="icon-heal" viewBox="0 0 24 24">
+    <title>Heal</title>
+    <path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/>
+  </symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24">
+    <title>Shield</title>
+    <path d="M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z"/>
+  </symbol>
+  <symbol id="icon-bag" viewBox="0 0 24 24">
+    <title>Bag</title>
+    <path d="M5 9Q5 6 8 6H16Q19 6 19 9V21H5ZM9 6V3H15V6M8 13H16V17H8Z"/>
+  </symbol>
+  <symbol id="icon-use" viewBox="0 0 24 24">
+    <title>Use / pick up</title>
+    <path d="M8 12V5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0V15Q17 22 11 22Q8 22 4 14Q5 11 8 15Z"/>
+  </symbol>
+  <symbol id="icon-door" viewBox="0 0 24 24">
+    <title>Open door</title>
+    <path d="M5 22V3H19V22M2 22H22M15 12V13"/>
+  </symbol>
+  <symbol id="icon-map" viewBox="0 0 24 24">
+    <title>Map</title>
+    <path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/>
+  </symbol>
+  <symbol id="icon-chat" viewBox="0 0 24 24">
+    <title>Chat</title>
+    <path d="M3 4H21V17H11L6 21V17H3Z"/>
+  </symbol>
+  <symbol id="icon-mic" viewBox="0 0 24 24">
+    <title>Mic</title>
+    <path d="M9 6a3 3 0 0 1 6 0V11a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18V22M8 22H16"/>
+  </symbol>
+  <symbol id="icon-car" viewBox="0 0 24 24">
+    <title>Drive</title>
+    <path d="M3 17V12L6 6H18L21 12V17ZM3 12H21M6 17V20M18 17V20"/>
+  </symbol>
+  <symbol id="icon-brake" viewBox="0 0 24 24">
+    <title>Brake</title>
+    <path d="M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 9V13M12 15.5V16M3 5Q0 12 3 19M21 5Q24 12 21 19"/>
+  </symbol>
+  <symbol id="icon-horn" viewBox="0 0 24 24">
+    <title>Horn</title>
+    <path d="M3 9H8L16 4V20L8 15H3ZM19 9Q21 12 19 15"/>
+  </symbol>
+  <symbol id="icon-light" viewBox="0 0 24 24">
+    <title>Flashlight</title>
+    <path d="M3 9H11L15 6V18L11 15H3ZM18 12H22M18 7L21 5M18 17L21 19"/>
+  </symbol>
+  <symbol id="icon-build" viewBox="0 0 24 24">
+    <title>Build</title>
+    <path d="M14 3L21 10L18 13L11 6ZM14 9L4 19L6 21L16 11"/>
+  </symbol>
+  <symbol id="icon-skill" viewBox="0 0 24 24">
+    <title>Skill</title>
+    <path d="M13 2L4 14H11L10 22L20 9H13Z"/>
+  </symbol>
+  <symbol id="icon-magic" viewBox="0 0 24 24">
+    <title>Special</title>
+    <path d="M12 2L15 9L22 9L16.5 14L19 21L12 17L5 21L7.5 14L2 9L9 9Z"/>
+  </symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24">
+    <title>Look</title>
+    <path d="M2 12Q12 1 22 12Q12 23 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
+  </symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24">
+    <title>Pause</title>
+    <path d="M8 4V20M16 4V20"/>
+  </symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <path d="M3 6H21M3 12H21M3 18H21"/>
+  </symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24">
+    <title>Up</title>
+    <path d="M4 15L12 7L20 15"/>
+  </symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24">
+    <title>Down</title>
+    <path d="M4 9L12 17L20 9"/>
+  </symbol>
+  <symbol id="icon-left" viewBox="0 0 24 24">
+    <title>Left</title>
+    <path d="M15 4L7 12L15 20"/>
+  </symbol>
+  <symbol id="icon-right" viewBox="0 0 24 24">
+    <title>Right</title>
+    <path d="M9 4L17 12L9 20"/>
+  </symbol>
+  <symbol id="icon-button-a" viewBox="0 0 24 24">
+    <title>A Button</title>
+    <path d="M6 20L12 4L18 20M8.5 14H15.5"/>
+  </symbol>
+  <symbol id="icon-button-b" viewBox="0 0 24 24">
+    <title>B Button</title>
+    <path d="M7 4V20H13Q19 20 18 15Q17 12 13 12H7M13 12Q18 12 17 7Q16 4 12 4H7"/>
+  </symbol>
+  <symbol id="icon-button-x" viewBox="0 0 24 24">
+    <title>X Button</title>
+    <path d="M5 5L19 19M19 5L5 19"/>
+  </symbol>
+  <symbol id="icon-button-y" viewBox="0 0 24 24">
+    <title>Y Button</title>
+    <path d="M5 4L12 12L19 4M12 12V20"/>
+  </symbol>
+  <symbol id="icon-ps-cross" viewBox="0 0 24 24">
+    <title>Cross</title>
+    <path d="M5 12H19M12 5V19"/>
+  </symbol>
+  <symbol id="icon-ps-circle" viewBox="0 0 24 24">
+    <title>Circle</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z"/>
+  </symbol>
+  <symbol id="icon-ps-square" viewBox="0 0 24 24">
+    <title>Square</title>
+    <path d="M5 5H19V19H5Z"/>
+  </symbol>
+  <symbol id="icon-ps-triangle" viewBox="0 0 24 24">
+    <title>Triangle</title>
+    <path d="M12 3L21 20H3Z"/>
+  </symbol>
+  <symbol id="icon-dpad" viewBox="0 0 24 24">
+    <title>D-pad</title>
+    <path d="M9 2H15V9H22V15H15V22H9V15H2V9H9Z"/>
+  </symbol>
+  <symbol id="icon-lb" viewBox="0 0 24 24">
+    <title>LB</title>
+    <path d="M5 5V19H13M5 12H12"/>
+  </symbol>
+  <symbol id="icon-rb" viewBox="0 0 24 24">
+    <title>RB</title>
+    <path d="M19 5V19H11M19 12H12"/>
+  </symbol>
+  <symbol id="icon-lt" viewBox="0 0 24 24">
+    <title>LT</title>
+    <path d="M4 7H20L18 18H6Z"/>
+  </symbol>
+  <symbol id="icon-rt" viewBox="0 0 24 24">
+    <title>RT</title>
+    <path d="M4 18L6 7H18L20 18Z"/>
+  </symbol>
+  <symbol id="icon-l3" viewBox="0 0 24 24">
+    <title>L3</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9V15M9 12H15"/>
+  </symbol>
+  <symbol id="icon-r3" viewBox="0 0 24 24">
+    <title>R3</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM8 9L16 15M16 9L8 15"/>
+  </symbol>
+  <symbol id="icon-start" viewBox="0 0 24 24">
+    <title>Start</title>
+    <path d="M5 5H19V19H5ZM9 12H15M12 9V15"/>
+  </symbol>
+  <symbol id="icon-select" viewBox="0 0 24 24">
+    <title>Select</title>
+    <path d="M4 7H20M4 12H16M4 17H20"/>
+  </symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24">
+    <title>Home</title>
+    <path d="M3 11L12 3L21 11M6 10V21H18V10M10 21V14H14V21"/>
+  </symbol>
+  <symbol id="icon-touchpad" viewBox="0 0 24 24">
+    <title>Touchpad</title>
+    <path d="M3 5H21V19H3ZM7 9H17M7 13H17M7 17H12"/>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24">
+    <title>Plus</title>
+    <path d="M12 4V20M4 12H20"/>
+  </symbol>
+  <symbol id="icon-minus" viewBox="0 0 24 24">
+    <title>Minus</title>
+    <path d="M4 12H20"/>
+  </symbol>
+  <symbol id="icon-confirm" viewBox="0 0 24 24">
+    <title>Confirm</title>
+    <path d="M4 12L9 17L20 6"/>
+  </symbol>
+  <symbol id="icon-cancel" viewBox="0 0 24 24">
+    <title>Cancel</title>
+    <path d="M5 5L19 19M19 5L5 19"/>
+  </symbol>
+  <symbol id="icon-dodge" viewBox="0 0 24 24">
+    <title>Dodge</title>
+    <path d="M4 15Q8 7 14 9Q18 10 20 5M14 4L20 5L19 11M3 20H21"/>
+  </symbol>
+  <symbol id="icon-block" viewBox="0 0 24 24">
+    <title>Block</title>
+    <path d="M12 2L20 6V13Q20 18 12 22Q4 18 4 13V6Z M8 12H16"/>
+  </symbol>
+  <symbol id="icon-parry" viewBox="0 0 24 24">
+    <title>Parry</title>
+    <path d="M4 20L19 5M13 5H19V11M5 5L11 11M5 5V11"/>
+  </symbol>
+  <symbol id="icon-waypoint" viewBox="0 0 24 24">
+    <title>Waypoint</title>
+    <path d="M12 21S5 14 5 9A7 7 0 1 1 19 9C19 14 12 21 12 21ZM12 6A3 3 0 1 0 12 12A3 3 0 1 0 12 6Z"/>
+  </symbol>
+  <symbol id="icon-ping" viewBox="0 0 24 24">
+    <title>Ping</title>
+    <path d="M12 12A2 2 0 1 0 12 8A2 2 0 1 0 12 12ZM5 5A10 10 0 0 0 5 19M19 5A10 10 0 0 1 19 19M2 2A14 14 0 0 0 2 22M22 2A14 14 0 0 1 22 22"/>
+  </symbol>
+  <symbol id="icon-compass" viewBox="0 0 24 24">
+    <title>Compass</title>
+    <path d="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM15 9L13 15L9 15L11 9Z"/>
+  </symbol>
+  <symbol id="icon-radar" viewBox="0 0 24 24">
+    <title>Radar</title>
+    <path d="M12 12L20 4M12 3A9 9 0 1 0 21 12M12 7A5 5 0 1 0 17 12M12 12H12.1"/>
+  </symbol>
+  <symbol id="icon-heart" viewBox="0 0 24 24">
+    <title>Heart</title>
+    <path d="M12 21S3 15 3 9A5 5 0 0 1 12 6A5 5 0 0 1 21 9C21 15 12 21 12 21Z"/>
+  </symbol>
+  <symbol id="icon-health" viewBox="0 0 24 24">
+    <title>Health</title>
+    <path d="M3 12H8L11 6L15 18L18 12H21"/>
+  </symbol>
+  <symbol id="icon-stamina" viewBox="0 0 24 24">
+    <title>Stamina</title>
+    <path d="M13 2L5 13H11L10 22L19 10H13Z"/>
+  </symbol>
+  <symbol id="icon-mana" viewBox="0 0 24 24">
+    <title>Mana</title>
+    <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9Z"/>
+  </symbol>
+  <symbol id="icon-xp" viewBox="0 0 24 24">
+    <title>XP</title>
+    <path d="M4 5L11 19M11 5L4 19M14 5H20M17 5V19M14 19H20"/>
+  </symbol>
+  <symbol id="icon-coin" viewBox="0 0 24 24">
+    <title>Coin</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM15 8Q13 6 10 8Q8 10 12 12Q16 14 14 17Q11 19 8 16M12 6V18"/>
+  </symbol>
+  <symbol id="icon-gem" viewBox="0 0 24 24">
+    <title>Gem</title>
+    <path d="M7 3H17L22 9L12 21L2 9Z M2 9H22M7 3L9 9L12 21L15 9L17 3"/>
+  </symbol>
+  <symbol id="icon-key" viewBox="0 0 24 24">
+    <title>Key</title>
+    <path d="M14 7A5 5 0 1 0 14 17A5 5 0 1 0 14 7ZM18 12H23V15H20V18H17"/>
+  </symbol>
+  <symbol id="icon-chest" viewBox="0 0 24 24">
+    <title>Chest</title>
+    <path d="M3 8H21V20H3ZM2 8L5 4H19L22 8M3 12H21M10 12V15H14V12"/>
+  </symbol>
+  <symbol id="icon-trophy" viewBox="0 0 24 24">
+    <title>Trophy</title>
+    <path d="M7 3H17V9A5 5 0 0 1 7 9ZM7 6H3V9A5 5 0 0 0 8 14M17 6H21V9A5 5 0 0 1 16 14M12 14V19M8 21H16M9 17H15"/>
+  </symbol>
+  <symbol id="icon-medal" viewBox="0 0 24 24">
+    <title>Medal</title>
+    <path d="M8 3H16L19 12A7 7 0 1 1 5 12ZM8 3L10 10M16 3L14 10M12 11L14 14L12 17L10 14Z"/>
+  </symbol>
+  <symbol id="icon-crown" viewBox="0 0 24 24">
+    <title>Crown</title>
+    <path d="M3 7L8 12L12 4L16 12L21 7L19 20H5Z"/>
+  </symbol>
+  <symbol id="icon-flag" viewBox="0 0 24 24">
+    <title>Flag</title>
+    <path d="M5 22V3M6 4H19L16 9L19 14H6"/>
+  </symbol>
+  <symbol id="icon-checkpoint" viewBox="0 0 24 24">
+    <title>Checkpoint</title>
+    <path d="M4 21V3M5 4H19L16 9L19 14H5M9 9L11 11L15 7"/>
+  </symbol>
+  <symbol id="icon-quest" viewBox="0 0 24 24">
+    <title>Quest</title>
+    <path d="M4 4H20V20H4ZM8 9Q8 6 12 6Q16 6 16 9Q16 11 12 13V15M12 18H12.1"/>
+  </symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24">
+    <title>Clock</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 7V12L16 14"/>
+  </symbol>
+  <symbol id="icon-timer" viewBox="0 0 24 24">
+    <title>Timer</title>
+    <path d="M9 2H15M12 6V12L16 14M12 6A9 9 0 1 0 12 6Z"/>
+  </symbol>
+  <symbol id="icon-camera" viewBox="0 0 24 24">
+    <title>Camera</title>
+    <path d="M3 7H7L9 4H15L17 7H21V20H3Z M12 10A4 4 0 1 0 12 18A4 4 0 1 0 12 10Z"/>
+  </symbol>
+  <symbol id="icon-zoom-in" viewBox="0 0 24 24">
+    <title>Zoom in</title>
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21M10 6V14M6 10H14"/>
+  </symbol>
+  <symbol id="icon-zoom-out" viewBox="0 0 24 24">
+    <title>Zoom out</title>
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21M6 10H14"/>
+  </symbol>
+  <symbol id="icon-rotate" viewBox="0 0 24 24">
+    <title>Rotate</title>
+    <path d="M20 8A8 8 0 1 0 20 16M20 3V8H15"/>
+  </symbol>
+  <symbol id="icon-screenshot" viewBox="0 0 24 24">
+    <title>Screenshot</title>
+    <path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M8 12H16"/>
+  </symbol>
+  <symbol id="icon-record" viewBox="0 0 24 24">
+    <title>Record</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9Z"/>
+  </symbol>
+  <symbol id="icon-fullscreen" viewBox="0 0 24 24">
+    <title>Fullscreen</title>
+    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+  </symbol>
+  <symbol id="icon-binoculars" viewBox="0 0 24 24">
+    <title>Binoculars</title>
+    <path d="M3 8H8L10 19H4ZM16 8H21L20 19H14ZM8 11H16M10 16H14"/>
+  </symbol>
+  <symbol id="icon-accelerate" viewBox="0 0 24 24">
+    <title>Accelerate</title>
+    <path d="M12 3V17M7 8L12 3L17 8M4 21H20"/>
+  </symbol>
+  <symbol id="icon-reverse" viewBox="0 0 24 24">
+    <title>Reverse</title>
+    <path d="M12 3V17M7 12L12 17L17 12M4 21H20"/>
+  </symbol>
+  <symbol id="icon-steering" viewBox="0 0 24 24">
+    <title>Steering</title>
+    <path d="M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12ZM3 12H21M12 12V21M7 7Q12 12 17 7"/>
+  </symbol>
+  <symbol id="icon-nitro" viewBox="0 0 24 24">
+    <title>Nitro</title>
+    <path d="M13 2L5 13H11L10 22L19 10H13Z M4 5L2 8M20 16L22 19"/>
+  </symbol>
+  <symbol id="icon-gear" viewBox="0 0 24 24">
+    <title>Gear</title>
+    <path d="M12 3V6M12 18V21M3 12H6M18 12H21M5.6 5.6L7.7 7.7M16.3 16.3L18.4 18.4M18.4 5.6L16.3 7.7M7.7 16.3L5.6 18.4M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z"/>
+  </symbol>
+  <symbol id="icon-handbrake" viewBox="0 0 24 24">
+    <title>Handbrake</title>
+    <path d="M6 3H18V21H6ZM12 7V13M12 17H12.1"/>
+  </symbol>
+  <symbol id="icon-engine" viewBox="0 0 24 24">
+    <title>Engine</title>
+    <path d="M4 8H18V18H4ZM18 11H21V16H18M7 5V8M14 5V8M7 18V21M14 18V21M8 12H14"/>
+  </symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24">
+    <title>Play</title>
+    <path d="M7 4L20 12L7 20Z"/>
+  </symbol>
+  <symbol id="icon-stop" viewBox="0 0 24 24">
+    <title>Stop</title>
+    <path d="M5 5H19V19H5Z"/>
+  </symbol>
+  <symbol id="icon-next-track" viewBox="0 0 24 24">
+    <title>Next track</title>
+    <path d="M4 5L15 12L4 19ZM18 5V19"/>
+  </symbol>
+  <symbol id="icon-previous-track" viewBox="0 0 24 24">
+    <title>Previous track</title>
+    <path d="M20 5L9 12L20 19ZM6 5V19"/>
+  </symbol>
+  <symbol id="icon-volume-up" viewBox="0 0 24 24">
+    <title>Volume up</title>
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 9Q20 12 16 15M18 6Q24 12 18 18"/>
+  </symbol>
+  <symbol id="icon-volume-down" viewBox="0 0 24 24">
+    <title>Volume down</title>
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 10Q18 12 16 14"/>
+  </symbol>
+  <symbol id="icon-mute" viewBox="0 0 24 24">
+    <title>Mute</title>
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 9L21 15M21 9L16 15"/>
+  </symbol>
+  <symbol id="icon-speaker" viewBox="0 0 24 24">
+    <title>Speaker</title>
+    <path d="M4 9H8L17 4V20L8 15H4Z M20 9Q23 12 20 15"/>
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24">
+    <title>Settings</title>
+    <path d="M12 3V6M12 18V21M3 12H6M18 12H21M5.6 5.6L7.7 7.7M16.3 16.3L18.4 18.4M18.4 5.6L16.3 7.7M7.7 16.3L5.6 18.4M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8Z"/>
+  </symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24">
+    <title>Refresh</title>
+    <path d="M20 7V3L16 7M19 7A8 8 0 1 0 20 14"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <title>Search</title>
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21"/>
+  </symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24">
+    <title>Info</title>
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 11V17M12 7H12.1"/>
+  </symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24">
+    <title>Help</title>
+    <path d="M12 21A9 9 0 1 0 12 3A9 9 0 1 0 12 21ZM9 9Q9 6 12 6Q16 6 15 10Q15 12 12 13V15M12 18H12.1"/>
+  </symbol>
+  <symbol id="icon-wifi" viewBox="0 0 24 24">
+    <title>Wi-Fi</title>
+    <path d="M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M12 20H12.1"/>
+  </symbol>
+  <symbol id="icon-bluetooth" viewBox="0 0 24 24">
+    <title>Bluetooth</title>
+    <path d="M7 7L17 17L12 22V2L17 7L7 17"/>
+  </symbol>
+  <symbol id="icon-battery" viewBox="0 0 24 24">
+    <title>Battery</title>
+    <path d="M3 7H21V19H3ZM21 11H23V15H21M6 10V16M10 10V16M14 10V16M18 10V16"/>
+  </symbol>
+  <symbol id="icon-keyboard" viewBox="0 0 24 24">
+    <title>Keyboard</title>
+    <path d="M2 6H22V18H2ZM5 9H5.1M9 9H9.1M13 9H13.1M17 9H17.1M5 13H5.1M9 13H9.1M13 13H13.1M17 13H17.1M7 16H17"/>
+  </symbol>
+  <symbol id="icon-mouse" viewBox="0 0 24 24">
+    <title>Mouse</title>
+    <path d="M12 3A7 7 0 0 0 5 10V15A7 7 0 0 0 19 15V10A7 7 0 0 0 12 3ZM12 3V10M9 7H9.1"/>
+  </symbol>
+  <symbol id="icon-gamepad" viewBox="0 0 24 24">
+    <title>Gamepad</title>
+    <path d="M7 8H17Q21 8 21 13L20 18Q19 21 16 19L13 16H11L8 19Q5 21 4 18L3 13Q3 8 7 8ZM7 12V16M5 14H9M16 13H16.1M18 15H18.1"/>
+  </symbol>
+  <symbol id="icon-touch" viewBox="0 0 24 24">
+    <title>Touch</title>
+    <path d="M9 12V5A2 2 0 0 1 13 5V12V7A2 2 0 0 1 17 7V14Q17 21 11 21Q7 21 4 15Q3 12 6 12L9 15"/>
+  </symbol>
+  <symbol id="icon-vibrate" viewBox="0 0 24 24">
+    <title>Vibrate</title>
+    <path d="M8 4H16V20H8ZM4 7V17M20 7V17M2 9V15M22 9V15"/>
+  </symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24">
+    <title>Lock</title>
+    <path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/>
+  </symbol>
+  <symbol id="icon-unlock" viewBox="0 0 24 24">
+    <title>Unlock</title>
+    <path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 6"/>
+  </symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24">
+    <title>Download</title>
+    <path d="M12 3V16M7 11L12 16L17 11M4 20H20"/>
+  </symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24">
+    <title>Upload</title>
+    <path d="M12 17V4M7 9L12 4L17 9M4 20H20"/>
+  </symbol>
+  <symbol id="icon-folder" viewBox="0 0 24 24">
+    <title>Folder</title>
+    <path d="M2 6H9L11 9H22V20H2Z"/>
+  </symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24">
+    <title>Delete</title>
+    <path d="M4 7H20M10 3H14M6 7L7 21H17L18 7M10 11V17M14 11V17"/>
+  </symbol>
+  <symbol id="icon-eye-off" viewBox="0 0 24 24">
+    <title>Hide</title>
+    <path d="M3 3L21 21M10 10A3 3 0 0 0 14 14M9 5A10 10 0 0 1 21 12Q19 16 15 18M6 7Q3 9 2 12Q4 16 8 18"/>
+  </symbol>
+  <symbol id="icon-expand" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+  </symbol>
+  <symbol id="icon-collapse" viewBox="0 0 24 24">
+    <title>Collapse</title>
+    <path d="M9 3V9H3M15 3V9H21M3 15H9V21M21 15H15V21"/>
+  </symbol>
+  </defs>
+</svg>
