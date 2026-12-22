@@ -22,6 +22,11 @@ private val themeKey = booleanPreferencesKey("dark_theme")
 /** The saved "Dark theme" switch, for the activity that draws the whole app. */
 fun Context.darkThemeFlow(): Flow<Boolean> = settingsStore.data.map { it[themeKey] ?: true }
 
+private val hapticsKey = booleanPreferencesKey("haptics_enabled")
+
+/** The saved "Haptics" switch, for the controller screen. */
+fun Context.hapticsFlow(): Flow<Boolean> = settingsStore.data.map { it[hapticsKey] ?: true }
+
 enum class UpdateChannel { STABLE, BETA }
 
 data class AppSettings(
@@ -32,7 +37,6 @@ data class AppSettings(
 
 class SettingsViewModel(private val context: Context) : ViewModel() {
 
-    private val hapticsKey = booleanPreferencesKey("haptics_enabled")
     private val channelKey = stringPreferencesKey("update_channel")
 
     val settings: StateFlow<AppSettings> = context.settingsStore.data
