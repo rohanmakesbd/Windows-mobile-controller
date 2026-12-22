@@ -296,3 +296,19 @@ fn trigger_digital_and_pad() {
         })
     );
 }
+
+#[test]
+fn system_mouse_actions_work_without_a_profile() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_motion("SYS_MOUSE", 10.0, 4.0);
+    e.handle_button("SYS_CLICK_LEFT", true, 0);
+    e.handle_button("SYS_CLICK_LEFT", false, 1);
+    assert_eq!(
+        e.backend().log,
+        vec![
+            Cmd::MouseMove { dx: 15, dy: 6 },
+            Cmd::MouseDown(MouseButton::Left),
+            Cmd::MouseUp(MouseButton::Left),
+        ]
+    );
+}

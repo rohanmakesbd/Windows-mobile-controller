@@ -215,6 +215,7 @@ pub async fn start_agent(state: State<'_, AppState>) -> Result<PairingDto, Strin
             .await
             .map_err(|e| format!("cannot listen on port {}: {e}", state.port))?;
 
+        resync_agent_profiles(&state);
         let token = state.agent.new_pairing_token();
         let info = PairingInfo {
             host: local_ip(),
@@ -298,8 +299,17 @@ pub fn list_profiles(state: State<'_, AppState>) -> Result<Vec<Profile>, String>
         .map_err(|e| e.to_string())
 }
 
+fn browser_profile() -> Option<Profile> {
+    serde_json::from_str(include_str!(
+        "../../../../game-profiles/built-in/auto-browser-game.json"
+    ))
+    .ok()
+}
+
 fn resync_agent_profiles(state: &AppState) {
-    if let Ok(profiles) = state.store.lock().unwrap().list_profiles() {
+    if let Ok(mut profiles) = state.store.lock().unwrap().list_profiles() {
+        // Last, so a profile the user made for a browser game wins auto-detection.
+        profiles.extend(browser_profile());
         state.agent.set_profiles(profiles);
     }
 }

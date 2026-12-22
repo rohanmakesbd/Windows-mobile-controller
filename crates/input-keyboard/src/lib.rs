@@ -227,6 +227,20 @@ impl<B: Backend> Engine<B> {
     }
 
     fn outputs_of(&self, action: &str) -> Option<(Vec<Output>, PressMode, u32)> {
+        // Reserved actions: the phone's touchpad works with any profile, or none.
+        let system = match action {
+            "SYS_MOUSE" => Some(Output::MouseMove { sensitivity: 1.5 }),
+            "SYS_CLICK_LEFT" => Some(Output::Mouse {
+                button: MouseButton::Left,
+            }),
+            "SYS_CLICK_RIGHT" => Some(Output::Mouse {
+                button: MouseButton::Right,
+            }),
+            _ => None,
+        };
+        if let Some(out) = system {
+            return Some((vec![out], PressMode::Hold, 80));
+        }
         let b = self.profile.as_ref()?.binding_for(action)?;
         Some((b.outputs.clone(), b.mode, b.repeat_ms))
     }

@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -53,15 +60,40 @@ fun ControllerScreen(
             .background(Color.Black),
     ) {
         val controls = layout?.controls.orEmpty()
-        if (controls.isEmpty()) {
+        var editing by remember { mutableStateOf(false) }
+        var mouseMode by remember { mutableStateOf(false) }
+
+        if (mouseMode) {
+            MousePad(viewModel)
+        } else if (editing) {
+            controls.forEach { MovableControl(it, viewModel) }
+        } else if (controls.isEmpty()) {
             Text("No layout yet — open the editor to add controls", color = Color.White)
         }
-        controls.forEach { control ->
+        if (!mouseMode && !editing) controls.forEach { control ->
             when (control) {
                 is Control.ButtonControl -> ButtonControlView(control, viewModel, haptics)
                 is Control.StickControl -> StickControlView(control, viewModel, haptics)
                 is Control.DpadControl -> DpadControlView(control, viewModel, haptics)
                 is Control.TriggerControl -> TriggerControlView(control, viewModel, haptics)
+            }
+        }
+
+        Row(
+            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (!mouseMode) {
+                Button(onClick = {
+                    if (editing) viewModel.saveLayout() else viewModel.releaseAll()
+                    editing = !editing
+                }) { Text(if (editing) "Done" else "Move buttons") }
+            }
+            if (!editing) {
+                Button(onClick = {
+                    viewModel.releaseAll()
+                    mouseMode = !mouseMode
+                }) { Text(if (mouseMode) "Gamepad" else "Mouse") }
             }
         }
     }
@@ -271,5 +303,80 @@ private fun TriggerControlView(
             },
     ) {
         Text(control.style.label, color = Color.White, modifier = Modifier.align(androidx.compose.ui.Alignment.Center))
+    }
+}
+
+@Composable
+private fun BoxScope.MousePad(vm: ControllerViewModel) {
+    // Drag to move the cursor, tap to left-click.
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    vm.onButton("SYS_CLICK_LEFT", true)
+                    vm.onButton("SYS_CLICK_LEFT", false)
+                })
+            }
+            .pointerInput(Unit) {
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    vm.onMouseMove(drag.x, drag.y)
+                }
+            },
+    )
+    Row(
+        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        MouseButtonView("Left click", "SYS_CLICK_LEFT", vm)
+        MouseButtonView("Right click", "SYS_CLICK_RIGHT", vm)
+    }
+}
+
+/** Held while the finger is down, so it can be used to drag with a second finger. */
+@Composable
+private fun MouseButtonView(label: String, action: String, vm: ControllerViewModel) {
+    Box(
+        modifier = Modifier
+            .size(180.dp, 72.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.2f))
+            .pointerInput(action) {
+                detectTapGestures(onPress = {
+                    vm.onButton(action, true)
+                    tryAwaitRelease()
+                    vm.onButton(action, false)
+                })
+            },
+    ) {
+        Text(label, color = Color.White, modifier = Modifier.align(Alignment.Center))
+    }
+}
+
+@Composable
+private fun MovableControl(control: Control, vm: ControllerViewModel) {
+    val density = LocalDensity.current
+    val screen = LocalContext.current.resources.displayMetrics
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
+            .size(control.style.width.dp, control.style.height.dp)
+            .clip(CircleShape)
+            .background(Color.Yellow.copy(alpha = 0.3f))
+            .pointerInput(control.id, control.style.width) {
+                val width = with(density) { control.style.width.dp.toPx() }
+                val height = with(density) { control.style.height.dp.toPx() }
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    vm.moveControl(
+                        control.id, drag.x, drag.y,
+                        maxX = maxOf(screen.widthPixels, screen.heightPixels) - width,
+                        maxY = minOf(screen.widthPixels, screen.heightPixels) - height,
+                    )
+                }
+            },
+    ) {
+        Text(control.style.label, color = Color.White, modifier = Modifier.align(Alignment.Center))
     }
 }

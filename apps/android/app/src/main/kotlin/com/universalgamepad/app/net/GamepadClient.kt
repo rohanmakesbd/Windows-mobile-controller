@@ -57,6 +57,9 @@ class GamepadClient(
 
     private val seq = AtomicLong(1)
     private val writeLock = Mutex()
+    // One at a time, in call order: the agent drops messages that arrive out of sequence.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val sendDispatcher = Dispatchers.IO.limitedParallelism(1)
     private var socket: Socket? = null
     private var writer: BufferedWriter? = null
     private var sessionJob: Job? = null
@@ -112,7 +115,7 @@ class GamepadClient(
     private fun nextSeq(): Long = seq.getAndIncrement()
 
     private fun send(msg: ClientMsg) {
-        scope.launch(Dispatchers.IO) { trySend(msg) }
+        scope.launch(sendDispatcher) { trySend(msg) }
     }
 
     private suspend fun trySend(msg: ClientMsg) {

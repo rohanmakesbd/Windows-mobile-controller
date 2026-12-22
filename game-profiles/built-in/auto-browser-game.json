@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "profile_id": "auto-browser-game",
+  "game_name": "Browser game (automatic)",
+  "process_names": [
+    "chrome.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "brave.exe"
+  ],
+  "executable_paths": [],
+  "profile_version": 1,
+  "input_mode": "keyboard_mouse",
+  "actions": [
+    {
+      "id": "MOVE",
+      "display_name": "Move",
+      "control_type": "dpad"
+    },
+    {
+      "id": "KEY_SPACE",
+      "display_name": "Space",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_ENTER",
+      "display_name": "Enter",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_Z",
+      "display_name": "Z",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_X",
+      "display_name": "X",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_C",
+      "display_name": "C",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_Q",
+      "display_name": "Q",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_W",
+      "display_name": "W",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_E",
+      "display_name": "E",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_R",
+      "display_name": "R",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_F",
+      "display_name": "F",
+      "control_type": "button"
+    },
+    {
+      "id": "KEY_B",
+      "display_name": "B",
+      "control_type": "button"
+    }
+  ],
+  "bindings": [
+    {
+      "action": "MOVE",
+      "outputs": [
+        {
+          "type": "stick_keys",
+          "up": "UP",
+          "down": "DOWN",
+          "left": "LEFT",
+          "right": "RIGHT",
+          "threshold": 0.4
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_SPACE",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_ENTER",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "ENTER",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_Z",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "Z",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_X",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "X",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_C",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "C",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_Q",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "Q",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_W",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "W",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_E",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "E",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_R",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "R",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_F",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "F",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    },
+    {
+      "action": "KEY_B",
+      "outputs": [
+        {
+          "type": "key",
+          "key": "B",
+          "modifiers": []
+        }
+      ],
+      "mode": "hold",
+      "source": "builtin_database",
+      "confidence": "suggested",
+      "repeat_ms": 80
+    }
+  ],
+  "sensitivity": 1.0,
+  "deadzone": 0.12,
+  "detection_source": "builtin_database"
+}
