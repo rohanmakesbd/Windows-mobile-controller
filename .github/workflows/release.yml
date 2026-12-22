@@ -9,6 +9,18 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # "Run workflow" button: releases main without pushing a tag by hand.
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump (none = next free version)"
+        type: choice
+        default: none
+        options: [none, patch, minor, major]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -27,14 +39,69 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       version_code: ${{ steps.version.outputs.version_code }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pick and record the version (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from the main branch"
+            exit 1
+          fi
+          python3 - <<'PYEOF'
+          import os, re, subprocess
+          def read(p): return open(p, encoding="utf-8").read()
+          old = re.search(r'\[workspace\.package\][^\[]*?\nversion = "([^"]+)"', read("Cargo.toml")).group(1)
+          tags = set(subprocess.check_output(["git", "tag"], text=True).split())
+          v = [int(x) for x in old.split(".")]
+          bump = os.environ["BUMP"]
+          if bump == "major": v = [v[0] + 1, 0, 0]
+          elif bump == "minor": v = [v[0], v[1] + 1, 0]
+          elif bump == "patch": v[2] += 1
+          while "v%d.%d.%d" % tuple(v) in tags: v[2] += 1
+          new = "%d.%d.%d" % tuple(v)
+          for p in ["Cargo.toml", "apps/windows/src-tauri/Cargo.toml",
+                    "apps/windows/src-tauri/tauri.conf.json", "apps/android/app/build.gradle.kts"]:
+              text = read(p)
+              pattern = r'(?m)^(version = "|\s*"version": "|\s*versionName = .*\?: ")' + re.escape(old) + '"'
+              text, n = re.subn(pattern, lambda m: m.group(1) + new + '"', text, count=1)
+              if n != 1 and p != "apps/windows/src-tauri/Cargo.toml":
+                  raise SystemExit("version %s not found in %s" % (old, p))
+              open(p, "w", encoding="utf-8").write(text)
+          # Lock files: only our own crates (they have no "source" line).
+          for p in ["Cargo.lock", "apps/windows/src-tauri/Cargo.lock"]:
+              blocks = read(p).split("\n\n")
+              blocks = [b if "\nsource = " in b else b.replace('\nversion = "%s"' % old, '\nversion = "%s"' % new) for b in blocks]
+              open(p, "w", encoding="utf-8").write("\n\n".join(blocks))
+          print("Releasing", new, "(was %s)" % old)
+          PYEOF
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            NEW=$(grep -A2 '^\[workspace.package\]' Cargo.toml | sed -nE 's/^version = "([^"]+)"/\1/p')
+            git commit -am "chore(release): v$NEW"
+            git push origin HEAD:main
+          fi
+      - name: Record the commit to build
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Compute version and derived Android versionCode
         id: version
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF#refs/tags/}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="v$(grep -A2 '^\[workspace.package\]' Cargo.toml | sed -nE 's/^version = "([^"]+)"/\1/p')"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
           VERSION="${TAG#v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tag '$TAG' is not of the form vMAJOR.MINOR.PATCH"
@@ -85,6 +152,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-versions.outputs.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -140,6 +209,12 @@ jobs:
           name: android-release
           path: release-staging/UniversalGamepad-Android-universal.apk
           if-no-files-found: error
+      - name: Upload APK for direct download (not zipped)
+        uses: actions/upload-artifact@v7
+        with:
+          path: release-staging/UniversalGamepad-Android-universal.apk
+          archive: false
+          overwrite: true
 
   # ------------------------------------------------------------------------
   # 3. Windows: signed NSIS installer + Tauri updater bundle/.sig.
@@ -150,6 +225,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-versions.outputs.sha }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -200,6 +277,12 @@ jobs:
           name: windows-release
           path: release-staging/*
           if-no-files-found: error
+      - name: Upload installer for direct download (not zipped)
+        uses: actions/upload-artifact@v7
+        with:
+          path: release-staging/UniversalGamepad-Windows-x64-Setup.exe
+          archive: false
+          overwrite: true
 
   # ------------------------------------------------------------------------
   # 4. Publish: manifests, checksums, changelog, draft -> verify -> publish.
@@ -211,8 +294,13 @@ jobs:
     name: Publish GitHub release
     needs: [validate-versions, build-android, build-windows]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write # delete the zipped hand-off artifacts
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-versions.outputs.sha }}
       - uses: actions/download-artifact@v4
         with:
           pattern: "*-release"
@@ -226,7 +314,7 @@ jobs:
           VERSION: ${{ needs.validate-versions.outputs.version }}
           VERSION_CODE: ${{ needs.validate-versions.outputs.version_code }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: v${{ needs.validate-versions.outputs.version }}
         run: |
           set -euo pipefail
           cd assets
@@ -318,17 +406,18 @@ jobs:
           # web UI, or left over from an earlier attempt). A second draft with
           # the same tag would be shadowed by it in `gh release view`, so
           # upload into the existing release instead.
-          if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "Release ${{ github.ref_name }} already exists, uploading assets to it"
-            gh release upload "${{ github.ref_name }}" \
+          if gh release view "v${{ needs.validate-versions.outputs.version }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release v${{ needs.validate-versions.outputs.version }} already exists, uploading assets to it"
+            gh release upload "v${{ needs.validate-versions.outputs.version }}" \
               --repo "${{ github.repository }}" \
               --clobber \
               "${ASSETS[@]}"
           else
-            gh release create "${{ github.ref_name }}" \
+            gh release create "v${{ needs.validate-versions.outputs.version }}" \
               --repo "${{ github.repository }}" \
               --title "Universal Gamepad ${{ needs.validate-versions.outputs.version }}" \
               --notes-file "assets/CHANGELOG-v${{ needs.validate-versions.outputs.version }}.md" \
+              --target "${{ needs.validate-versions.outputs.sha }}" \
               --draft \
               "${ASSETS[@]}"
           fi
@@ -343,7 +432,7 @@ jobs:
           else
             EXPECTED="$EXPECTED UniversalGamepad-Windows-x64-Setup.exe.sig"
           fi
-          UPLOADED=$(gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
+          UPLOADED=$(gh release view "v${{ needs.validate-versions.outputs.version }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
           for f in $EXPECTED; do
             if ! grep -qx "$f" <<< "$UPLOADED"; then
               echo "::error::Asset '$f' is missing from the draft release"
@@ -355,4 +444,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release edit "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft=false
+          gh release edit "v${{ needs.validate-versions.outputs.version }}" --repo "${{ github.repository }}" --draft=false --target "${{ needs.validate-versions.outputs.sha }}"
+      - name: Remove zipped hand-off artifacts
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "android-release" or .name == "windows-release") | .id' |
+            while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
+      - name: Direct download links
+        run: |
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/v${{ needs.validate-versions.outputs.version }}"
+          {
+            echo "### Downloads"
+            echo "- [Android APK]($BASE/UniversalGamepad-Android-universal.apk)"
+            echo "- [Windows installer]($BASE/UniversalGamepad-Windows-x64-Setup.exe)"
+          } >> "$GITHUB_STEP_SUMMARY"
