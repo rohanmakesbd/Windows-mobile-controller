@@ -27,6 +27,8 @@ data class ControlStyle(
     val opacity: Float = 1.0f,
     val color: String = "#FFFFFF",
     val label: String = "",
+    /** A picture to show instead of [label]; see ButtonIcons. Null shows the text. */
+    val icon: String? = null,
 )
 
 @OptIn(ExperimentalSerializationApi::class)

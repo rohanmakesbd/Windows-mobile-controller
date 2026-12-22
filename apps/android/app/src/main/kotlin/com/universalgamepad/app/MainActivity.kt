@@ -11,6 +11,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowInsetsControllerCompat
+import com.universalgamepad.app.ui.settings.darkThemeFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -35,8 +43,20 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
         super<ComponentActivity>.onCreate(savedInstanceState)
         lifecycle.addObserver(this)
         handleIncomingIntent(intent)
+        val darkThemeSetting = applicationContext.darkThemeFlow()
         setContent {
-            MaterialTheme {
+            val dark by darkThemeSetting.collectAsState(initial = true)
+            val colors = if (dark) darkColorScheme() else lightColorScheme()
+            // Keep the status and navigation bars readable against the chosen theme.
+            SideEffect {
+                window.statusBarColor = colors.surface.toArgb()
+                window.navigationBarColor = colors.surface.toArgb()
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            MaterialTheme(colorScheme = colors) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavHost(app = app())
                 }

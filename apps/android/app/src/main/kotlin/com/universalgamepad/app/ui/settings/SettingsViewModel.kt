@@ -17,6 +17,11 @@ import kotlinx.coroutines.launch
 
 private val Context.settingsStore by preferencesDataStore(name = "ug_settings")
 
+private val themeKey = booleanPreferencesKey("dark_theme")
+
+/** The saved "Dark theme" switch, for the activity to apply to the whole app. */
+fun Context.darkThemeFlow(): Flow<Boolean> = settingsStore.data.map { it[themeKey] ?: true }
+
 enum class UpdateChannel { STABLE, BETA }
 
 data class AppSettings(
@@ -28,7 +33,6 @@ data class AppSettings(
 class SettingsViewModel(private val context: Context) : ViewModel() {
 
     private val hapticsKey = booleanPreferencesKey("haptics_enabled")
-    private val themeKey = booleanPreferencesKey("dark_theme")
     private val channelKey = stringPreferencesKey("update_channel")
 
     val settings: StateFlow<AppSettings> = context.settingsStore.data

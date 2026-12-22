@@ -7,10 +7,12 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- Android buttons can show a game picture (jump, crouch, reload and more) instead of text.
 - Swipe to turn the camera, fire and aim buttons that aim while held, camera speed setting and a one-tap shooter layout on Android.
 - Keyboard keys, WASD / arrow / mouse joysticks and a full-keyboard mode on Android. Needs both apps updated.
 
 ### Fixed
+- The Android "Dark theme" switch had no effect.
 - Fast input could arrive out of order and be dropped, which might leave a button held.
 - Layout editor: dragging did not move controls, controls were off screen in portrait, changes did not reach the controller, new buttons did nothing on the PC, and Export crashed.
 - D-pad directions were drawn in the wrong places.

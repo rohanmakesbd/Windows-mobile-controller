@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.PressMode
+import com.universalgamepad.app.ui.common.ControlFace
 import com.universalgamepad.app.ui.common.Keyboard
 import kotlin.math.roundToInt
 
@@ -207,7 +208,7 @@ private fun AimButtonView(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(control.style.label, color = Color.White)
+        ControlFace(control.style)
     }
 }
 
@@ -252,8 +253,8 @@ private fun ButtonControlView(
                 )
             },
     ) {
-        Text(
-            control.style.label,
+        ControlFace(
+            control.style,
             modifier = Modifier.align(androidx.compose.ui.Alignment.Center),
             color = if (control.mode == com.universalgamepad.app.layout.PressMode.TOGGLE && toggledOn) Color.Green else Color.White,
         )
@@ -390,7 +391,7 @@ private fun TriggerControlView(
                 }
             },
     ) {
-        Text(control.style.label, color = Color.White, modifier = Modifier.align(androidx.compose.ui.Alignment.Center))
+        ControlFace(control.style, modifier = Modifier.align(androidx.compose.ui.Alignment.Center))
     }
 }
 

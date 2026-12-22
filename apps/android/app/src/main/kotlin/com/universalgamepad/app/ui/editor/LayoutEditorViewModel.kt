@@ -137,10 +137,13 @@ class LayoutEditorViewModel(
     fun rename(id: String, label: String) =
         commit(_layout.value.updated(id) { it.withStyle(it.style.copy(label = label)) })
 
-    /** Change what a button presses. */
+    fun setIcon(id: String, icon: String?) =
+        commit(_layout.value.updated(id) { it.withStyle(it.style.copy(icon = icon)) })
+
+    /** Change what a button presses. The old picture would now be misleading, so it is cleared. */
     fun assign(id: String, action: String, label: String) = commit(
         _layout.value.updated(id) {
-            if (it is Control.ButtonControl) it.copy(action = action, style = it.style.copy(label = label)) else it
+            if (it is Control.ButtonControl) it.copy(action = action, style = it.style.copy(label = label, icon = null)) else it
         }
     )
 

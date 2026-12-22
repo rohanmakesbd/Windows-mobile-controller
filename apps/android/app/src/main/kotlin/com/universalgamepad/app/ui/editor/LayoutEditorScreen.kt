@@ -50,11 +50,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.PressMode
+import com.universalgamepad.app.ui.common.ControlFace
 import kotlin.math.roundToInt
 
 private const val SIZE_STEP_DP = 12f
 
-private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT, CAMERA }
+private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT, CAMERA, ICON }
 
 /** Looks like the controller itself: what you place here is where it shows up in the game. */
 @Composable
@@ -115,7 +116,7 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                             }
                         },
                 ) {
-                    Text(control.style.label, color = Color.White, modifier = Modifier.align(Alignment.Center))
+                    ControlFace(control.style, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }
@@ -171,6 +172,9 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                             viewModel.toggleHoldMode(selected.id)
                         }
                     }
+                    if (selected is Control.ButtonControl || selected is Control.TriggerControl) {
+                        PanelButton("Icon") { popup = Popup.ICON }
+                    }
                     PanelButton("Rename") { popup = Popup.RENAME }
                     PanelButton("Copy") { viewModel.duplicate(selected.id) }
                     PanelButton("Delete") { viewModel.delete(selected.id) }
@@ -206,6 +210,10 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
             title = "Button name",
             initial = selected?.style?.label.orEmpty(),
             onConfirm = { text -> selected?.let { viewModel.rename(it.id, text) }; popup = Popup.NONE },
+            onClose = { popup = Popup.NONE },
+        )
+        Popup.ICON -> IconPicker(
+            onPick = { icon -> selected?.let { viewModel.setIcon(it.id, icon) }; popup = Popup.NONE },
             onClose = { popup = Popup.NONE },
         )
         Popup.CAMERA -> CameraPopup(
