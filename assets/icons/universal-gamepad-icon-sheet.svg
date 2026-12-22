@@ -1,0 +1,868 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1428" role="img" aria-labelledby="title desc">
+<title id="title">Universal Gamepad Icon Sheet</title>
+<desc id="desc">123 controller and game interface icons, each labelled.</desc>
+<rect width="100%" height="100%" fill="#10131b"/>
+<text x="24" y="38" fill="#f3f4f6" font-family="Arial, sans-serif" font-size="24" font-weight="700">UNIVERSAL GAMEPAD · 123 ICONS</text>
+<g transform="translate(0 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7L11 9L13 8L18 5M12 9L11 14L16 14L15 18M11 14L8 18L4 17M7 22H17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Jump</text>
+</g>
+<g transform="translate(120 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 9L9 15L15 14L14 21H17M9 15L11 19L5 21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Crouch</text>
+</g>
+<g transform="translate(240 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 13L9 16L3 16M14 14L16 18H20M2 20H22"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Prone</text>
+</g>
+<g transform="translate(360 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 7L10 13L14 16L13 22M10 13L8 18L3 19M13 8L8 8L6 11M13 8L16 11L20 11"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Run</text>
+</g>
+<g transform="translate(480 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 7L12 14L15 22M12 14L9 22M12 8L8 12M12 8L16 12"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Walk</text>
+</g>
+<g transform="translate(600 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 10L12 16L21 15M12 16L17 19M9 11L5 16M2 21H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Slide</text>
+</g>
+<g transform="translate(720 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 10V15L6 21M9 15L14 14V18M9 11L14 4M15 2V22"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Climb</text>
+</g>
+<g transform="translate(840 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 13L10 9L14 13M2 17q3 -3 5 0t5 0t5 0t5 0"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Swim</text>
+</g>
+<g transform="translate(960 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12a8 8 0 1 1 -3 -6.2M17 2V6H13M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Roll</text>
+</g>
+<g transform="translate(1080 76)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Heal</text>
+</g>
+<g transform="translate(0 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Shield</text>
+</g>
+<g transform="translate(120 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 9Q5 6 8 6H16Q19 6 19 9V21H5ZM9 6V3H15V6M8 13H16V17H8Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Bag</text>
+</g>
+<g transform="translate(240 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 12V5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0V15Q17 22 11 22Q8 22 4 14Q5 11 8 15Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Use / pick up</text>
+</g>
+<g transform="translate(360 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 22V3H19V22M2 22H22M15 12V13"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Open door</text>
+</g>
+<g transform="translate(480 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Map</text>
+</g>
+<g transform="translate(600 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 4H21V17H11L6 21V17H3Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Chat</text>
+</g>
+<g transform="translate(720 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 6a3 3 0 0 1 6 0V11a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18V22M8 22H16"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Mic</text>
+</g>
+<g transform="translate(840 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 17V12L6 6H18L21 12V17ZM3 12H21M6 17V20M18 17V20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Drive</text>
+</g>
+<g transform="translate(960 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 9V13M12 15.5V16M3 5Q0 12 3 19M21 5Q24 12 21 19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Brake</text>
+</g>
+<g transform="translate(1080 180)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H8L16 4V20L8 15H3ZM19 9Q21 12 19 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Horn</text>
+</g>
+<g transform="translate(0 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H11L15 6V18L11 15H3ZM18 12H22M18 7L21 5M18 17L21 19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Flashlight</text>
+</g>
+<g transform="translate(120 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 3L21 10L18 13L11 6ZM14 9L4 19L6 21L16 11"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Build</text>
+</g>
+<g transform="translate(240 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2L4 14H11L10 22L20 9H13Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Skill</text>
+</g>
+<g transform="translate(360 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L15 9L22 9L16.5 14L19 21L12 17L5 21L7.5 14L2 9L9 9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Special</text>
+</g>
+<g transform="translate(480 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 12Q12 1 22 12Q12 23 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Look</text>
+</g>
+<g transform="translate(600 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 4V20M16 4V20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Pause</text>
+</g>
+<g transform="translate(720 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6H21M3 12H21M3 18H21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Menu</text>
+</g>
+<g transform="translate(840 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 15L12 7L20 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Up</text>
+</g>
+<g transform="translate(960 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9L12 17L20 9"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Down</text>
+</g>
+<g transform="translate(1080 284)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 4L7 12L15 20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Left</text>
+</g>
+<g transform="translate(0 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4L17 12L9 20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Right</text>
+</g>
+<g transform="translate(120 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 20L12 4L18 20M8.5 14H15.5"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">A Button</text>
+</g>
+<g transform="translate(240 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4V20H13Q19 20 18 15Q17 12 13 12H7M13 12Q18 12 17 7Q16 4 12 4H7"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">B Button</text>
+</g>
+<g transform="translate(360 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5L19 19M19 5L5 19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">X Button</text>
+</g>
+<g transform="translate(480 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4L12 12L19 4M12 12V20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Y Button</text>
+</g>
+<g transform="translate(600 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12H19M12 5V19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Cross</text>
+</g>
+<g transform="translate(720 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Circle</text>
+</g>
+<g transform="translate(840 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5H19V19H5Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Square</text>
+</g>
+<g transform="translate(960 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3L21 20H3Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Triangle</text>
+</g>
+<g transform="translate(1080 388)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 2H15V9H22V15H15V22H9V15H2V9H9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">D-pad</text>
+</g>
+<g transform="translate(0 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5V19H13M5 12H12"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">LB</text>
+</g>
+<g transform="translate(120 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 5V19H11M19 12H12"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">RB</text>
+</g>
+<g transform="translate(240 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7H20L18 18H6Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">LT</text>
+</g>
+<g transform="translate(360 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 18L6 7H18L20 18Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">RT</text>
+</g>
+<g transform="translate(480 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9V15M9 12H15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">L3</text>
+</g>
+<g transform="translate(600 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM8 9L16 15M16 9L8 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">R3</text>
+</g>
+<g transform="translate(720 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5H19V19H5ZM9 12H15M12 9V15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Start</text>
+</g>
+<g transform="translate(840 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7H20M4 12H16M4 17H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Select</text>
+</g>
+<g transform="translate(960 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 11L12 3L21 11M6 10V21H18V10M10 21V14H14V21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Home</text>
+</g>
+<g transform="translate(1080 492)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5H21V19H3ZM7 9H17M7 13H17M7 17H12"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Touchpad</text>
+</g>
+<g transform="translate(0 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4V20M4 12H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Plus</text>
+</g>
+<g transform="translate(120 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Minus</text>
+</g>
+<g transform="translate(240 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12L9 17L20 6"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Confirm</text>
+</g>
+<g transform="translate(360 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5L19 19M19 5L5 19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Cancel</text>
+</g>
+<g transform="translate(480 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 15Q8 7 14 9Q18 10 20 5M14 4L20 5L19 11M3 20H21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Dodge</text>
+</g>
+<g transform="translate(600 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L20 6V13Q20 18 12 22Q4 18 4 13V6Z M8 12H16"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Block</text>
+</g>
+<g transform="translate(720 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20L19 5M13 5H19V11M5 5L11 11M5 5V11"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Parry</text>
+</g>
+<g transform="translate(840 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21S5 14 5 9A7 7 0 1 1 19 9C19 14 12 21 12 21ZM12 6A3 3 0 1 0 12 12A3 3 0 1 0 12 6Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Waypoint</text>
+</g>
+<g transform="translate(960 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 12A2 2 0 1 0 12 8A2 2 0 1 0 12 12ZM5 5A10 10 0 0 0 5 19M19 5A10 10 0 0 1 19 19M2 2A14 14 0 0 0 2 22M22 2A14 14 0 0 1 22 22"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Ping</text>
+</g>
+<g transform="translate(1080 596)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM15 9L13 15L9 15L11 9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Compass</text>
+</g>
+<g transform="translate(0 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 12L20 4M12 3A9 9 0 1 0 21 12M12 7A5 5 0 1 0 17 12M12 12H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Radar</text>
+</g>
+<g transform="translate(120 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21S3 15 3 9A5 5 0 0 1 12 6A5 5 0 0 1 21 9C21 15 12 21 12 21Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Heart</text>
+</g>
+<g transform="translate(240 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12H8L11 6L15 18L18 12H21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Health</text>
+</g>
+<g transform="translate(360 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2L5 13H11L10 22L19 10H13Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Stamina</text>
+</g>
+<g transform="translate(480 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Mana</text>
+</g>
+<g transform="translate(600 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5L11 19M11 5L4 19M14 5H20M17 5V19M14 19H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">XP</text>
+</g>
+<g transform="translate(720 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM15 8Q13 6 10 8Q8 10 12 12Q16 14 14 17Q11 19 8 16M12 6V18"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Coin</text>
+</g>
+<g transform="translate(840 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 3H17L22 9L12 21L2 9Z M2 9H22M7 3L9 9L12 21L15 9L17 3"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Gem</text>
+</g>
+<g transform="translate(960 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 7A5 5 0 1 0 14 17A5 5 0 1 0 14 7ZM18 12H23V15H20V18H17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Key</text>
+</g>
+<g transform="translate(1080 700)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8H21V20H3ZM2 8L5 4H19L22 8M3 12H21M10 12V15H14V12"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Chest</text>
+</g>
+<g transform="translate(0 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 3H17V9A5 5 0 0 1 7 9ZM7 6H3V9A5 5 0 0 0 8 14M17 6H21V9A5 5 0 0 1 16 14M12 14V19M8 21H16M9 17H15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Trophy</text>
+</g>
+<g transform="translate(120 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 3H16L19 12A7 7 0 1 1 5 12ZM8 3L10 10M16 3L14 10M12 11L14 14L12 17L10 14Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Medal</text>
+</g>
+<g transform="translate(240 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7L8 12L12 4L16 12L21 7L19 20H5Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Crown</text>
+</g>
+<g transform="translate(360 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 22V3M6 4H19L16 9L19 14H6"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Flag</text>
+</g>
+<g transform="translate(480 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 21V3M5 4H19L16 9L19 14H5M9 9L11 11L15 7"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Checkpoint</text>
+</g>
+<g transform="translate(600 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4H20V20H4ZM8 9Q8 6 12 6Q16 6 16 9Q16 11 12 13V15M12 18H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Quest</text>
+</g>
+<g transform="translate(720 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 7V12L16 14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Clock</text>
+</g>
+<g transform="translate(840 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 2H15M12 6V12L16 14M12 6A9 9 0 1 0 12 6Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Timer</text>
+</g>
+<g transform="translate(960 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7H7L9 4H15L17 7H21V20H3Z M12 10A4 4 0 1 0 12 18A4 4 0 1 0 12 10Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Camera</text>
+</g>
+<g transform="translate(1080 804)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21M10 6V14M6 10H14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Zoom in</text>
+</g>
+<g transform="translate(0 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21M6 10H14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Zoom out</text>
+</g>
+<g transform="translate(120 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 8A8 8 0 1 0 20 16M20 3V8H15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Rotate</text>
+</g>
+<g transform="translate(240 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M8 12H16"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Screenshot</text>
+</g>
+<g transform="translate(360 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Record</text>
+</g>
+<g transform="translate(480 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Fullscreen</text>
+</g>
+<g transform="translate(600 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8H8L10 19H4ZM16 8H21L20 19H14ZM8 11H16M10 16H14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Binoculars</text>
+</g>
+<g transform="translate(720 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3V17M7 8L12 3L17 8M4 21H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Accelerate</text>
+</g>
+<g transform="translate(840 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3V17M7 12L12 17L17 12M4 21H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Reverse</text>
+</g>
+<g transform="translate(960 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12ZM3 12H21M12 12V21M7 7Q12 12 17 7"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Steering</text>
+</g>
+<g transform="translate(1080 908)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2L5 13H11L10 22L19 10H13Z M4 5L2 8M20 16L22 19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Nitro</text>
+</g>
+<g transform="translate(0 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3V6M12 18V21M3 12H6M18 12H21M5.6 5.6L7.7 7.7M16.3 16.3L18.4 18.4M18.4 5.6L16.3 7.7M7.7 16.3L5.6 18.4M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Gear</text>
+</g>
+<g transform="translate(120 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3H18V21H6ZM12 7V13M12 17H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Handbrake</text>
+</g>
+<g transform="translate(240 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8H18V18H4ZM18 11H21V16H18M7 5V8M14 5V8M7 18V21M14 18V21M8 12H14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Engine</text>
+</g>
+<g transform="translate(360 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4L20 12L7 20Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Play</text>
+</g>
+<g transform="translate(480 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5H19V19H5Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Stop</text>
+</g>
+<g transform="translate(600 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5L15 12L4 19ZM18 5V19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Next track</text>
+</g>
+<g transform="translate(720 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 5L9 12L20 19ZM6 5V19"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Previous track</text>
+</g>
+<g transform="translate(840 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 9Q20 12 16 15M18 6Q24 12 18 18"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Volume up</text>
+</g>
+<g transform="translate(960 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 10Q18 12 16 14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Volume down</text>
+</g>
+<g transform="translate(1080 1012)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H7L12 5V19L7 15H3ZM16 9L21 15M21 9L16 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Mute</text>
+</g>
+<g transform="translate(0 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9H8L17 4V20L8 15H4Z M20 9Q23 12 20 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Speaker</text>
+</g>
+<g transform="translate(120 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3V6M12 18V21M3 12H6M18 12H21M5.6 5.6L7.7 7.7M16.3 16.3L18.4 18.4M18.4 5.6L16.3 7.7M7.7 16.3L5.6 18.4M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Settings</text>
+</g>
+<g transform="translate(240 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 7V3L16 7M19 7A8 8 0 1 0 20 14"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Refresh</text>
+</g>
+<g transform="translate(360 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3ZM15 15L21 21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Search</text>
+</g>
+<g transform="translate(480 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 11V17M12 7H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Info</text>
+</g>
+<g transform="translate(600 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21A9 9 0 1 0 12 3A9 9 0 1 0 12 21ZM9 9Q9 6 12 6Q16 6 15 10Q15 12 12 13V15M12 18H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Help</text>
+</g>
+<g transform="translate(720 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M12 20H12.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Wi-Fi</text>
+</g>
+<g transform="translate(840 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 7L17 17L12 22V2L17 7L7 17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Bluetooth</text>
+</g>
+<g transform="translate(960 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7H21V19H3ZM21 11H23V15H21M6 10V16M10 10V16M14 10V16M18 10V16"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Battery</text>
+</g>
+<g transform="translate(1080 1116)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 6H22V18H2ZM5 9H5.1M9 9H9.1M13 9H13.1M17 9H17.1M5 13H5.1M9 13H9.1M13 13H13.1M17 13H17.1M7 16H17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Keyboard</text>
+</g>
+<g transform="translate(0 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3A7 7 0 0 0 5 10V15A7 7 0 0 0 19 15V10A7 7 0 0 0 12 3ZM12 3V10M9 7H9.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Mouse</text>
+</g>
+<g transform="translate(120 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 8H17Q21 8 21 13L20 18Q19 21 16 19L13 16H11L8 19Q5 21 4 18L3 13Q3 8 7 8ZM7 12V16M5 14H9M16 13H16.1M18 15H18.1"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Gamepad</text>
+</g>
+<g transform="translate(240 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 12V5A2 2 0 0 1 13 5V12V7A2 2 0 0 1 17 7V14Q17 21 11 21Q7 21 4 15Q3 12 6 12L9 15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Touch</text>
+</g>
+<g transform="translate(360 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 4H16V20H8ZM4 7V17M20 7V17M2 9V15M22 9V15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Vibrate</text>
+</g>
+<g transform="translate(480 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Lock</text>
+</g>
+<g transform="translate(600 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 6"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Unlock</text>
+</g>
+<g transform="translate(720 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3V16M7 11L12 16L17 11M4 20H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Download</text>
+</g>
+<g transform="translate(840 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 17V4M7 9L12 4L17 9M4 20H20"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Upload</text>
+</g>
+<g transform="translate(960 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 6H9L11 9H22V20H2Z"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Folder</text>
+</g>
+<g transform="translate(1080 1220)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7H20M10 3H14M6 7L7 21H17L18 7M10 11V17M14 11V17"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Delete</text>
+</g>
+<g transform="translate(0 1324)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3L21 21M10 10A3 3 0 0 0 14 14M9 5A10 10 0 0 1 21 12Q19 16 15 18M6 7Q3 9 2 12Q4 16 8 18"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Hide</text>
+</g>
+<g transform="translate(120 1324)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Expand</text>
+</g>
+<g transform="translate(240 1324)">
+  <rect x="5" y="4" width="110" height="96" rx="12" fill="#1b2230" stroke="#344054"/>
+  <g transform="translate(48 13) scale(1.0)" fill="none" stroke="#e5edf7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 3V9H3M15 3V9H21M3 15H9V21M21 15H15V21"/>
+  </g>
+  <text x="60" y="87" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Collapse</text>
+</g>
+</svg>
