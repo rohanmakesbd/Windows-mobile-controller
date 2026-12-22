@@ -25,7 +25,7 @@ class ControllerViewModel(
             client.status.collect { status ->
                 val profileId = status?.activeProfile
                 if (profileId != null && _layout.value?.profileId != profileId) {
-                    _layout.value = layoutRepository.defaultLayoutFor(profileId)
+                    _layout.value = layoutRepository.defaultLayoutFor(profileId, actionsOf(profileId))
                 }
             }
         }
@@ -33,8 +33,11 @@ class ControllerViewModel(
 
     fun reloadLayout() {
         val profileId = _layout.value?.profileId ?: return
-        _layout.value = layoutRepository.defaultLayoutFor(profileId)
+        _layout.value = layoutRepository.defaultLayoutFor(profileId, actionsOf(profileId))
     }
+
+    private fun actionsOf(profileId: String) =
+        client.status.value?.profiles?.find { it.profileId == profileId }?.actions.orEmpty()
 
     fun onButton(action: String, pressed: Boolean) = client.sendButton(action, pressed)
     fun onStick(action: String, x: Float, y: Float) = client.sendAxis(action, x, y)

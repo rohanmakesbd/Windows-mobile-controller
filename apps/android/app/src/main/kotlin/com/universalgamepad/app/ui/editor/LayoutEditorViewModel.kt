@@ -30,7 +30,12 @@ class LayoutEditorViewModel(
 
     private val activeProfileId: String = status.status.value?.activeProfile ?: "default"
 
-    private val _layout = MutableStateFlow(repository.defaultLayoutFor(activeProfileId))
+    private val _layout = MutableStateFlow(
+        repository.defaultLayoutFor(
+            activeProfileId,
+            status.status.value?.profiles?.find { it.profileId == activeProfileId }?.actions.orEmpty(),
+        )
+    )
     val layout: StateFlow<Layout> = _layout
 
     private val _selectedControlId = MutableStateFlow<String?>(null)

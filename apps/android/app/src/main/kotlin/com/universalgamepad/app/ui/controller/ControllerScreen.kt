@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -151,7 +152,7 @@ private fun StickControlView(
 ) {
     var dragX by remember(control.id) { mutableStateOf(0f) }
     var dragY by remember(control.id) { mutableStateOf(0f) }
-    val radiusPx = (control.style.width / 2f)
+    val radiusPx = with(LocalDensity.current) { control.style.width.dp.toPx() / 2f }
 
     Box(
         modifier = Modifier
