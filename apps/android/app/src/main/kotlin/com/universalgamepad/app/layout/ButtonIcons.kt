@@ -43,7 +43,7 @@ val buttonIcons: List<ButtonIcon> = listOf(
     ButtonIcon("up", "Up", "M4 15L12 7L20 15"),
     ButtonIcon("down", "Down", "M4 9L12 17L20 9"),
     ButtonIcon("left", "Left", "M15 4L7 12L15 20"),
-    ButtonIcon("right", "Right", "M9 4L17 12L9 20"),,
+    ButtonIcon("right", "Right", "M9 4L17 12L9 20"),
     ButtonIcon("button-a", "A Button", "M6 20L12 4L18 20M8.5 14H15.5"),
     ButtonIcon("button-b", "B Button", "M7 4V20H13Q19 20 18 15Q17 12 13 12H7M13 12Q18 12 17 7Q16 4 12 4H7"),
     ButtonIcon("button-x", "X Button", "M5 5L19 19M19 5L5 19"),
