@@ -4040,7 +4040,7 @@ checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
 name = "universal-gamepad-dashboard"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "qrcode",
  "serde",
