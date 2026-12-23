@@ -57,6 +57,7 @@ fun AppNavHost(app: UniversalGamepadApp, navController: NavHostController = reme
             GamesScreen(
                 viewModel = vm,
                 onProfileChosen = { navController.navigate(Routes.CONTROLLER) },
+                onControlPc = { navController.navigate(Routes.CONTROLLER) },
                 onOpenEditor = { navController.navigate(Routes.EDITOR) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
