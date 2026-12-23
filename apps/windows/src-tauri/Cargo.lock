@@ -4237,7 +4237,7 @@ dependencies = [
 
 [[package]]
 name = "ug-core"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "serde",
  "serde_json",
@@ -4246,7 +4246,7 @@ dependencies = [
 
 [[package]]
 name = "ug-input-keyboard"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "ug-core",
  "windows-sys 0.59.0",
@@ -4254,7 +4254,7 @@ dependencies = [
 
 [[package]]
 name = "ug-profile-store"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "rusqlite",
  "serde",
@@ -4265,7 +4265,7 @@ dependencies = [
 
 [[package]]
 name = "ug-protocol"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "serde",
  "serde_json",
@@ -4274,7 +4274,7 @@ dependencies = [
 
 [[package]]
 name = "ug-windows-agent"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -4306,7 +4306,7 @@ checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
 name = "universal-gamepad-dashboard"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "qrcode",
  "serde",
