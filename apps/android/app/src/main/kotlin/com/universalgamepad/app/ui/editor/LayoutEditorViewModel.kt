@@ -31,11 +31,12 @@ class LayoutEditorViewModel(
     private val pendingImport: MutableStateFlow<String?>,
 ) : ViewModel() {
 
-    private val profileId: String = client.status.value?.activeProfile ?: "default"
+    private val gameProfileId: String = client.status.value?.activeProfile ?: "default"
+    private val profileId: String = repository.layoutProfileId(gameProfileId)
 
     /** The current game's own actions, offered in the "Add" list. */
     val gameActions: List<ActionSummary> =
-        client.status.value?.profiles?.find { it.profileId == profileId }?.actions.orEmpty()
+        client.status.value?.profiles?.find { it.profileId == gameProfileId }?.actions.orEmpty()
 
     private val _layout = MutableStateFlow(repository.defaultLayoutFor(profileId, gameActions))
     val layout: StateFlow<Layout> = _layout

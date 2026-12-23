@@ -2,7 +2,9 @@ package com.universalgamepad.app.ui.controller
 
 import android.app.Activity
 import android.content.Context
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -82,7 +84,13 @@ private fun RowScope.PhoneShareTile() {
             ScreenShareService.stop(context)
         } else {
             val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            ask.launch(manager.createScreenCaptureIntent())
+            // The whole screen, never "a single app": PC clicks are placed on the whole screen.
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                manager.createScreenCaptureIntent()
+            }
+            ask.launch(intent)
         }
     }
 }

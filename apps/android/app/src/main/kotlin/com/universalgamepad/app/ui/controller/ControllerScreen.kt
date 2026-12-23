@@ -84,7 +84,7 @@ fun ControllerScreen(
         }
     }
 
-    var mode by rememberSaveable { mutableStateOf(PlayMode.MENU) }
+    var mode by rememberSaveable { mutableStateOf(if (viewModel.playsPreset) PlayMode.GAMEPAD else PlayMode.MENU) }
     var gyroOn by rememberSaveable { mutableStateOf(false) }
     val gyroAvailable = remember { hasGyroscope(context) }
     var tilt by rememberSaveable { mutableStateOf(TiltKeys.OFF) }

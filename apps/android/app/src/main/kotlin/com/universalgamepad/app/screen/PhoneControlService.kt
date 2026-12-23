@@ -62,7 +62,9 @@ class PhoneControlService : AccessibilityService() {
             lineTo(x(g.x1), y(g.y1))
         }
         val stroke = GestureDescription.StrokeDescription(path, 0, g.ms.coerceIn(1, 3_000))
-        dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+        if (!dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)) {
+            Toast.makeText(this, "Android refused the click from the PC", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun press(key: String) {
