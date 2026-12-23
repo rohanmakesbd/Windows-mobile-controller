@@ -13,6 +13,8 @@ pub const MIN_PROTOCOL_VERSION: u32 = 1;
 pub const DEFAULT_PORT: u16 = 47615;
 /// Lines longer than this are rejected (DoS guard).
 pub const MAX_LINE_BYTES: usize = 64 * 1024;
+/// Limit for a paired phone, whose screen pictures are far longer than input.
+pub const MAX_SCREEN_LINE_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -80,6 +82,11 @@ pub enum ClientMsg {
     /// Phone asks for one picture of the PC screen.
     GetScreen {
         seq: u64,
+    },
+    /// The phone shows its own screen on the PC: a base64 JPEG, or empty when it stops.
+    PhoneScreen {
+        seq: u64,
+        jpeg: String,
     },
     /// Phone is going away (screen off, app closed): release everything.
     ReleaseAll {
@@ -159,7 +166,15 @@ pub fn encode<T: Serialize>(msg: &T) -> String {
 }
 
 pub fn decode<'a, T: Deserialize<'a>>(line: &'a str) -> Result<T, ProtocolError> {
-    if line.len() > MAX_LINE_BYTES {
+    decode_up_to(line, MAX_LINE_BYTES)
+}
+
+/// `decode` with another length limit, for the longer lines of a paired phone.
+pub fn decode_up_to<'a, T: Deserialize<'a>>(
+    line: &'a str,
+    limit: usize,
+) -> Result<T, ProtocolError> {
+    if line.len() > limit {
         return Err(ProtocolError::TooLong);
     }
     Ok(serde_json::from_str(line.trim())?)
@@ -178,6 +193,7 @@ impl ClientMsg {
             | ClientMsg::SelectProfile { seq, .. }
             | ClientMsg::GetStatus { seq }
             | ClientMsg::GetScreen { seq }
+            | ClientMsg::PhoneScreen { seq, .. }
             | ClientMsg::ReleaseAll { seq } => Some(*seq),
             ClientMsg::Hello { .. } | ClientMsg::Bye => None,
         }

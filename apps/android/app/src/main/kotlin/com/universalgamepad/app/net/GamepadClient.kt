@@ -19,6 +19,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.Socket
 import java.security.SecureRandom
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLSocket
 
@@ -126,6 +127,27 @@ class GamepadClient(
 
     fun clearScreen() {
         _screen.value = null
+    }
+
+    private val frameInFlight = AtomicBoolean(false)
+
+    /** Sends a picture of this phone's screen, unless the last one is still on its way. */
+    @Synchronized
+    fun sendPhoneScreen(jpeg: String) {
+        if (_state.value.phase != ConnectionPhase.CONNECTED) return
+        if (!frameInFlight.compareAndSet(false, true)) return
+        val msg = ClientMsg.PhoneScreen(seq.getAndIncrement(), jpeg)
+        scope.launch(sendDispatcher) {
+            try {
+                trySend(msg)
+            } finally {
+                frameInFlight.set(false)
+            }
+        }
+    }
+
+    fun stopPhoneScreen() {
+        send { ClientMsg.PhoneScreen(it, "") }
     }
 
     /**

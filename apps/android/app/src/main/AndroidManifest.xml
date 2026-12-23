@@ -9,6 +9,10 @@
     <!-- Needed to hold the low-latency Wi-Fi lock while the controller is open. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- "Show phone on PC": Android asks the user every time before sharing starts. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
     <!-- QR scan for pairing. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
@@ -60,6 +64,11 @@
                 <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".screen.ScreenShareService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- Lets the system installer read the downloaded APK from our
              private cache dir without exposing it as a world-readable file. -->

@@ -9,7 +9,9 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::task::JoinHandle;
 use tokio_rustls::TlsAcceptor;
 use ug_input_keyboard::Backend;
-use ug_protocol::{decode, encode, ClientMsg, ServerMsg, MAX_LINE_BYTES};
+use ug_protocol::{
+    decode_up_to, encode, ClientMsg, ServerMsg, MAX_LINE_BYTES, MAX_SCREEN_LINE_BYTES,
+};
 
 /// No message from an authenticated phone for this long = connection is dead.
 pub const IDLE_TIMEOUT: Duration = Duration::from_secs(3);
@@ -50,18 +52,22 @@ async fn handle_conn<B: Backend + 'static>(
         } else {
             HELLO_TIMEOUT
         };
+        // Only a paired phone may send long lines.
+        let max_line = if session.authed() {
+            MAX_SCREEN_LINE_BYTES
+        } else {
+            MAX_LINE_BYTES
+        };
         let read = tokio::time::timeout(
             limit,
-            (&mut rd)
-                .take(MAX_LINE_BYTES as u64 + 1)
-                .read_line(&mut buf),
+            (&mut rd).take(max_line as u64 + 1).read_line(&mut buf),
         )
         .await;
         match read {
             Ok(Ok(n)) if n > 0 && buf.ends_with('\n') => {}
             _ => break, // timeout, EOF, I/O error or oversized line
         }
-        let msg = match decode::<ClientMsg>(&buf) {
+        let msg = match decode_up_to::<ClientMsg>(&buf, max_line) {
             Ok(m) => m,
             Err(_) => {
                 let e = ServerMsg::Error {

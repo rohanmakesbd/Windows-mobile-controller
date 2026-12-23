@@ -466,6 +466,33 @@ views.settings = async function renderSettings() {
   };
 };
 
+// ------------------------------------------------------- Phone screen ------
+
+views.phone = function renderPhone() {
+  content.innerHTML = `
+    <h1>Phone screen</h1>
+    <p class="sub" id="phone-hint">On the phone, open the mode menu and tap "Show phone on PC".</p>
+    <img id="phone-picture" alt="Phone screen" hidden style="max-width:100%;max-height:75vh" />`;
+};
+
+async function refreshPhone() {
+  if (currentView === "phone") {
+    try {
+      const jpeg = await invoke("get_phone_screen");
+      const picture = document.getElementById("phone-picture");
+      if (picture) {
+        picture.hidden = !jpeg;
+        document.getElementById("phone-hint").hidden = !!jpeg;
+        if (jpeg) picture.src = `data:image/jpeg;base64,${jpeg}`;
+      }
+    } catch (_e) {
+      // transient; the next tick will try again
+    }
+  }
+  setTimeout(refreshPhone, 200);
+}
+refreshPhone();
+
 // ------------------------------------------------------------ Polling -----
 
 async function refreshStatus() {
