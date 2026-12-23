@@ -116,6 +116,10 @@ impl<B: Backend + 'static> Session<B> {
                 }
                 Outcome::none()
             }
+            ClientMsg::Text { text, .. } => {
+                self.agent.engine.lock().unwrap().handle_text(&text);
+                Outcome::none()
+            }
             ClientMsg::Ping { seq, ts } => Outcome::reply(ServerMsg::Pong { seq, ts }),
             ClientMsg::SelectProfile { profile_id, .. } => {
                 if self.agent.activate(&profile_id, None) {

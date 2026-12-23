@@ -2,6 +2,8 @@
 
 The actual on-screen controller you use to play — buttons, sticks, a d-pad, and triggers, arranged according to your current layout.
 
+**Mode menu:** after picking a game, choose Gamepad, Mouse, Keyboard, বাংলা টাইপ (type with the phone keyboard), Media, Shortcuts, Presentation or Power. **☰ Menu** returns there. In Gamepad mode, **Gyro** lets you aim by turning the phone.
+
 **Modes:** **Edit** opens the Layout Editor, **Keyboard** shows a full PC keyboard, and **Mouse** turns the screen into a touchpad.
 
 **Things to know:**

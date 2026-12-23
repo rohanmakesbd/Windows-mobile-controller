@@ -35,6 +35,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.text.style.TextAlign
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -77,24 +83,39 @@ fun ControllerScreen(
         }
     }
 
+    var mode by rememberSaveable { mutableStateOf(PlayMode.MENU) }
+    var gyroOn by rememberSaveable { mutableStateOf(false) }
+    val gyroAvailable = remember { hasGyroscope(context) }
+
+    fun switchTo(next: PlayMode) {
+        viewModel.releaseAll()
+        mode = next
+    }
+
+    BackHandler(enabled = mode != PlayMode.MENU) { switchTo(PlayMode.MENU) }
+
+    // This screen is black, so its buttons and fields always use the dark colours.
+    MaterialTheme(colorScheme = darkColorScheme()) {
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black),
     ) {
         val controls = layout?.controls.orEmpty()
-        var mode by remember { mutableStateOf(PlayMode.GAMEPAD) }
-
-        fun switchTo(next: PlayMode) {
-            viewModel.releaseAll()
-            mode = next
-        }
 
         when (mode) {
+            PlayMode.MENU -> ModeMenu(onPick = ::switchTo, onBackToGames = onBackToGames)
             PlayMode.MOUSE -> MousePad(viewModel)
             PlayMode.KEYBOARD -> TypingKeyboard(viewModel)
+            PlayMode.TYPE -> TextSender(viewModel)
+            PlayMode.MEDIA -> MediaRemote(viewModel)
+            PlayMode.SHORTCUTS -> Shortcuts(viewModel)
+            PlayMode.PRESENT -> Presentation(viewModel)
+            PlayMode.POWER -> PowerControls(viewModel)
             PlayMode.GAMEPAD -> {
                 val sensitivity = layout?.lookSensitivity ?: 1f
+                if (gyroOn) GyroAim(sensitivity, viewModel::onMouseMove)
                 // Drawn first, so buttons and sticks on top keep their own touches.
                 if (layout?.swipeLook == true) LookArea(viewModel, sensitivity)
                 if (controls.isEmpty()) {
@@ -118,22 +139,26 @@ fun ControllerScreen(
             }
         }
 
-        Row(
-            modifier = Modifier.align(Alignment.TopCenter).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (mode == PlayMode.GAMEPAD) {
-                Button(onClick = { viewModel.releaseAll(); onOpenEditor() }) { Text("Edit") }
-                Button(onClick = { switchTo(PlayMode.KEYBOARD) }) { Text("Keyboard") }
-                Button(onClick = { switchTo(PlayMode.MOUSE) }) { Text("Mouse") }
-            } else {
-                Button(onClick = { switchTo(PlayMode.GAMEPAD) }) { Text("Gamepad") }
+        if (mode != PlayMode.MENU) {
+            Row(
+                modifier = Modifier.align(Alignment.TopCenter).padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = { switchTo(PlayMode.MENU) }) { Text("☰ Menu") }
+                if (mode == PlayMode.GAMEPAD) {
+                    Button(onClick = { viewModel.releaseAll(); onOpenEditor() }) { Text("Edit") }
+                    if (gyroAvailable) {
+                        Button(onClick = { gyroOn = !gyroOn }) { Text(if (gyroOn) "Gyro: On" else "Gyro: Off") }
+                    }
+                }
             }
         }
     }
+    }
+    }
 }
 
-private enum class PlayMode { GAMEPAD, KEYBOARD, MOUSE }
+enum class PlayMode { MENU, GAMEPAD, MOUSE, KEYBOARD, TYPE, MEDIA, SHORTCUTS, PRESENT, POWER }
 
 /**
  * A full PC keyboard. Shift, Ctrl and Alt work two ways: hold one while pressing another key, or

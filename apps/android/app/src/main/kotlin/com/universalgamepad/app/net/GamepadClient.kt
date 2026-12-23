@@ -104,6 +104,10 @@ class GamepadClient(
         send { ClientMsg.Trigger(it, action, clampAxis(value).coerceAtLeast(0f)) }
     }
 
+    fun sendText(text: String) {
+        send { ClientMsg.Text(it, text) }
+    }
+
     fun selectProfile(profileId: String) {
         send { ClientMsg.SelectProfile(it, profileId) }
     }
