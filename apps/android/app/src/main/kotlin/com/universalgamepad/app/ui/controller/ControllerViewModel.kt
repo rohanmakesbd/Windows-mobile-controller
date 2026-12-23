@@ -43,6 +43,8 @@ class ControllerViewModel(
     fun releaseAll() = client.releaseAllAndKeepConnection()
     fun onMouseMove(dx: Float, dy: Float) = client.sendMotion("SYS_MOUSE", dx, dy)
 
+    fun onScroll(dx: Float, dy: Float) = client.sendMotion("SYS_SCROLL", dx, dy)
+
     fun onButton(action: String, pressed: Boolean) = client.sendButton(action, pressed)
     fun onStick(action: String, x: Float, y: Float) = client.sendAxis(action, x, y)
     fun onTrigger(action: String, value: Float) = client.sendTrigger(action, value)

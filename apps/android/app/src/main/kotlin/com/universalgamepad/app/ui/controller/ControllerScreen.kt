@@ -31,6 +31,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -44,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.ControlFace
+import com.universalgamepad.app.ui.common.KeepWifiResponsive
 import com.universalgamepad.app.ui.common.Keyboard
 import com.universalgamepad.app.ui.settings.hapticsFlow
 import kotlin.math.roundToInt
@@ -56,6 +61,8 @@ fun ControllerScreen(
 ) {
     // Picks up changes made in the editor when returning to this screen.
     LaunchedEffect(Unit) { viewModel.reloadLayout() }
+
+    KeepWifiResponsive()
 
     val layout by viewModel.layout.collectAsState()
     val context = LocalContext.current
@@ -128,19 +135,49 @@ fun ControllerScreen(
 
 private enum class PlayMode { GAMEPAD, KEYBOARD, MOUSE }
 
-/** A full PC keyboard. Keys stay down while touched, so Shift and Ctrl combos work. */
+/**
+ * A full PC keyboard. Shift, Ctrl and Alt work two ways: hold one while pressing another key, or
+ * tap it once to latch it for the next key, so combos work with a single finger.
+ */
 @Composable
 private fun TypingKeyboard(vm: ControllerViewModel) {
+    val latched = remember { mutableStateListOf<String>() }
+    // Set once another key was pressed while this modifier was physically held.
+    val used = remember { mutableSetOf<String>() }
+    val held = remember { mutableStateListOf<String>() }
+
     Keyboard(modifier = Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 56.dp, bottom = 6.dp)) { def, modifier ->
+        val action = def.action
+        val isModifier = def.name in MODIFIER_KEYS
+        val lit = action in held || action in latched
         Box(
             modifier = modifier
                 .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.2f))
-                .pointerInput(def.action) {
+                .background(Color.White.copy(alpha = if (lit) 0.5f else 0.2f))
+                .pointerInput(action) {
                     detectTapGestures(onPress = {
-                        vm.onButton(def.action, true)
-                        tryAwaitRelease()
-                        vm.onButton(def.action, false)
+                        held.add(action)
+                        if (isModifier && action in latched) {
+                            // Second tap on a latched modifier lets go of it.
+                            tryAwaitRelease()
+                            latched.remove(action)
+                            vm.onButton(action, false)
+                        } else {
+                            if (!isModifier) used.addAll(held)
+                            used.remove(action)
+                            vm.onButton(action, true)
+                            tryAwaitRelease()
+                            if (isModifier && action !in used) {
+                                latched.add(action)
+                            } else {
+                                vm.onButton(action, false)
+                            }
+                            if (!isModifier) {
+                                latched.forEach { vm.onButton(it, false) }
+                                latched.clear()
+                            }
+                        }
+                        held.remove(action)
                     })
                 },
             contentAlignment = Alignment.Center,
@@ -149,6 +186,8 @@ private fun TypingKeyboard(vm: ControllerViewModel) {
         }
     }
 }
+
+private val MODIFIER_KEYS = setOf("LSHIFT", "LCTRL", "LALT")
 
 /** Follows the first finger from touch to lift, with no movement threshold. */
 private suspend fun PointerInputScope.trackFinger(
@@ -410,29 +449,64 @@ private fun TriggerControlView(
 
 @Composable
 private fun BoxScope.MousePad(vm: ControllerViewModel) {
-    // Drag to move the cursor, tap to left-click.
+    // One finger moves the cursor, a tap clicks, two fingers scroll.
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    vm.onButton("SYS_CLICK_LEFT", true)
-                    vm.onButton("SYS_CLICK_LEFT", false)
-                })
-            }
-            .pointerInput(Unit) {
-                detectDragGestures { change, drag ->
-                    change.consume()
-                    vm.onMouseMove(drag.x, drag.y)
-                }
-            },
+            .pointerInput(Unit) { touchpad(vm) },
     )
+    // For one-handed scrolling.
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterEnd)
+            .padding(end = 8.dp, top = 56.dp, bottom = 96.dp)
+            .width(64.dp)
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.12f))
+            .pointerInput(Unit) {
+                trackFinger(onDown = {}, onMove = { vm.onScroll(0f, it.y) }, onUp = {})
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("▲\nScroll\n▼", color = Color.White, textAlign = TextAlign.Center)
+    }
     Row(
         modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         MouseButtonView("Left click", "SYS_CLICK_LEFT", vm)
         MouseButtonView("Right click", "SYS_CLICK_RIGHT", vm)
+    }
+}
+
+/** Reads raw touches: waiting for a drag threshold made small movements stick. */
+private suspend fun PointerInputScope.touchpad(vm: ControllerViewModel) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        var travelled = 0f
+        var fingers = 1
+        var upTime = down.uptimeMillis
+        do {
+            val event = awaitPointerEvent()
+            val pressed = event.changes.filter { it.pressed }
+            fingers = maxOf(fingers, pressed.size)
+            val moving = pressed.filter { it.previousPressed }
+            if (moving.isNotEmpty()) {
+                val dx = moving.sumOf { it.positionChange().x.toDouble() }.toFloat() / moving.size
+                val dy = moving.sumOf { it.positionChange().y.toDouble() }.toFloat() / moving.size
+                travelled += kotlin.math.abs(dx) + kotlin.math.abs(dy)
+                // Once a second finger joins, this gesture only scrolls.
+                if (fingers == 1) vm.onMouseMove(dx, dy) else vm.onScroll(dx, dy)
+            }
+            upTime = event.changes.first().uptimeMillis
+            event.changes.forEach { it.consume() }
+        } while (pressed.isNotEmpty())
+
+        if (fingers == 1 && travelled < viewConfiguration.touchSlop && upTime - down.uptimeMillis < 250) {
+            vm.onButton("SYS_CLICK_LEFT", true)
+            vm.onButton("SYS_CLICK_LEFT", false)
+        }
     }
 }
 

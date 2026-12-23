@@ -96,6 +96,17 @@ impl Backend for SendInputBackend {
                 },
             )),
             Cmd::MouseMove { dx, dy } => send(mouse_input(dx, dy, MOUSEEVENTF_MOVE)),
+            Cmd::MouseWheel { delta, horizontal } => {
+                let flags = if horizontal {
+                    MOUSEEVENTF_HWHEEL
+                } else {
+                    MOUSEEVENTF_WHEEL
+                };
+                let mut input = mouse_input(0, 0, flags);
+                // Only `mi` is ever written by `mouse_input`.
+                input.Anonymous.mi.mouseData = delta as _;
+                send(input);
+            }
             // Gamepad commands are handled by the gamepad backend, not here.
             Cmd::PadButton { .. } | Cmd::PadStick { .. } | Cmd::PadTrigger { .. } => {}
         }

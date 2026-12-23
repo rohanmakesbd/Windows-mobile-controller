@@ -302,7 +302,7 @@ fn system_mouse_actions_work_without_a_profile() {
     let mut e = Engine::new(MockBackend::default());
     e.handle_motion("SYS_MOUSE", 10.0, 4.0);
     e.handle_button("SYS_CLICK_LEFT", true, 0);
-    e.handle_button("SYS_CLICK_LEFT", false, 1);
+    e.handle_button("SYS_CLICK_LEFT", false, 100);
     assert_eq!(
         e.backend().log,
         vec![
@@ -317,7 +317,7 @@ fn system_mouse_actions_work_without_a_profile() {
 fn keyboard_and_stick_presets_work_without_a_profile() {
     let mut e = Engine::new(MockBackend::default());
     e.handle_button("KEY_SPACE", true, 0);
-    e.handle_button("KEY_SPACE", false, 1);
+    e.handle_button("KEY_SPACE", false, 100);
     e.handle_axis("SYS_WASD", 0.0, 1.0);
     e.handle_axis("SYS_WASD", 0.0, 0.0);
     e.handle_axis("SYS_ARROWS", -1.0, 0.0);
@@ -343,4 +343,45 @@ fn windows_key_and_unknown_keys_are_refused() {
     e.handle_button("KEY_LWIN", true, 0);
     e.handle_button("KEY_NOPE", true, 0);
     assert!(e.backend().log.is_empty());
+}
+
+#[test]
+fn a_very_quick_key_tap_is_held_long_enough_for_games_to_see_it() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_button("KEY_A", true, 100);
+    e.handle_button("KEY_A", false, 101);
+    assert_eq!(e.held_count(), 1);
+    e.tick(100 + TAP_MS);
+    assert_eq!(e.held_count(), 0);
+    assert_eq!(e.backend().log.len(), 2);
+
+    // Pressing again before the delayed release still gives two separate presses.
+    e.handle_button("KEY_A", true, 200);
+    e.handle_button("KEY_A", false, 201);
+    e.handle_button("KEY_A", true, 202);
+    e.tick(300);
+    assert_eq!(e.held_count(), 1);
+    e.handle_button("KEY_A", false, 400);
+    assert_eq!(e.held_count(), 0);
+    assert_eq!(e.backend().log.len(), 6);
+}
+
+#[test]
+fn scrolling_follows_the_finger_and_wheel_buttons_step_one_notch() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_motion("SYS_SCROLL", 0.0, -10.0);
+    e.handle_motion("SYS_SCROLL", 4.0, 0.0);
+    e.handle_button("SYS_SCROLL_UP", true, 0);
+    e.handle_button("SYS_SCROLL_UP", false, 1);
+    e.handle_button("SYS_SCROLL_DOWN", true, 2);
+    let wheel = |delta, horizontal| Cmd::MouseWheel { delta, horizontal };
+    assert_eq!(
+        e.backend().log,
+        vec![
+            wheel(-30, false),
+            wheel(-12, true),
+            wheel(120, false),
+            wheel(-120, false),
+        ]
+    );
 }
