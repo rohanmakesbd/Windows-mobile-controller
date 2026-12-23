@@ -30,4 +30,12 @@ class TiltSteerTest {
         assertEquals(0, direction(10.0))
         assertEquals(0, direction(5.0, current = 1))
     }
+
+    @Test
+    fun pressAngleCanBeChanged() {
+        // About 9 degrees of tilt.
+        assertEquals(0, tiltDirection(9.68f, 1.53f, 0f, false, 0))
+        assertEquals(1, tiltDirection(9.68f, 1.53f, 0f, false, 0, pressDegrees = 6f))
+        assertEquals(0, tiltDirection(9.68f, 1.53f, 0f, false, 1, pressDegrees = 30f))
+    }
 }

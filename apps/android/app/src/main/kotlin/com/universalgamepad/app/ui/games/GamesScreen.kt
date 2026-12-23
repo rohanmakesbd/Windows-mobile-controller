@@ -68,7 +68,7 @@ fun GamesScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 onClick = onControlPc,
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -100,7 +100,7 @@ fun GamesScreen(
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(profile.gameName, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "${profile.inputMode} · ${confidenceLabel(profile.confidence)}" +
+                                "${inputModeLabel(profile.inputMode)} · ${confidenceLabel(profile.confidence)}" +
                                     if (isActive) " · Active" else "",
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -110,6 +110,14 @@ fun GamesScreen(
             }
         }
     }
+}
+
+/** The PC sends names like "keyboardmouse"; show words a player understands. */
+private fun inputModeLabel(mode: String): String = when (mode) {
+    "keyboardmouse" -> "Keyboard + Mouse"
+    "gamepad" -> "Gamepad"
+    "hybrid" -> "Keyboard + Gamepad"
+    else -> mode
 }
 
 /** Mirrors docs/STATUS.md's rule: unconfirmed bindings are shown as "Suggested", never "Detected". */

@@ -106,6 +106,10 @@ sealed class ClientMsg {
     data class GetStatus(val seq: Long) : ClientMsg()
 
     @Serializable
+    @SerialName("get_screen")
+    data class GetScreen(val seq: Long) : ClientMsg()
+
+    @Serializable
     @SerialName("release_all")
     data class ReleaseAll(val seq: Long) : ClientMsg()
 
@@ -123,6 +127,7 @@ sealed class ClientMsg {
         is Ping -> seq
         is SelectProfile -> seq
         is GetStatus -> seq
+        is GetScreen -> seq
         is ReleaseAll -> seq
         is Hello, is Bye -> null
     }
@@ -178,6 +183,10 @@ sealed class ServerMsg {
     @Serializable
     @SerialName("error")
     data class Error(val code: String, val message: String) : ServerMsg()
+
+    @Serializable
+    @SerialName("screen")
+    data class Screen(val seq: Long, val width: Int, val height: Int, val jpeg: String) : ServerMsg()
 }
 
 sealed class ProtocolError : Exception() {
@@ -188,8 +197,11 @@ sealed class ProtocolError : Exception() {
 
 fun encode(msg: ClientMsg): String = protocolJson.encodeToString(ClientMsg.serializer(), msg) + "\n"
 
+/** A screen picture is far longer than any other message from the PC. */
+private const val MAX_SERVER_LINE_BYTES = 2 * 1024 * 1024
+
 fun decodeServerMsg(line: String): ServerMsg {
-    if (line.toByteArray(Charsets.UTF_8).size > MAX_LINE_BYTES) throw ProtocolError.TooLong
+    if (line.toByteArray(Charsets.UTF_8).size > MAX_SERVER_LINE_BYTES) throw ProtocolError.TooLong
     return try {
         protocolJson.decodeFromString(ServerMsg.serializer(), line.trim())
     } catch (e: Exception) {

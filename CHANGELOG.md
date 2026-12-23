@@ -7,6 +7,9 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- PC Screen view in the mode menu: see the PC's main screen on the phone (view only). Needs both apps updated.
+- Tilt sensitivity: change how far the phone must tilt before the key is pressed.
+- Cleaner Games screen: readable input mode names and a neutral black dark theme.
 - Tilt steering in gamepad mode: tilt the phone to hold A/D or the Left/Right arrows.
 - A "Control PC" card at the top of the Games screen that opens the mode menu without picking a game.
 

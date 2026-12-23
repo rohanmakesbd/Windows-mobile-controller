@@ -5,6 +5,7 @@ pub mod devices;
 pub mod discover;
 pub mod hotkey;
 pub mod scanner;
+pub mod screen;
 pub mod server;
 pub mod session;
 pub mod tls;
