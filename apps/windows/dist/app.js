@@ -471,7 +471,7 @@ views.settings = async function renderSettings() {
 views.phone = function renderPhone() {
   content.innerHTML = `
     <h1>Phone screen</h1>
-    <p class="sub" id="phone-hint">On the phone, open the mode menu and tap "Show phone on PC", then press Yes on the box that pops up here.</p>
+    <p class="sub" id="phone-hint">On the phone, open the mode menu and tap "Show phone on PC", then press Yes on the box that pops up. It opens full screen.</p>
     <img id="phone-picture" alt="Phone screen" hidden style="max-width:100%;max-height:75vh" />`;
 };
 

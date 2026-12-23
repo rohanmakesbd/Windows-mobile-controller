@@ -99,7 +99,7 @@ class ScreenShareService : Service() {
         sharing.value = true
         client.onPhoneScreenDenied = {
             Handler(mainLooper).post {
-                Toast.makeText(this, "The PC said no", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "The PC stopped the screen view", Toast.LENGTH_LONG).show()
                 stopSelf()
             }
         }

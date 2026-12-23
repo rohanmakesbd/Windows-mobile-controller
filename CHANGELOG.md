@@ -7,6 +7,8 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- The phone screen opens full screen on a black background after Yes; the dashboard stays closed. Esc closes it.
+- The PC program now starts with Windows in the tray and starts its agent by itself. Switch off in Task Manager > Startup apps.
 - The PC asks Yes/No in a pop-up before showing the phone screen, then opens the "Phone screen" page.
 - Fixed: purple buttons in the mode menu and a missing Power icon.
 - Show the phone screen on the PC: "Show phone on PC" in the mode menu, "Phone screen" page on the PC. View only. Needs both apps updated.

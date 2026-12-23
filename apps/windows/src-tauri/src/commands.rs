@@ -513,6 +513,12 @@ pub fn get_phone_screen(state: State<'_, AppState>) -> Option<String> {
 }
 
 #[tauri::command]
+pub fn close_phone_view(window: tauri::WebviewWindow) {
+    // Goes through the close event, which also tells the phone to stop.
+    let _ = window.close();
+}
+
+#[tauri::command]
 pub fn wizard_cancel(state: State<'_, AppState>) {
     *state.wizard.lock().unwrap() = None;
 }

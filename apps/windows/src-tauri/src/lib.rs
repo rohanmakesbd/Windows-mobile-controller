@@ -6,7 +6,9 @@
 //! non-technical owner never has to open a terminal. See
 //! `docs/DECISIONS.md` for why it keeps its own data directory.
 
+mod autostart;
 mod commands;
+mod phone_view;
 mod qr;
 mod state;
 mod version_compare;
@@ -30,6 +32,14 @@ fn pc_name() -> String {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // First, so a second launch only brings the running program to the front.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _dir| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -61,13 +71,32 @@ pub fn run() {
             app.manage(AppState::new(agent, store, identity, data_dir, port, name));
 
             setup_tray(app)?;
-            ask_before_showing_phone(app.handle().clone());
+            phone_view::watch(app.handle().clone());
+            autostart::register();
+
+            // Ready for the phone at once, without anyone pressing "Start agent".
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) = commands::start_agent(handle.state::<AppState>()).await {
+                    eprintln!("warning: agent not started: {e}");
+                }
+            });
+            if std::env::args().any(|a| a == autostart::HIDDEN) {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
             // Closing the window hides it to the tray instead of quitting,
             // so the agent (and any paired phone's session) keeps running.
             if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == phone_view::LABEL {
+                    let state = window.state::<AppState>();
+                    state.agent.phone_screen.lock().unwrap().close();
+                    return;
+                }
                 let _ = window.hide();
                 api.prevent_close();
             }
@@ -75,6 +104,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_status,
             commands::get_phone_screen,
+            commands::close_phone_view,
             commands::start_agent,
             commands::stop_agent,
             commands::new_pairing_token,
@@ -109,40 +139,6 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Universal Gamepad dashboard");
-}
-
-/// Pops up a yes/no box when the phone wants to show its screen, and opens the
-/// "Phone screen" page on yes.
-fn ask_before_showing_phone(app: tauri::AppHandle) {
-    tauri::async_runtime::spawn(async move {
-        loop {
-            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-            let agent = app.state::<AppState>().agent.clone();
-            let question = agent.phone_screen.lock().unwrap().take_question();
-            let Some(request) = question else {
-                continue;
-            };
-            let app = app.clone();
-            // The box waits for a click, so it gets its own thread.
-            tauri::async_runtime::spawn_blocking(move || {
-                let yes = ug_agent::popup::ask(
-                    "Universal Gamepad",
-                    "আপনার ফোনের স্ক্রিন PC-তে দেখাতে চাইছে। আপনি কি রাজি?\n\n\
-                     রাজি হলে Yes, রাজি না হলে No চাপুন।",
-                );
-                let allowed = agent.phone_screen.lock().unwrap().answer(request, yes);
-                if !allowed {
-                    return;
-                }
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.unminimize();
-                    let _ = window.show();
-                    let _ = window.set_focus();
-                    let _ = window.eval("switchView('phone')");
-                }
-            });
-        }
-    });
 }
 
 fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
