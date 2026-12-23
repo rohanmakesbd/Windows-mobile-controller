@@ -203,3 +203,41 @@ async fn garbage_before_hello_closes_connection() {
         "server closes the connection"
     );
 }
+
+#[tokio::test]
+async fn pc_input_is_pushed_to_the_phone_without_being_asked() {
+    let rig = start().await;
+    let mut tls = connect(rig.port, &rig.fingerprint).await.unwrap();
+    send(&mut tls, &hello(&rig.token)).await;
+    let (rd, mut wr) = tokio::io::split(tls);
+    let mut rd = BufReader::new(rd);
+    let _ack = read_msg(&mut rd).await;
+    let frame = ClientMsg::PhoneScreen {
+        seq: 1,
+        jpeg: "abc".into(),
+    };
+    wr.write_all(encode(&frame).as_bytes()).await.unwrap();
+    let mut request = None;
+    assert!(
+        wait_until(|| {
+            request = rig.agent.phone_screen.lock().unwrap().take_question();
+            request.is_some()
+        })
+        .await
+    );
+    let event = ug_protocol::PhoneEvent::Key { key: "home".into() };
+    {
+        let mut screen = rig.agent.phone_screen.lock().unwrap();
+        screen.answer(request.unwrap(), true);
+        screen.control(event.clone());
+    }
+    let msg = tokio::time::timeout(Duration::from_secs(1), read_msg(&mut rd))
+        .await
+        .expect("input arrives at once");
+    assert_eq!(
+        msg,
+        ServerMsg::PhoneInput {
+            events: vec![event]
+        }
+    );
+}

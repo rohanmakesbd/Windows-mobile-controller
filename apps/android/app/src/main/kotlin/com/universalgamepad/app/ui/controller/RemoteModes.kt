@@ -6,6 +6,9 @@ import android.media.projection.MediaProjectionManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.provider.Settings
+import com.universalgamepad.app.screen.PhoneControlService
 import com.universalgamepad.app.screen.ScreenShareService
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -103,6 +106,11 @@ fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
         GridRow {
             Tile("🖥️ See PC screen") { onPick(PlayMode.SCREEN) }
             PhoneShareTile()
+        }
+        val context = LocalContext.current
+        val controlOn by PhoneControlService.enabled.collectAsState()
+        TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
+            Text(if (controlOn) "PC control of this phone: On" else "Let the PC control this phone (turn on)")
         }
         TextButton(onClick = onBackToGames) { Text("◀ Games") }
     }

@@ -15,4 +15,6 @@
     <string name="settings_haptics">Haptics</string>
     <string name="settings_theme">Dark theme</string>
     <string name="settings_update_channel">Update channel</string>
+    <string name="phone_control_label">Control this phone from the PC</string>
+    <string name="phone_control_description">Lets your paired PC tap, swipe and type on this phone while you are showing its screen there. It reads the text box you are typing in so it can add your letters. Nothing is stored.</string>
 </resources>

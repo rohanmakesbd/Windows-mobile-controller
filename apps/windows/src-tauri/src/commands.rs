@@ -13,7 +13,7 @@ use ug_agent::scanner::{self, Suggestion};
 use ug_agent::{server, tls};
 use ug_core::model::Profile;
 use ug_core::wizard::{KeyCaptureWizard, WizardStep, DEFAULT_WIZARD_ACTIONS};
-use ug_protocol::{PairingInfo, ProfileSummary, ServerMsg, DISCOVERY_DEFAULT_PORT};
+use ug_protocol::{PairingInfo, PhoneEvent, ProfileSummary, ServerMsg, DISCOVERY_DEFAULT_PORT};
 
 use crate::qr;
 use crate::state::AppState;
@@ -510,6 +510,13 @@ pub fn wizard_confirm_move_keys(
 #[tauri::command]
 pub fn get_phone_screen(state: State<'_, AppState>) -> Option<String> {
     state.agent.phone_screen.lock().unwrap().picture()
+}
+
+#[tauri::command]
+pub fn phone_input(window: tauri::WebviewWindow, state: State<'_, AppState>, event: PhoneEvent) {
+    if window.label() == crate::phone_view::LABEL {
+        state.agent.phone_screen.lock().unwrap().control(event);
+    }
 }
 
 #[tauri::command]

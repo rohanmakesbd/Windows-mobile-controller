@@ -36,3 +36,7 @@ Being honest about this matters more than the list above:
 - No telemetry, accounts, or cloud dependency of any kind.
 
 If you find a real security issue, please report it privately to the project owner rather than opening a public issue, so it can be fixed before anyone else can exploit it.
+
+## PC control of the phone
+
+Input goes to the phone only over the paired TLS connection, only after the PC owner accepts the screen view, and is applied only while sharing is on and the phone user has enabled the accessibility service. Password fields are not typed into.

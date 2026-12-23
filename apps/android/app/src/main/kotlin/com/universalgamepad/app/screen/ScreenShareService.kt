@@ -103,6 +103,12 @@ class ScreenShareService : Service() {
                 stopSelf()
             }
         }
+        client.onPhoneInput = { events ->
+            // Nothing happens unless the user switched phone control on in Android's settings.
+            Handler(mainLooper).post {
+                if (sharing.value) PhoneControlService.instance?.perform(events)
+            }
+        }
         work.post(::tick)
         return START_NOT_STICKY
     }
@@ -179,6 +185,7 @@ class ScreenShareService : Service() {
         val wasSharing = sharing.value
         sharing.value = false
         client.onPhoneScreenDenied = null
+        client.onPhoneInput = null
         // Stop the worker first, so no picture is sent after the "stopped" message.
         thread?.let {
             it.quit()

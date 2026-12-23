@@ -60,6 +60,11 @@ impl<B: Backend + 'static> Session<B> {
         self.authed
     }
 
+    /// Whether this is the one phone being served.
+    pub fn holds_slot(&self) -> bool {
+        self.holds_slot
+    }
+
     pub fn handle(&mut self, msg: ClientMsg) -> Outcome {
         if let ClientMsg::Hello {
             protocol_version,

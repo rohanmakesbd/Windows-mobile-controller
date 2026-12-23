@@ -132,6 +132,9 @@ class GamepadClient(
     /** Called when the PC's owner answers "No" to showing this phone's screen. */
     var onPhoneScreenDenied: (() -> Unit)? = null
 
+    /** Mouse and keyboard input from the PC, while this phone shows its screen there. */
+    var onPhoneInput: ((List<PhoneEvent>) -> Unit)? = null
+
     private val frameInFlight = AtomicBoolean(false)
 
     /** Sends a picture of this phone's screen, unless the last one is still on its way. */
@@ -262,6 +265,7 @@ class GamepadClient(
             when (msg) {
                 is ServerMsg.Status -> _status.value = msg
                 is ServerMsg.Screen -> _screen.value = msg
+                is ServerMsg.PhoneInput -> onPhoneInput?.invoke(msg.events)
                 is ServerMsg.Error -> if (msg.code == "phone_screen_denied") onPhoneScreenDenied?.invoke()
                 is ServerMsg.Pong -> { /* liveness only, nothing to do */ }
                 is ServerMsg.HelloAck -> { /* only expected once, already consumed */ }

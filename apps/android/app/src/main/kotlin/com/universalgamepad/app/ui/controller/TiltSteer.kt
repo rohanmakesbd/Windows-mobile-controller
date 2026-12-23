@@ -15,8 +15,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import kotlin.math.abs
 import kotlin.math.atan2
-import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.sqrt
 
 /** Which keys tilting presses. */
 enum class TiltKeys(val label: String, val left: String?, val right: String?) {
@@ -33,6 +35,9 @@ const val TILT_STEP = 2
 /** The key is let go at this share of the press angle, which stops flickering. */
 private const val RELEASE_SHARE = 2f / 3f
 
+/** Smallest share of gravity used as the wheel's "down" when the phone is close to flat. */
+private const val FLAT_FLOOR = 0.5f
+
 /**
  * Steering direction (-1 left, 0 straight, 1 right) from the accelerometer of a phone held in
  * landscape. [flipped] is the other landscape, top to the right. [current] is the direction held now and [pressDegrees] the tilt that
@@ -48,7 +53,10 @@ fun tiltDirection(
 ): Int {
     val release = pressDegrees * RELEASE_SHARE
     val side = if (flipped) -1f else 1f
-    val degrees = Math.toDegrees(atan2(side * y, hypot(x, z)).toDouble()).toFloat()
+    // The turn of the wheel is measured in the screen's own plane, so leaning the phone back does
+    // not shrink it. The floor keeps a nearly flat phone, where x is close to zero, from jumping.
+    val floor = sqrt(x * x + y * y + z * z) * FLAT_FLOOR
+    val degrees = Math.toDegrees(atan2(side * y, max(abs(x), floor)).toDouble()).toFloat()
     return when {
         degrees > pressDegrees -> 1
         degrees < -pressDegrees -> -1
