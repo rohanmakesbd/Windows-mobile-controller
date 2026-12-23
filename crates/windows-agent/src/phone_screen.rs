@@ -64,6 +64,18 @@ impl PhoneScreen {
         yes
     }
 
+    pub fn allowed(&self) -> bool {
+        self.consent == Consent::Allowed
+    }
+
+    /// The PC's owner closed the view: the phone is told to stop.
+    pub fn close(&mut self) {
+        if self.consent == Consent::Allowed {
+            self.consent = Consent::Denied;
+            self.jpeg = None;
+        }
+    }
+
     pub fn picture(&self) -> Option<String> {
         self.jpeg.clone()
     }
@@ -95,6 +107,17 @@ mod tests {
         s.stop();
         assert!(s.frame("c".into()));
         assert!(s.take_question().is_some());
+    }
+
+    #[test]
+    fn closing_the_view_stops_the_phone() {
+        let mut s = PhoneScreen::default();
+        s.frame("a".into());
+        let request = s.take_question().unwrap();
+        s.answer(request, true);
+        s.close();
+        assert!(!s.allowed());
+        assert!(!s.frame("b".into()));
     }
 
     #[test]
