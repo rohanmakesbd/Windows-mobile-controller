@@ -143,8 +143,10 @@ mod imp {
                 return;
             };
             let input: Vec<f32> = bytes
-                .chunks_exact(2)
-                .map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0)
+                .chunks(2)
+                // A stray last byte is not a whole sample.
+                .filter_map(|b| <[u8; 2]>::try_from(b).ok())
+                .map(|b| i16::from_le_bytes(b) as f32 / 32768.0)
                 .collect();
             let count = (input.len() as f64 * self.rate / MIC_RATE) as usize;
             let mut q = self.samples.lock().unwrap();
