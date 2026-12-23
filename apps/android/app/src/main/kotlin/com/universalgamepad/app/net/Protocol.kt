@@ -110,6 +110,10 @@ sealed class ClientMsg {
     data class GetScreen(val seq: Long) : ClientMsg()
 
     @Serializable
+    @SerialName("phone_screen")
+    data class PhoneScreen(val seq: Long, val jpeg: String) : ClientMsg()
+
+    @Serializable
     @SerialName("release_all")
     data class ReleaseAll(val seq: Long) : ClientMsg()
 
@@ -128,6 +132,7 @@ sealed class ClientMsg {
         is SelectProfile -> seq
         is GetStatus -> seq
         is GetScreen -> seq
+        is PhoneScreen -> seq
         is ReleaseAll -> seq
         is Hello, is Bye -> null
     }

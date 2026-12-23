@@ -144,6 +144,11 @@ impl<B: Backend + 'static> Session<B> {
                     None => Outcome::reply(err("screen_unavailable", "cannot read the screen")),
                 }
             }
+            ClientMsg::PhoneScreen { jpeg, .. } => {
+                self.agent
+                    .set_phone_screen((!jpeg.is_empty()).then_some(jpeg));
+                Outcome::none()
+            }
             ClientMsg::ReleaseAll { .. } => {
                 self.agent.release_all();
                 Outcome::none()
@@ -218,6 +223,7 @@ impl<B: Backend + 'static> Drop for Session<B> {
         // Disconnect, timeout or crash: nothing may stay pressed.
         self.agent.release_all();
         if self.holds_slot {
+            self.agent.set_phone_screen(None);
             self.agent.release_slot();
         }
     }
@@ -372,6 +378,19 @@ mod tests {
         assert!(!a.toggle_emergency_stop());
         let o = s.handle(ClientMsg::GetScreen { seq: 1 });
         assert!(matches!(o.replies.first(), Some(ServerMsg::Error { .. })));
+    }
+
+    #[test]
+    fn phone_screen_is_kept_only_while_the_phone_is_connected() {
+        let a = agent();
+        let (mut s, _) = pair(&a);
+        s.handle(ClientMsg::PhoneScreen {
+            seq: 1,
+            jpeg: "abc".into(),
+        });
+        assert_eq!(a.phone_screen().as_deref(), Some("abc"));
+        drop(s);
+        assert_eq!(a.phone_screen(), None);
     }
 
     #[test]

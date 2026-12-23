@@ -1,5 +1,12 @@
 package com.universalgamepad.app.ui.controller
 
+import android.app.Activity
+import android.content.Context
+import android.media.projection.MediaProjectionManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.universalgamepad.app.screen.ScreenShareService
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -56,6 +63,27 @@ private fun RowScope.Tile(label: String, weight: Float = 1f, onClick: () -> Unit
     }
 }
 
+/** Starts or stops showing this phone's screen on the PC. */
+@Composable
+private fun RowScope.PhoneShareTile() {
+    val context = LocalContext.current
+    val sharing by ScreenShareService.isSharing.collectAsState()
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val consent = result.data
+        if (result.resultCode == Activity.RESULT_OK && consent != null) {
+            ScreenShareService.start(context, consent)
+        }
+    }
+    Tile(if (sharing) "⏹ Stop showing phone" else "📱 Show phone on PC") {
+        if (sharing) {
+            ScreenShareService.stop(context)
+        } else {
+            val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            ask.launch(manager.createScreenCaptureIntent())
+        }
+    }
+}
+
 /** The mode chooser shown after picking a game. */
 @Composable
 fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
@@ -74,6 +102,7 @@ fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
         }
         GridRow {
             Tile("🖥️ See PC screen") { onPick(PlayMode.SCREEN) }
+            PhoneShareTile()
         }
         TextButton(onClick = onBackToGames) { Text("← Games") }
     }

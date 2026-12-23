@@ -45,6 +45,8 @@ pub struct Agent<B: Backend + 'static> {
     start: Instant,
     pub server_name: String,
     busy: AtomicBool,
+    /// Latest picture the phone sent of its own screen (base64 JPEG).
+    phone_screen: Mutex<Option<String>>,
 }
 
 impl<B: Backend + 'static> Agent<B> {
@@ -65,7 +67,16 @@ impl<B: Backend + 'static> Agent<B> {
             start: Instant::now(),
             server_name: server_name.to_string(),
             busy: AtomicBool::new(false),
+            phone_screen: Mutex::new(None),
         }
+    }
+
+    pub fn set_phone_screen(&self, jpeg: Option<String>) {
+        *self.phone_screen.lock().unwrap() = jpeg;
+    }
+
+    pub fn phone_screen(&self) -> Option<String> {
+        self.phone_screen.lock().unwrap().clone()
     }
 
     pub fn now_ms(&self) -> u64 {

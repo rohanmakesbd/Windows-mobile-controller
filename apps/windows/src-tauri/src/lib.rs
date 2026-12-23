@@ -73,6 +73,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_status,
+            commands::get_phone_screen,
             commands::start_agent,
             commands::stop_agent,
             commands::new_pairing_token,
