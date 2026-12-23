@@ -114,6 +114,14 @@ sealed class ClientMsg {
     data class PhoneScreen(val seq: Long, val jpeg: String) : ClientMsg()
 
     @Serializable
+    @SerialName("pc_sound")
+    data class PcSound(val seq: Long, val on: Boolean) : ClientMsg()
+
+    @Serializable
+    @SerialName("mic")
+    data class Mic(val seq: Long, val pcm: String) : ClientMsg()
+
+    @Serializable
     @SerialName("release_all")
     data class ReleaseAll(val seq: Long) : ClientMsg()
 
@@ -133,6 +141,8 @@ sealed class ClientMsg {
         is GetStatus -> seq
         is GetScreen -> seq
         is PhoneScreen -> seq
+        is PcSound -> seq
+        is Mic -> seq
         is ReleaseAll -> seq
         is Hello, is Bye -> null
     }
@@ -210,6 +220,10 @@ sealed class ServerMsg {
     @Serializable
     @SerialName("phone_input")
     data class PhoneInput(val events: List<PhoneEvent>) : ServerMsg()
+
+    @Serializable
+    @SerialName("audio")
+    data class Audio(val rate: Int, val channels: Int, val pcm: String) : ServerMsg()
 
     @Serializable
     @SerialName("screen")

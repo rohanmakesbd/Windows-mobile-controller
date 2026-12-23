@@ -96,6 +96,13 @@ fun GamesScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (status?.activeProfile != null) {
+                    item {
+                        Card(onClick = { viewModel.forgetPreset(); onProfileChosen() }) {
+                            Text("↩ Game's own buttons", modifier = Modifier.padding(16.dp))
+                        }
+                    }
+                }
                 items(PAD_PRESETS) { preset ->
                     Card(
                         onClick = {

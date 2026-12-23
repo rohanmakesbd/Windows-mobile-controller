@@ -60,6 +60,25 @@ class GamepadClient(
     private val _screen = MutableStateFlow<ServerMsg.Screen?>(null)
     val screen: StateFlow<ServerMsg.Screen?> = _screen.asStateFlow()
 
+    /** Round trip to the PC in milliseconds, or null when not connected. */
+    private val _latency = MutableStateFlow<Long?>(null)
+    val latency: StateFlow<Long?> = _latency.asStateFlow()
+
+    private val speaker = PcSpeaker()
+    private val _pcSound = MutableStateFlow(false)
+    val pcSound: StateFlow<Boolean> = _pcSound.asStateFlow()
+
+    /** Plays the PC's sound on this phone, and asks again after a reconnect. */
+    fun setPcSound(on: Boolean) {
+        _pcSound.value = on
+        if (!on) speaker.stop()
+        send { ClientMsg.PcSound(it, on) }
+    }
+
+    fun sendMic(pcm: String) {
+        send { ClientMsg.Mic(it, pcm) }
+    }
+
     private val seq = AtomicLong(1)
     private val writeLock = Mutex()
     // One at a time, in call order: the agent drops messages that arrive out of sequence.
@@ -224,6 +243,8 @@ class GamepadClient(
             reconnectAttempt = 0
             _state.value = ConnectionState(phase = ConnectionPhase.CONNECTED, serverName = ack.serverName)
 
+            if (_pcSound.value) send { ClientMsg.PcSound(it, true) }
+
             val pingJob = scope.launch(Dispatchers.IO) { pingLoop() }
             try {
                 readLoop(reader)
@@ -266,8 +287,12 @@ class GamepadClient(
                 is ServerMsg.Status -> _status.value = msg
                 is ServerMsg.Screen -> _screen.value = msg
                 is ServerMsg.PhoneInput -> onPhoneInput?.invoke(msg.events)
-                is ServerMsg.Error -> if (msg.code == "phone_screen_denied") onPhoneScreenDenied?.invoke()
-                is ServerMsg.Pong -> { /* liveness only, nothing to do */ }
+                is ServerMsg.Error -> when (msg.code) {
+                    "phone_screen_denied" -> onPhoneScreenDenied?.invoke()
+                    "sound_unavailable" -> _pcSound.value = false
+                }
+                is ServerMsg.Pong -> _latency.value = (System.currentTimeMillis() - msg.ts).coerceAtLeast(0)
+                is ServerMsg.Audio -> if (_pcSound.value) speaker.play(msg)
                 is ServerMsg.HelloAck -> { /* only expected once, already consumed */ }
             }
         }
@@ -291,5 +316,7 @@ class GamepadClient(
         try { socket?.close() } catch (_: IOException) {}
         socket = null
         writer = null
+        _latency.value = null
+        speaker.stop()
     }
 }

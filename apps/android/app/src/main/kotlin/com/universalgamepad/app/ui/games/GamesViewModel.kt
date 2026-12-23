@@ -23,13 +23,20 @@ class GamesViewModel(
     fun refresh() = client.requestStatus()
 
     fun selectProfile(profile: ProfileSummary) {
-        layouts.presetId = null
+        layouts.restorePreset(profile.profileId)
         client.selectProfile(profile.profileId)
     }
 
     /** Null goes back to the game's own layout. */
     fun choosePreset(id: String?) {
         layouts.presetId = id
+        if (id != null) status.value?.activeProfile?.let { layouts.rememberPreset(it, id) }
+    }
+
+    /** Back to the game's own buttons for the game that is on now. */
+    fun forgetPreset() {
+        layouts.presetId = null
+        status.value?.activeProfile?.let { layouts.rememberPreset(it, null) }
     }
 
     companion object {

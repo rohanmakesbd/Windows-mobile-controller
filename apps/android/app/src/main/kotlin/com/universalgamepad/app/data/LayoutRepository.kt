@@ -22,6 +22,17 @@ class LayoutRepository(private val context: Context) {
     /** The ready-made controller picked on the Games screen; null plays with the game's own layout. */
     var presetId: String? = null
 
+    private val remembered by lazy { context.getSharedPreferences("game_controllers", Context.MODE_PRIVATE) }
+
+    fun rememberPreset(gameProfileId: String, preset: String?) {
+        remembered.edit().putString(gameProfileId, preset).apply()
+    }
+
+    /** Switches to the controller last picked for this game; null is the game's own layout. */
+    fun restorePreset(gameProfileId: String) {
+        presetId = remembered.getString(gameProfileId, null)
+    }
+
     /** Each ready-made controller keeps its own saved layout, so edits to one stay with it. */
     fun layoutProfileId(gameProfileId: String): String = presetId?.let { "pad_$it" } ?: gameProfileId
 

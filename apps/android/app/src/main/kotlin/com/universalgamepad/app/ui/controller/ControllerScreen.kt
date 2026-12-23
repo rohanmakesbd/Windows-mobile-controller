@@ -49,7 +49,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.universalgamepad.app.BlackColors
 import com.universalgamepad.app.layout.Control
@@ -58,7 +57,15 @@ import com.universalgamepad.app.ui.common.ControlFace
 import com.universalgamepad.app.ui.common.KeepWifiResponsive
 import com.universalgamepad.app.ui.common.Keyboard
 import com.universalgamepad.app.ui.settings.hapticsFlow
+import com.universalgamepad.app.ui.settings.vibrationFlow
+import com.universalgamepad.app.ui.common.buzz
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun ControllerScreen(
@@ -74,12 +81,13 @@ fun ControllerScreen(
     val layout by viewModel.layout.collectAsState()
     val context = LocalContext.current
     val hapticsOn = remember { context.applicationContext.hapticsFlow() }.collectAsState(initial = false)
-    val phone = LocalHapticFeedback.current
+    val strength = remember { context.applicationContext.vibrationFlow() }.collectAsState(initial = 60)
+    val latency by viewModel.latency.collectAsState()
     // Reads the switch at the moment of each press, so running gesture handlers stay current.
-    val haptics = remember(phone) {
+    val haptics = remember {
         object : HapticFeedback {
             override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                if (hapticsOn.value) phone.performHapticFeedback(hapticFeedbackType)
+                if (hapticsOn.value) buzz(context, strength.value)
             }
         }
     }
@@ -115,7 +123,7 @@ fun ControllerScreen(
         val controls = layout?.controls.orEmpty()
 
         when (mode) {
-            PlayMode.MENU -> ModeMenu(onPick = ::switchTo, onBackToGames = onBackToGames)
+            PlayMode.MENU -> ModeMenu(viewModel, onPick = ::switchTo, onBackToGames = onBackToGames)
             PlayMode.MOUSE -> MousePad(viewModel)
             PlayMode.KEYBOARD -> TypingKeyboard(viewModel)
             PlayMode.TYPE -> TextSender(viewModel)
@@ -124,6 +132,8 @@ fun ControllerScreen(
             PlayMode.PRESENT -> Presentation(viewModel)
             PlayMode.POWER -> PowerControls(viewModel)
             PlayMode.SCREEN -> PcScreen(viewModel)
+            PlayMode.CAMERA -> PhoneCamera(viewModel)
+            PlayMode.MIC -> PhoneMic(viewModel)
             PlayMode.GAMEPAD -> {
                 val sensitivity = layout?.lookSensitivity ?: 1f
                 if (gyroOn) GyroAim(sensitivity, viewModel::onMouseMove)
@@ -149,6 +159,18 @@ fun ControllerScreen(
                     }
                 }
             }
+        }
+
+        latency?.let { ms ->
+            Text(
+                "$ms ms",
+                color = when {
+                    ms < 40 -> Color.Green
+                    ms < 100 -> Color.Yellow
+                    else -> Color.Red
+                },
+                modifier = Modifier.align(Alignment.BottomStart).padding(4.dp),
+            )
         }
 
         if (mode != PlayMode.MENU) {
@@ -182,7 +204,7 @@ fun ControllerScreen(
     }
 }
 
-enum class PlayMode { MENU, GAMEPAD, MOUSE, KEYBOARD, TYPE, MEDIA, SHORTCUTS, PRESENT, POWER, SCREEN }
+enum class PlayMode { MENU, GAMEPAD, MOUSE, KEYBOARD, TYPE, MEDIA, SHORTCUTS, PRESENT, POWER, SCREEN, CAMERA, MIC }
 
 /**
  * A full PC keyboard. Shift, Ctrl and Alt work two ways: hold one while pressing another key, or
@@ -285,6 +307,7 @@ private fun AimButtonView(
 ) {
     val toggle = control.mode == PressMode.TOGGLE
     var pressed by remember(control.id) { mutableStateOf(false) }
+    val turbo = rememberTurbo(control, vm)
     Box(
         modifier = Modifier
             .offset { IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
@@ -297,11 +320,13 @@ private fun AimButtonView(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         pressed = if (toggle) !pressed else true
                         vm.onButton(control.action, pressed)
+                        if (control.mode == PressMode.REPEAT) turbo.start()
                     },
                     onMove = { vm.onMouseMove(it.x * sensitivity, it.y * sensitivity) },
                     onUp = {
                         if (!toggle) {
                             pressed = false
+                            turbo.stop()
                             vm.onButton(control.action, false)
                         }
                     },
@@ -320,6 +345,7 @@ private fun ButtonControlView(
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
 ) {
     var toggledOn by remember(control.id) { mutableStateOf(false) }
+    val turbo = rememberTurbo(control, vm)
     Box(
         modifier = Modifier
             .offset { androidx.compose.ui.unit.IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
@@ -336,8 +362,15 @@ private fun ButtonControlView(
                                 tryAwaitRelease()
                                 vm.onButton(control.action, false)
                             }
-                            com.universalgamepad.app.layout.PressMode.TAP,
                             com.universalgamepad.app.layout.PressMode.REPEAT -> {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                vm.onButton(control.action, true)
+                                turbo.start()
+                                tryAwaitRelease()
+                                turbo.stop()
+                                vm.onButton(control.action, false)
+                            }
+                            com.universalgamepad.app.layout.PressMode.TAP -> {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 vm.onButton(control.action, true)
                                 vm.onButton(control.action, false)
@@ -360,6 +393,43 @@ private fun ButtonControlView(
             color = if (control.mode == com.universalgamepad.app.layout.PressMode.TOGGLE && toggledOn) Color.Green else Color.White,
         )
     }
+}
+
+/** Presses the button again and again while it is held. */
+private class Turbo(
+    private val scope: CoroutineScope,
+    private val halfMs: Long,
+    private val press: (Boolean) -> Unit,
+) {
+    private var job: Job? = null
+
+    fun start() {
+        stop()
+        job = scope.launch {
+            while (true) {
+                delay(halfMs)
+                press(false)
+                delay(halfMs)
+                press(true)
+            }
+        }
+    }
+
+    /** The caller releases the button afterwards. */
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+}
+
+@Composable
+private fun rememberTurbo(control: Control.ButtonControl, vm: ControllerViewModel): Turbo {
+    val scope = rememberCoroutineScope()
+    val turbo = remember(control) {
+        Turbo(scope, (control.repeatMs / 2).coerceAtLeast(30)) { vm.onButton(control.action, it) }
+    }
+    DisposableEffect(turbo) { onDispose { turbo.stop() } }
+    return turbo
 }
 
 @Composable

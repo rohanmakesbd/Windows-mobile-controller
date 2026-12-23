@@ -45,6 +45,7 @@ async fn handle_conn<B: Backend + 'static>(
     let mut rd = BufReader::new(rd);
     let input_ready = agent.phone_screen.lock().unwrap().input_ready.clone();
     let mut session = Session::new(agent.clone());
+    let sound = session.sound.clone();
     let mut buf = String::new();
     loop {
         buf.clear();
@@ -66,6 +67,18 @@ async fn handle_conn<B: Backend + 'static>(
         let read = loop {
             tokio::select! {
                 r = &mut read => break r,
+                _ = sound.ready.notified() => {
+                    // The emergency stop also silences the phone.
+                    let on = agent.engine.lock().unwrap().enabled();
+                    for (rate, channels, pcm) in sound.take() {
+                        if on {
+                            let m = ServerMsg::Audio { rate, channels, pcm };
+                            if wr.write_all(encode(&m).as_bytes()).await.is_ok() {
+                                let _ = wr.flush().await;
+                            }
+                        }
+                    }
+                }
                 _ = input_ready.notified(), if session.holds_slot() => {
                     let events = agent.phone_screen.lock().unwrap().take_input();
                     if !events.is_empty() {

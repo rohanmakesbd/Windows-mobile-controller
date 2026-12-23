@@ -35,3 +35,4 @@ windows-sys = { version = "0.59", features = [
 ] }
 base64 = "0.22"
 jpeg-encoder = "0.6"
+cpal = "0.15"

@@ -23,9 +23,27 @@ class ControllerViewModel(
     /** A ready-made controller opens straight on its buttons. */
     val playsPreset: Boolean get() = layoutRepository.presetId != null
 
+    val latency = client.latency
+    val pcSound = client.pcSound
+    fun setPcSound(on: Boolean) = client.setPcSound(on)
+    fun sendMic(pcm: String) = client.sendMic(pcm)
+    fun sendCameraFrame(jpeg: String) = client.sendPhoneScreen(jpeg)
+    fun stopCamera() = client.stopPhoneScreen()
+    fun onCameraDenied(action: (() -> Unit)?) {
+        client.onPhoneScreenDenied = action
+    }
+
+    private var lastGame: String? = null
+
     init {
         viewModelScope.launch {
             client.status.collect { status ->
+                // When the game on the PC changes, bring back the controller picked for it.
+                val game = status?.activeProfile
+                if (game != null && game != lastGame) {
+                    if (lastGame != null) layoutRepository.restorePreset(game)
+                    lastGame = game
+                }
                 // No game detected still gets a layout, for keyboard and mouse buttons.
                 val profileId = status?.let { layoutRepository.layoutProfileId(it.activeProfile ?: "default") }
                 if (profileId != null && _layout.value?.profileId != profileId) {

@@ -158,6 +158,16 @@ class LayoutEditorViewModel(
         }
     )
 
+    fun toggleTurbo(id: String) = commit(
+        _layout.value.updated(id) {
+            if (it is Control.ButtonControl) {
+                it.copy(mode = if (it.mode == PressMode.REPEAT) PressMode.HOLD else PressMode.REPEAT)
+            } else {
+                it
+            }
+        }
+    )
+
     fun toggleDragLook(id: String) = commit(
         _layout.value.updated(id) {
             if (it is Control.ButtonControl) it.copy(dragLook = !it.aimsWhileHeld) else it
