@@ -79,6 +79,14 @@ sealed class ClientMsg {
         val value: Float,
     ) : ClientMsg()
 
+    /** Text typed on the phone, sent to the PC as Unicode. */
+    @Serializable
+    @SerialName("text")
+    data class Text(
+        val seq: Long,
+        val text: String,
+    ) : ClientMsg()
+
     @Serializable
     @SerialName("ping")
     data class Ping(
@@ -111,6 +119,7 @@ sealed class ClientMsg {
         is Axis -> seq
         is Motion -> seq
         is Trigger -> seq
+        is Text -> seq
         is Ping -> seq
         is SelectProfile -> seq
         is GetStatus -> seq

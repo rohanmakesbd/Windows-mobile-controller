@@ -34,6 +34,9 @@ pub enum Cmd {
         delta: i32,
         horizontal: bool,
     },
+    /// One UTF-16 unit of typed text.
+    Char(u16),
+    Power(PowerAction),
     PadButton {
         button: GamepadButton,
         pressed: bool,
@@ -48,6 +51,60 @@ pub enum Cmd {
         value: f32,
     },
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PowerAction {
+    Lock,
+    Sleep,
+    Shutdown,
+    Restart,
+    /// Call off a pending shutdown or restart.
+    Cancel,
+}
+
+fn power_of(action: &str) -> Option<PowerAction> {
+    Some(match action {
+        "SYS_POWER_LOCK" => PowerAction::Lock,
+        "SYS_POWER_SLEEP" => PowerAction::Sleep,
+        "SYS_POWER_SHUTDOWN" => PowerAction::Shutdown,
+        "SYS_POWER_RESTART" => PowerAction::Restart,
+        "SYS_POWER_CANCEL" => PowerAction::Cancel,
+        _ => return None,
+    })
+}
+
+/// The fixed list of key combinations the phone may ask for. This is the only
+/// way it can reach the Windows key.
+fn shortcut_of(action: &str) -> Option<Output> {
+    let (modifiers, key): (&[&str], &str) = match action.strip_prefix("SYS_SC_")? {
+        "COPY" => (&["LCTRL"], "C"),
+        "PASTE" => (&["LCTRL"], "V"),
+        "CUT" => (&["LCTRL"], "X"),
+        "UNDO" => (&["LCTRL"], "Z"),
+        "REDO" => (&["LCTRL"], "Y"),
+        "SELECT_ALL" => (&["LCTRL"], "A"),
+        "SAVE" => (&["LCTRL"], "S"),
+        "FIND" => (&["LCTRL"], "F"),
+        "NEW_TAB" => (&["LCTRL"], "T"),
+        "CLOSE_TAB" => (&["LCTRL"], "W"),
+        "REFRESH" => (&[], "F5"),
+        "SWITCH_APP" => (&["LALT"], "TAB"),
+        "CLOSE_APP" => (&["LALT"], "F4"),
+        "TASK_MANAGER" => (&["LCTRL", "LSHIFT"], "ESC"),
+        "DESKTOP" => (&["LWIN"], "D"),
+        "TASK_VIEW" => (&["LWIN"], "TAB"),
+        "EXPLORER" => (&["LWIN"], "E"),
+        "SCREENSHOT" => (&["LWIN", "LSHIFT"], "S"),
+        _ => return None,
+    };
+    Some(Output::Key {
+        key: key.into(),
+        modifiers: modifiers.iter().map(|m| m.to_string()).collect(),
+    })
+}
+
+/// Longest text accepted in one message, in characters.
+const MAX_TEXT_CHARS: usize = 2000;
 
 /// Something that can deliver [`Cmd`]s to the OS (or a test log).
 pub trait Backend: Send {
@@ -270,7 +327,8 @@ impl<B: Backend> Engine<B> {
                 .map(|key| Output::Key {
                     key: key.into(),
                     modifiers: vec![],
-                }),
+                })
+                .or_else(|| shortcut_of(action)),
         };
         if let Some(out) = system {
             return Some((vec![out], PressMode::Hold, 80));
@@ -317,6 +375,12 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
+        if let Some(power) = power_of(action) {
+            if pressed {
+                self.backend.send(Cmd::Power(power));
+            }
+            return;
+        }
         if let "SYS_SCROLL_UP" | "SYS_SCROLL_DOWN" = action {
             if pressed {
                 let delta = if action == "SYS_SCROLL_UP" {
@@ -338,7 +402,9 @@ impl<B: Backend> Engine<B> {
             PressMode::Hold => {
                 // Games read the keyboard once per frame, so a press and release
                 // arriving together (quick tap, Wi-Fi burst) would be missed.
-                let quick = action.starts_with("KEY_") || action.starts_with("SYS_CLICK");
+                let quick = ["KEY_", "SYS_CLICK", "SYS_SC_"]
+                    .iter()
+                    .any(|p| action.starts_with(p));
                 if pressed {
                     let waiting = self.pending_release.len();
                     self.pending_release.retain(|(_, a)| a != action);
@@ -473,6 +539,30 @@ impl<B: Backend> Engine<B> {
                 self.flush_acc();
             }
         }
+    }
+
+    /// Type text as it is, whatever keyboard layout the PC uses.
+    pub fn handle_text(&mut self, text: &str) {
+        if !self.enabled {
+            return;
+        }
+        for c in text.chars().take(MAX_TEXT_CHARS) {
+            match c {
+                '\n' => self.tap_key("ENTER"),
+                '\t' => self.tap_key("TAB"),
+                c if c.is_control() => {}
+                c => {
+                    for unit in c.encode_utf16(&mut [0; 2]) {
+                        self.backend.send(Cmd::Char(*unit));
+                    }
+                }
+            }
+        }
+    }
+
+    fn tap_key(&mut self, name: &str) {
+        self.key_down(name);
+        self.key_up(name);
     }
 
     /// Finger travel in pixels. The page follows the finger, as on a phone.

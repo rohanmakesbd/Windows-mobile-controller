@@ -59,6 +59,11 @@ pub enum ClientMsg {
         action: String,
         value: f32,
     },
+    /// Text typed on the phone, sent to the PC as Unicode (any language, emoji).
+    Text {
+        seq: u64,
+        text: String,
+    },
     Ping {
         seq: u64,
         ts: u64,
@@ -157,6 +162,7 @@ impl ClientMsg {
             | ClientMsg::Axis { seq, .. }
             | ClientMsg::Motion { seq, .. }
             | ClientMsg::Trigger { seq, .. }
+            | ClientMsg::Text { seq, .. }
             | ClientMsg::Ping { seq, .. }
             | ClientMsg::SelectProfile { seq, .. }
             | ClientMsg::GetStatus { seq }

@@ -7,6 +7,10 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- Mode menu on Android with media remote, shortcuts, typing in any language with emoji, presentation remote and PC power controls.
+- Gyro aim in gamepad mode. Needs both apps updated.
+
+### Added
 - Scrolling: two fingers or the side strip in Mouse mode, and wheel buttons for layouts. Home, End, Ins, PgUp and PgDn keys. Needs both apps updated.
 
 ### Fixed

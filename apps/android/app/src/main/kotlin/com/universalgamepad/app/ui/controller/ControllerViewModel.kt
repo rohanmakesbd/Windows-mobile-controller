@@ -40,6 +40,16 @@ class ControllerViewModel(
     private fun actionsOf(profileId: String) =
         client.status.value?.profiles?.find { it.profileId == profileId }?.actions.orEmpty()
 
+    val connection = client.state
+
+    fun sendText(text: String) = client.sendText(text)
+
+    /** Press and let go; the PC holds it long enough to register. */
+    fun tap(action: String) {
+        client.sendButton(action, true)
+        client.sendButton(action, false)
+    }
+
     fun releaseAll() = client.releaseAllAndKeepConnection()
     fun onMouseMove(dx: Float, dy: Float) = client.sendMotion("SYS_MOUSE", dx, dy)
 

@@ -385,3 +385,48 @@ fn scrolling_follows_the_finger_and_wheel_buttons_step_one_notch() {
         ]
     );
 }
+
+#[test]
+fn shortcuts_press_modifiers_first_and_release_them_last() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_button("SYS_SC_COPY", true, 0);
+    e.handle_button("SYS_SC_COPY", false, 100);
+    let down = |vk, extended| Cmd::KeyDown { vk, extended };
+    let up = |vk, extended| Cmd::KeyUp { vk, extended };
+    assert_eq!(
+        e.backend().log,
+        vec![
+            down(0xA2, false),
+            down(0x43, false),
+            up(0x43, false),
+            up(0xA2, false)
+        ]
+    );
+}
+
+#[test]
+fn typed_text_keeps_bangla_and_emoji_and_drops_control_characters() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_text("আ😀\u{7}\n");
+    let mut want: Vec<Cmd> = "আ😀".encode_utf16().map(Cmd::Char).collect();
+    want.push(Cmd::KeyDown {
+        vk: 0x0D,
+        extended: false,
+    });
+    want.push(Cmd::KeyUp {
+        vk: 0x0D,
+        extended: false,
+    });
+    assert_eq!(e.backend().log, want);
+}
+
+#[test]
+fn power_actions_fire_once_and_obey_the_emergency_stop() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_button("SYS_POWER_LOCK", true, 0);
+    e.handle_button("SYS_POWER_LOCK", false, 100);
+    e.set_enabled(false);
+    e.handle_button("SYS_POWER_SHUTDOWN", true, 200);
+    e.handle_text("x");
+    assert_eq!(e.backend().log, vec![Cmd::Power(PowerAction::Lock)]);
+}
