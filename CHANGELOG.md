@@ -6,6 +6,9 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ## [Unreleased]
 
+### Fixed
+- Media remote: added previous/next buttons for short-video sites such as TikTok, and browser full screen (F11).
+
 ### Added
 - Mode menu on Android with media remote, shortcuts, typing in any language with emoji, presentation remote and PC power controls.
 - Gyro aim in gamepad mode. Needs both apps updated.

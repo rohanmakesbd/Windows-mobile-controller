@@ -95,6 +95,12 @@ fun MediaRemote(vm: ControllerViewModel) {
             Tile("⛶ Full screen (F)") { vm.tap("KEY_F") }
             Tile("Forward ⏩") { vm.tap("KEY_RIGHT") }
         }
+        // TikTok, Reels and Shorts ignore the media keys: they change video with Up / Down.
+        GridRow {
+            Tile("▲ Previous video") { vm.tap("KEY_UP") }
+            Tile("⛶ Browser full screen (F11)") { vm.tap("KEY_F11") }
+            Tile("▼ Next video") { vm.tap("KEY_DOWN") }
+        }
     }
 }
 
