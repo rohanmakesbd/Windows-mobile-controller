@@ -29,6 +29,11 @@ pub enum Cmd {
         dx: i32,
         dy: i32,
     },
+    /// Wheel movement; 120 is one notch. Positive is up, or right.
+    MouseWheel {
+        delta: i32,
+        horizontal: bool,
+    },
     PadButton {
         button: GamepadButton,
         pressed: bool,
@@ -69,6 +74,10 @@ impl Backend for NullBackend {
 }
 
 pub const TAP_MS: u64 = 30;
+/// One notch of a mouse wheel, as Windows counts it.
+const WHEEL_NOTCH: i32 = 120;
+/// Wheel units per pixel of finger travel: 40 px of swiping is one notch.
+const WHEEL_PER_PX: f32 = 3.0;
 /// Mouse pixels per second at full stick deflection and sensitivity 1.0.
 pub const MOUSE_PX_PER_SEC: f32 = 1200.0;
 
@@ -93,6 +102,10 @@ pub struct Engine<B: Backend> {
     stick_keys: HashMap<String, [bool; 4]>,
     mouse_vec: HashMap<String, (f32, f32)>,
     acc: (f32, f32),
+    wheel_acc: (f32, f32),
+    /// When each held keyboard key / click went down, and releases still waiting.
+    pressed_at: HashMap<String, u64>,
+    pending_release: Vec<(u64, String)>,
     last_tick: Option<u64>,
 }
 
@@ -123,6 +136,9 @@ impl<B: Backend> Engine<B> {
             stick_keys: HashMap::new(),
             mouse_vec: HashMap::new(),
             acc: (0.0, 0.0),
+            wheel_acc: (0.0, 0.0),
+            pressed_at: HashMap::new(),
+            pending_release: vec![],
             last_tick: None,
         }
     }
@@ -301,17 +317,46 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
+        if let "SYS_SCROLL_UP" | "SYS_SCROLL_DOWN" = action {
+            if pressed {
+                let delta = if action == "SYS_SCROLL_UP" {
+                    WHEEL_NOTCH
+                } else {
+                    -WHEEL_NOTCH
+                };
+                self.backend.send(Cmd::MouseWheel {
+                    delta,
+                    horizontal: false,
+                });
+            }
+            return;
+        }
         let Some((outs, mode, repeat_ms)) = self.outputs_of(action) else {
             return;
         };
         match mode {
             PressMode::Hold => {
+                // Games read the keyboard once per frame, so a press and release
+                // arriving together (quick tap, Wi-Fi burst) would be missed.
+                let quick = action.starts_with("KEY_") || action.starts_with("SYS_CLICK");
                 if pressed {
+                    let waiting = self.pending_release.len();
+                    self.pending_release.retain(|(_, a)| a != action);
+                    if self.pending_release.len() != waiting && self.active.remove(action) {
+                        self.release_outputs(&outs);
+                    }
                     if self.active.insert(action.to_string()) {
                         self.press_outputs(&outs);
+                        self.pressed_at.insert(action.to_string(), now);
                     }
-                } else if self.active.remove(action) {
-                    self.release_outputs(&outs);
+                } else if self.active.contains(action) {
+                    let due = self.pressed_at.get(action).map_or(now, |t| t + TAP_MS);
+                    if quick && now < due {
+                        self.pending_release.push((due, action.to_string()));
+                    } else {
+                        self.active.remove(action);
+                        self.release_outputs(&outs);
+                    }
                 }
             }
             PressMode::Toggle => {
@@ -413,6 +458,10 @@ impl<B: Backend> Engine<B> {
         if !self.enabled {
             return;
         }
+        if action == "SYS_SCROLL" {
+            self.scroll(dx, dy);
+            return;
+        }
         let Some((outs, _, _)) = self.outputs_of(action) else {
             return;
         };
@@ -422,6 +471,23 @@ impl<B: Backend> Engine<B> {
                 self.acc.0 += dx * sensitivity * psens;
                 self.acc.1 += dy * sensitivity * psens;
                 self.flush_acc();
+            }
+        }
+    }
+
+    /// Finger travel in pixels. The page follows the finger, as on a phone.
+    fn scroll(&mut self, dx: f32, dy: f32) {
+        self.wheel_acc.0 -= dx * WHEEL_PER_PX;
+        self.wheel_acc.1 += dy * WHEEL_PER_PX;
+        let (x, y) = (
+            self.wheel_acc.0.trunc() as i32,
+            self.wheel_acc.1.trunc() as i32,
+        );
+        self.wheel_acc.0 -= x as f32;
+        self.wheel_acc.1 -= y as f32;
+        for (delta, horizontal) in [(y, false), (x, true)] {
+            if delta != 0 {
+                self.backend.send(Cmd::MouseWheel { delta, horizontal });
             }
         }
     }
@@ -484,6 +550,21 @@ impl<B: Backend> Engine<B> {
         for a in due {
             if let Some((outs, _, _)) = self.outputs_of(&a) {
                 self.release_outputs(&outs);
+            }
+        }
+        // releases held back so a quick tap stays visible
+        let due: Vec<String> = self
+            .pending_release
+            .iter()
+            .filter(|(t, _)| *t <= now)
+            .map(|(_, a)| a.clone())
+            .collect();
+        self.pending_release.retain(|(t, _)| *t > now);
+        for a in due {
+            if self.active.remove(&a) {
+                if let Some((outs, _, _)) = self.outputs_of(&a) {
+                    self.release_outputs(&outs);
+                }
             }
         }
         // repeats
@@ -576,6 +657,9 @@ impl<B: Backend> Engine<B> {
         self.stick_keys.clear();
         self.mouse_vec.clear();
         self.acc = (0.0, 0.0);
+        self.wheel_acc = (0.0, 0.0);
+        self.pressed_at.clear();
+        self.pending_release.clear();
     }
 }
 

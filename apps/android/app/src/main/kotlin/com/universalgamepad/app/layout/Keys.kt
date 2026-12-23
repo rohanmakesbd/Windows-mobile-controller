@@ -9,7 +9,10 @@ data class KeyDef(val name: String, val label: String = name, val weight: Float 
 private fun keys(names: String) = names.split(" ").map { KeyDef(it) }
 
 val KEYBOARD_ROWS: List<List<KeyDef>> = listOf(
-    listOf(KeyDef("ESC", "Esc")) + (1..12).map { KeyDef("F$it") } + KeyDef("DELETE", "Del"),
+    listOf(KeyDef("ESC", "Esc")) + (1..12).map { KeyDef("F$it") } + listOf(
+        KeyDef("INSERT", "Ins"), KeyDef("HOME", "Home"), KeyDef("END", "End"),
+        KeyDef("PAGEUP", "PgUp"), KeyDef("PAGEDOWN", "PgDn"), KeyDef("DELETE", "Del"),
+    ),
     listOf(KeyDef("GRAVE", "`")) + keys("1 2 3 4 5 6 7 8 9 0") +
         listOf(KeyDef("MINUS", "-"), KeyDef("EQUALS", "="), KeyDef("BACKSPACE", "⌫", 1.8f)),
     listOf(KeyDef("TAB", "Tab", 1.5f)) + keys("Q W E R T Y U I O P") +

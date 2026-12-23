@@ -70,6 +70,8 @@ fun ControlPicker(
                 Section("Mouse") {
                     Choice("Left click") { onPick(button("SYS_CLICK_LEFT", "L-click")) }
                     Choice("Right click") { onPick(button("SYS_CLICK_RIGHT", "R-click")) }
+                    Choice("Scroll up") { onPick(button("SYS_SCROLL_UP", "Wheel ▲")) }
+                    Choice("Scroll down") { onPick(button("SYS_SCROLL_DOWN", "Wheel ▼")) }
                 }
                 if (buttons.isNotEmpty()) {
                     Section("This game") {

@@ -7,6 +7,13 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- Scrolling: two fingers or the side strip in Mouse mode, and wheel buttons for layouts. Home, End, Ins, PgUp and PgDn keys. Needs both apps updated.
+
+### Fixed
+- Shift, Ctrl and Alt can be tapped to latch; very quick key taps are no longer missed by games.
+- Mouse movement on the phone no longer sticks at the start, and Wi-Fi power saving is held off while the controller is open.
+
+### Added
 - Swipe to turn the camera, fire and aim buttons that aim while held, camera speed setting and a one-tap shooter layout on Android.
 - Keyboard keys, WASD / arrow / mouse joysticks and a full-keyboard mode on Android. Needs both apps updated.
 
