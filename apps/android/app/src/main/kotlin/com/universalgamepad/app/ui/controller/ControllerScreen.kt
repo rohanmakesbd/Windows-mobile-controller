@@ -86,6 +86,8 @@ fun ControllerScreen(
     var mode by rememberSaveable { mutableStateOf(PlayMode.MENU) }
     var gyroOn by rememberSaveable { mutableStateOf(false) }
     val gyroAvailable = remember { hasGyroscope(context) }
+    var tilt by rememberSaveable { mutableStateOf(TiltKeys.OFF) }
+    val tiltAvailable = remember { hasAccelerometer(context) }
 
     fun switchTo(next: PlayMode) {
         viewModel.releaseAll()
@@ -116,6 +118,7 @@ fun ControllerScreen(
             PlayMode.GAMEPAD -> {
                 val sensitivity = layout?.lookSensitivity ?: 1f
                 if (gyroOn) GyroAim(sensitivity, viewModel::onMouseMove)
+                if (tilt != TiltKeys.OFF) TiltSteer(tilt, viewModel::onButton)
                 // Drawn first, so buttons and sticks on top keep their own touches.
                 if (layout?.swipeLook == true) LookArea(viewModel, sensitivity)
                 if (controls.isEmpty()) {
@@ -149,6 +152,12 @@ fun ControllerScreen(
                     Button(onClick = { viewModel.releaseAll(); onOpenEditor() }) { Text("Edit") }
                     if (gyroAvailable) {
                         Button(onClick = { gyroOn = !gyroOn }) { Text(if (gyroOn) "Gyro: On" else "Gyro: Off") }
+                    }
+                    if (tiltAvailable) {
+                        // Off, then A/D, then arrow keys: racing games differ.
+                        Button(onClick = { tilt = TiltKeys.entries[(tilt.ordinal + 1) % TiltKeys.entries.size] }) {
+                            Text(tilt.label)
+                        }
                     }
                 }
             }

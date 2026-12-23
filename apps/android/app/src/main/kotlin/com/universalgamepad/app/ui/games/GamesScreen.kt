@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import com.universalgamepad.app.net.ProfileSummary
 fun GamesScreen(
     viewModel: GamesViewModel,
     onProfileChosen: () -> Unit,
+    onControlPc: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -59,6 +61,23 @@ fun GamesScreen(
                     text = "No game detected — pick a profile below",
                     modifier = Modifier.padding(16.dp),
                 )
+            }
+
+            // Mouse, keyboard, media and the rest need no game profile.
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                onClick = onControlPc,
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text("🖥️ Control PC", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Mouse · Keyboard · Media · Shortcuts · Power",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
 
             val profiles = status?.profiles.orEmpty()

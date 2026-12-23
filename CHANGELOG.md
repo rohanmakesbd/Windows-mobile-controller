@@ -6,6 +6,10 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ## [Unreleased]
 
+### Added
+- Tilt steering in gamepad mode: tilt the phone to hold A/D or the Left/Right arrows.
+- A "Control PC" card at the top of the Games screen that opens the mode menu without picking a game.
+
 ### Fixed
 - Media remote: added previous/next buttons for short-video sites such as TikTok, and browser full screen (F11).
 
