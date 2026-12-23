@@ -155,6 +155,24 @@ data class ActionSummary(
     @SerialName("control_type") val controlType: String,
 )
 
+/** One thing done with the PC's mouse or keyboard. Mirrors Rust's `PhoneEvent`. */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+@JsonClassDiscriminator("k")
+sealed class PhoneEvent {
+    @Serializable
+    @SerialName("gesture")
+    data class Gesture(val x0: Float, val y0: Float, val x1: Float, val y1: Float, val ms: Long) : PhoneEvent()
+
+    @Serializable
+    @SerialName("text")
+    data class Text(val text: String) : PhoneEvent()
+
+    @Serializable
+    @SerialName("key")
+    data class Key(val key: String) : PhoneEvent()
+}
+
 /** Messages sent by the agent. Mirrors Rust's `ServerMsg`. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -188,6 +206,10 @@ sealed class ServerMsg {
     @Serializable
     @SerialName("error")
     data class Error(val code: String, val message: String) : ServerMsg()
+
+    @Serializable
+    @SerialName("phone_input")
+    data class PhoneInput(val events: List<PhoneEvent>) : ServerMsg()
 
     @Serializable
     @SerialName("screen")

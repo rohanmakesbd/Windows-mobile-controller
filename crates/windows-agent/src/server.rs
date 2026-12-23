@@ -43,7 +43,8 @@ async fn handle_conn<B: Backend + 'static>(
     };
     let (rd, mut wr) = tokio::io::split(tls);
     let mut rd = BufReader::new(rd);
-    let mut session = Session::new(agent);
+    let input_ready = agent.phone_screen.lock().unwrap().input_ready.clone();
+    let mut session = Session::new(agent.clone());
     let mut buf = String::new();
     loop {
         buf.clear();
@@ -58,11 +59,24 @@ async fn handle_conn<B: Backend + 'static>(
         } else {
             MAX_LINE_BYTES
         };
-        let read = tokio::time::timeout(
-            limit,
-            (&mut rd).take(max_line as u64 + 1).read_line(&mut buf),
-        )
-        .await;
+        let mut line = (&mut rd).take(max_line as u64 + 1);
+        let read = tokio::time::timeout(limit, line.read_line(&mut buf));
+        tokio::pin!(read);
+        // The read is kept alive while input goes out, so no half line is lost.
+        let read = loop {
+            tokio::select! {
+                r = &mut read => break r,
+                _ = input_ready.notified(), if session.holds_slot() => {
+                    let events = agent.phone_screen.lock().unwrap().take_input();
+                    if !events.is_empty() {
+                        let m = ServerMsg::PhoneInput { events };
+                        if wr.write_all(encode(&m).as_bytes()).await.is_ok() {
+                            let _ = wr.flush().await;
+                        }
+                    }
+                }
+            }
+        };
         match read {
             Ok(Ok(n)) if n > 0 && buf.ends_with('\n') => {}
             _ => break, // timeout, EOF, I/O error or oversized line

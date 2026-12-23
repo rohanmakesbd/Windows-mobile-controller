@@ -112,6 +112,28 @@ pub struct ActionSummary {
     pub control_type: String,
 }
 
+/// One thing the PC's owner did on the phone view. Positions are shares of the
+/// phone's screen, 0.0..=1.0 from the top left.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "k", rename_all = "snake_case")]
+pub enum PhoneEvent {
+    /// A click, long press or drag: finger down at the first point, up at the second.
+    Gesture {
+        x0: f32,
+        y0: f32,
+        x1: f32,
+        y1: f32,
+        ms: u32,
+    },
+    Text {
+        text: String,
+    },
+    /// "back" | "home" | "recents" | "backspace" | "enter"
+    Key {
+        key: String,
+    },
+}
+
 /// Messages sent by the agent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "snake_case")]
@@ -139,6 +161,10 @@ pub enum ServerMsg {
     Error {
         code: String,
         message: String,
+    },
+    /// Mouse and keyboard input for the phone, sent only while it shows its screen.
+    PhoneInput {
+        events: Vec<PhoneEvent>,
     },
     /// Answer to `GetScreen`: a base64 JPEG of the primary monitor.
     Screen {

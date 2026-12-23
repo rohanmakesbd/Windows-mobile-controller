@@ -1,5 +1,12 @@
 //! The phone's screen on the PC: nothing is kept or shown until the PC's owner says yes.
 
+use std::sync::Arc;
+use tokio::sync::Notify;
+use ug_protocol::PhoneEvent;
+
+/// Input waiting for the phone beyond this is dropped.
+const MAX_QUEUED: usize = 64;
+
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum Consent {
     #[default]
@@ -17,6 +24,9 @@ pub struct PhoneScreen {
     /// The pop-up for `request` has been handed out.
     asked: bool,
     jpeg: Option<String>,
+    input: Vec<PhoneEvent>,
+    /// Wakes the phone's connection when there is input to send.
+    pub input_ready: Arc<Notify>,
 }
 
 impl PhoneScreen {
@@ -40,6 +50,26 @@ impl PhoneScreen {
         self.consent = Consent::NotAsked;
         self.request += 1;
         self.jpeg = None;
+        self.input.clear();
+    }
+
+    /// Mouse or keyboard input from the view. Ignored unless the owner said yes.
+    pub fn control(&mut self, event: PhoneEvent) {
+        if !self.allowed() || self.input.len() >= MAX_QUEUED {
+            return;
+        }
+        // Letters typed quickly travel as one piece of text.
+        match (self.input.last_mut(), &event) {
+            (Some(PhoneEvent::Text { text }), PhoneEvent::Text { text: more }) => {
+                text.push_str(more)
+            }
+            _ => self.input.push(event),
+        }
+        self.input_ready.notify_one();
+    }
+
+    pub fn take_input(&mut self) -> Vec<PhoneEvent> {
+        std::mem::take(&mut self.input)
     }
 
     /// The request that needs a pop-up now, returned only once.
@@ -73,6 +103,7 @@ impl PhoneScreen {
         if self.consent == Consent::Allowed {
             self.consent = Consent::Denied;
             self.jpeg = None;
+            self.input.clear();
         }
     }
 
@@ -107,6 +138,26 @@ mod tests {
         s.stop();
         assert!(s.frame("c".into()));
         assert!(s.take_question().is_some());
+    }
+
+    #[test]
+    fn input_reaches_the_phone_only_while_the_view_is_allowed() {
+        let key = || PhoneEvent::Key { key: "back".into() };
+        let text = |t: &str| PhoneEvent::Text { text: t.into() };
+        let mut s = PhoneScreen::default();
+        s.control(key());
+        s.frame("a".into());
+        s.control(key());
+        assert!(s.take_input().is_empty());
+        let request = s.take_question().unwrap();
+        s.answer(request, true);
+        s.control(text("a"));
+        s.control(text("b"));
+        s.control(key());
+        assert_eq!(s.take_input(), vec![text("ab"), key()]);
+        s.control(key());
+        s.close();
+        assert!(s.take_input().is_empty());
     }
 
     #[test]

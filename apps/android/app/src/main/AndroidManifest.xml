@@ -70,6 +70,20 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
+        <!-- Off until the user turns it on in Accessibility settings. -->
+        <service
+            android:name=".screen.PhoneControlService"
+            android:exported="false"
+            android:label="@string/phone_control_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/phone_control" />
+        </service>
+
         <!-- Lets the system installer read the downloaded APK from our
              private cache dir without exposing it as a world-readable file. -->
         <provider

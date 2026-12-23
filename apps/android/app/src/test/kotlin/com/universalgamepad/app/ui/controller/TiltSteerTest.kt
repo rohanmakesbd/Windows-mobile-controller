@@ -38,4 +38,24 @@ class TiltSteerTest {
         assertEquals(1, tiltDirection(9.68f, 1.53f, 0f, false, 0, pressDegrees = 6f))
         assertEquals(0, tiltDirection(9.68f, 1.53f, 0f, false, 1, pressDegrees = 30f))
     }
+
+    @Test
+    fun leaningThePhoneBackDoesNotNeedABiggerTurn() {
+        // Leaned 60 degrees back from upright, then turned like a wheel by 16 degrees.
+        val g = 9.81 * cos(Math.toRadians(60.0))
+        val x = (g * cos(Math.toRadians(16.0))).toFloat()
+        val y = (g * sin(Math.toRadians(16.0))).toFloat()
+        val z = (9.81 * sin(Math.toRadians(60.0))).toFloat()
+        assertEquals(1, tiltDirection(x, y, z, false, 0))
+        assertEquals(-1, tiltDirection(x, -y, z, false, 0))
+        assertEquals(1, tiltDirection(-x, -y, z, true, 0))
+    }
+
+    @Test
+    fun flatPhoneStillSteersByRaisingOneSide() {
+        val y = (9.81 * sin(Math.toRadians(20.0))).toFloat()
+        val z = (9.81 * cos(Math.toRadians(20.0))).toFloat()
+        assertEquals(1, tiltDirection(0f, y, z, false, 0))
+        assertEquals(0, tiltDirection(0f, 0f, 9.81f, false, 0))
+    }
 }
