@@ -129,6 +129,21 @@ impl<B: Backend + 'static> Session<B> {
                 }
             }
             ClientMsg::GetStatus { .. } => Outcome::reply(self.agent.status()),
+            ClientMsg::GetScreen { seq } => {
+                // The emergency stop also stops the phone from watching the screen.
+                if !self.agent.engine.lock().unwrap().enabled() {
+                    return Outcome::reply(err("screen_unavailable", "emergency stop is on"));
+                }
+                match crate::screen::capture() {
+                    Some((jpeg, width, height)) => Outcome::reply(ServerMsg::Screen {
+                        seq,
+                        width,
+                        height,
+                        jpeg,
+                    }),
+                    None => Outcome::reply(err("screen_unavailable", "cannot read the screen")),
+                }
+            }
             ClientMsg::ReleaseAll { .. } => {
                 self.agent.release_all();
                 Outcome::none()
@@ -346,6 +361,17 @@ mod tests {
         s.handle(press(6, ButtonState::Release));
         s.handle(press(5, ButtonState::Press)); // replay
         assert_eq!(a.engine.lock().unwrap().held_count(), 0);
+    }
+
+    #[test]
+    fn screen_is_refused_before_hello_and_during_emergency_stop() {
+        let a = agent();
+        let mut stranger = Session::new(a.clone());
+        assert!(stranger.handle(ClientMsg::GetScreen { seq: 1 }).close);
+        let (mut s, _) = pair(&a);
+        assert!(!a.toggle_emergency_stop());
+        let o = s.handle(ClientMsg::GetScreen { seq: 1 });
+        assert!(matches!(o.replies.first(), Some(ServerMsg::Error { .. })));
     }
 
     #[test]

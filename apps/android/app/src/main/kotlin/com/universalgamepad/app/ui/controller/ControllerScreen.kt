@@ -1,5 +1,6 @@
 package com.universalgamepad.app.ui.controller
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -88,6 +89,13 @@ fun ControllerScreen(
     val gyroAvailable = remember { hasGyroscope(context) }
     var tilt by rememberSaveable { mutableStateOf(TiltKeys.OFF) }
     val tiltAvailable = remember { hasAccelerometer(context) }
+    val tiltPrefs = remember { context.getSharedPreferences("tilt", Context.MODE_PRIVATE) }
+    var tiltDegrees by remember { mutableStateOf(tiltPrefs.getInt("degrees", DEFAULT_TILT_DEGREES)) }
+
+    fun changeTiltDegrees(step: Int) {
+        tiltDegrees = (tiltDegrees + step).coerceIn(TILT_DEGREES_RANGE)
+        tiltPrefs.edit().putInt("degrees", tiltDegrees).apply()
+    }
 
     fun switchTo(next: PlayMode) {
         viewModel.releaseAll()
@@ -115,10 +123,11 @@ fun ControllerScreen(
             PlayMode.SHORTCUTS -> Shortcuts(viewModel)
             PlayMode.PRESENT -> Presentation(viewModel)
             PlayMode.POWER -> PowerControls(viewModel)
+            PlayMode.SCREEN -> PcScreen(viewModel)
             PlayMode.GAMEPAD -> {
                 val sensitivity = layout?.lookSensitivity ?: 1f
                 if (gyroOn) GyroAim(sensitivity, viewModel::onMouseMove)
-                if (tilt != TiltKeys.OFF) TiltSteer(tilt, viewModel::onButton)
+                if (tilt != TiltKeys.OFF) TiltSteer(tilt, tiltDegrees.toFloat(), viewModel::onButton)
                 // Drawn first, so buttons and sticks on top keep their own touches.
                 if (layout?.swipeLook == true) LookArea(viewModel, sensitivity)
                 if (controls.isEmpty()) {
@@ -158,6 +167,12 @@ fun ControllerScreen(
                         Button(onClick = { tilt = TiltKeys.entries[(tilt.ordinal + 1) % TiltKeys.entries.size] }) {
                             Text(tilt.label)
                         }
+                        if (tilt != TiltKeys.OFF) {
+                            // Fewer degrees: a smaller tilt already presses the key.
+                            Button(onClick = { changeTiltDegrees(-TILT_STEP) }) { Text("−") }
+                            Text("$tiltDegrees°", modifier = Modifier.align(Alignment.CenterVertically))
+                            Button(onClick = { changeTiltDegrees(TILT_STEP) }) { Text("+") }
+                        }
                     }
                 }
             }
@@ -167,7 +182,7 @@ fun ControllerScreen(
     }
 }
 
-enum class PlayMode { MENU, GAMEPAD, MOUSE, KEYBOARD, TYPE, MEDIA, SHORTCUTS, PRESENT, POWER }
+enum class PlayMode { MENU, GAMEPAD, MOUSE, KEYBOARD, TYPE, MEDIA, SHORTCUTS, PRESENT, POWER, SCREEN }
 
 /**
  * A full PC keyboard. Shift, Ctrl and Alt work two ways: hold one while pressing another key, or

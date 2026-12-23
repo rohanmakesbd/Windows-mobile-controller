@@ -44,6 +44,10 @@ class ControllerViewModel(
 
     fun sendText(text: String) = client.sendText(text)
 
+    val screen = client.screen
+    fun requestScreen() = client.requestScreen()
+    fun clearScreen() = client.clearScreen()
+
     /** Press and let go; the PC holds it long enough to register. */
     fun tap(action: String) {
         client.sendButton(action, true)

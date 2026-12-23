@@ -20,9 +20,25 @@ import androidx.compose.runtime.remember
 import androidx.core.view.WindowCompat
 import com.universalgamepad.app.ui.settings.darkThemeFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.universalgamepad.app.navigation.AppNavHost
+
+/** Dark theme on true black, so menus match the controller screen (no purple tint). */
+private val BlackColors = darkColorScheme(
+    primary = Color(0xFF8AB4F8),
+    onPrimary = Color(0xFF06264A),
+    primaryContainer = Color(0xFF1F3A5F),
+    onPrimaryContainer = Color(0xFFD6E3FF),
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceVariant = Color(0xFF22252B),
+    surfaceContainer = Color(0xFF15171B),
+    surfaceContainerHigh = Color(0xFF1C1F24),
+    surfaceContainerHighest = Color(0xFF22252B),
+    surfaceTint = Color(0xFF8AB4F8),
+)
 
 class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
 
@@ -52,7 +68,7 @@ class MainActivity : ComponentActivity(), DefaultLifecycleObserver {
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            MaterialTheme(colorScheme = if (dark) BlackColors else lightColorScheme()) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavHost(app = app())
                 }

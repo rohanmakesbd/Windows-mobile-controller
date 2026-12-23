@@ -55,6 +55,10 @@ class GamepadClient(
     private val _status = MutableStateFlow<ServerMsg.Status?>(null)
     val status: StateFlow<ServerMsg.Status?> = _status.asStateFlow()
 
+    /** The latest picture of the PC screen, while the PC Screen view asks for them. */
+    private val _screen = MutableStateFlow<ServerMsg.Screen?>(null)
+    val screen: StateFlow<ServerMsg.Screen?> = _screen.asStateFlow()
+
     private val seq = AtomicLong(1)
     private val writeLock = Mutex()
     // One at a time, in call order: the agent drops messages that arrive out of sequence.
@@ -114,6 +118,14 @@ class GamepadClient(
 
     fun requestStatus() {
         send { ClientMsg.GetStatus(it) }
+    }
+
+    fun requestScreen() {
+        send { ClientMsg.GetScreen(it) }
+    }
+
+    fun clearScreen() {
+        _screen.value = null
     }
 
     /**
@@ -224,6 +236,7 @@ class GamepadClient(
             }
             when (msg) {
                 is ServerMsg.Status -> _status.value = msg
+                is ServerMsg.Screen -> _screen.value = msg
                 is ServerMsg.Error -> { /* surfaced to the UI via a future event bus; logged for now */ }
                 is ServerMsg.Pong -> { /* liveness only, nothing to do */ }
                 is ServerMsg.HelloAck -> { /* only expected once, already consumed */ }

@@ -77,6 +77,10 @@ pub enum ClientMsg {
     GetStatus {
         seq: u64,
     },
+    /// Phone asks for one picture of the PC screen.
+    GetScreen {
+        seq: u64,
+    },
     /// Phone is going away (screen off, app closed): release everything.
     ReleaseAll {
         seq: u64,
@@ -129,6 +133,13 @@ pub enum ServerMsg {
         code: String,
         message: String,
     },
+    /// Answer to `GetScreen`: a base64 JPEG of the primary monitor.
+    Screen {
+        seq: u64,
+        width: u16,
+        height: u16,
+        jpeg: String,
+    },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -166,6 +177,7 @@ impl ClientMsg {
             | ClientMsg::Ping { seq, .. }
             | ClientMsg::SelectProfile { seq, .. }
             | ClientMsg::GetStatus { seq }
+            | ClientMsg::GetScreen { seq }
             | ClientMsg::ReleaseAll { seq } => Some(*seq),
             ClientMsg::Hello { .. } | ClientMsg::Bye => None,
         }

@@ -72,6 +72,9 @@ fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
             Tile("📽️\nPresentation") { onPick(PlayMode.PRESENT) }
             Tile("⏻\nPower") { onPick(PlayMode.POWER) }
         }
+        GridRow {
+            Tile("🖥️ See PC screen") { onPick(PlayMode.SCREEN) }
+        }
         TextButton(onClick = onBackToGames) { Text("← Games") }
     }
 }

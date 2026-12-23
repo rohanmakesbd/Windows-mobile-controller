@@ -25,22 +25,35 @@ enum class TiltKeys(val label: String, val left: String?, val right: String?) {
     ARROWS("Tilt: ◀▶", "KEY_LEFT", "KEY_RIGHT"),
 }
 
-/** Degrees of tilt that press a key, and the smaller angle that lets it go (stops flickering). */
-private const val PRESS_DEGREES = 12f
-private const val RELEASE_DEGREES = 8f
+/** Degrees of tilt that press a key; the player can change it within the range. */
+const val DEFAULT_TILT_DEGREES = 12
+val TILT_DEGREES_RANGE = 6..30
+const val TILT_STEP = 2
+
+/** The key is let go at this share of the press angle, which stops flickering. */
+private const val RELEASE_SHARE = 2f / 3f
 
 /**
  * Steering direction (-1 left, 0 straight, 1 right) from the accelerometer of a phone held in
- * landscape. [flipped] is the other landscape, top to the right. [current] is the direction held now.
+ * landscape. [flipped] is the other landscape, top to the right. [current] is the direction held now and [pressDegrees] the tilt that
+ * presses a key.
  */
-fun tiltDirection(x: Float, y: Float, z: Float, flipped: Boolean, current: Int): Int {
+fun tiltDirection(
+    x: Float,
+    y: Float,
+    z: Float,
+    flipped: Boolean,
+    current: Int,
+    pressDegrees: Float = DEFAULT_TILT_DEGREES.toFloat(),
+): Int {
+    val release = pressDegrees * RELEASE_SHARE
     val side = if (flipped) -1f else 1f
     val degrees = Math.toDegrees(atan2(side * y, hypot(x, z)).toDouble()).toFloat()
     return when {
-        degrees > PRESS_DEGREES -> 1
-        degrees < -PRESS_DEGREES -> -1
-        current == 1 && degrees > RELEASE_DEGREES -> 1
-        current == -1 && degrees < -RELEASE_DEGREES -> -1
+        degrees > pressDegrees -> 1
+        degrees < -pressDegrees -> -1
+        current == 1 && degrees > release -> 1
+        current == -1 && degrees < -release -> -1
         else -> 0
     }
 }
@@ -51,12 +64,12 @@ fun hasAccelerometer(context: Context): Boolean =
 
 /** While on screen, tilting the phone like a steering wheel holds the left or right key. */
 @Composable
-fun TiltSteer(keys: TiltKeys, onButton: (String, Boolean) -> Unit) {
+fun TiltSteer(keys: TiltKeys, pressDegrees: Float, onButton: (String, Boolean) -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val send by rememberUpdatedState(onButton)
-    DisposableEffect(keys, lifecycle) {
+    DisposableEffect(keys, pressDegrees, lifecycle) {
         val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         var held = 0
 
@@ -75,7 +88,7 @@ fun TiltSteer(keys: TiltKeys, onButton: (String, Boolean) -> Unit) {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val flipped = view.display?.rotation == Surface.ROTATION_270
-                steer(tiltDirection(event.values[0], event.values[1], event.values[2], flipped, held))
+                steer(tiltDirection(event.values[0], event.values[1], event.values[2], flipped, held, pressDegrees))
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
