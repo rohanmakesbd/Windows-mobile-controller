@@ -3,6 +3,7 @@ package com.universalgamepad.app.ui.settings
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.ViewModel
@@ -27,11 +28,17 @@ private val hapticsKey = booleanPreferencesKey("haptics_enabled")
 /** The saved "Haptics" switch, for the controller screen. */
 fun Context.hapticsFlow(): Flow<Boolean> = settingsStore.data.map { it[hapticsKey] ?: true }
 
+private val vibrationKey = intPreferencesKey("vibration_strength")
+
+/** How strong a button press buzzes, 1 to 100. */
+fun Context.vibrationFlow(): Flow<Int> = settingsStore.data.map { it[vibrationKey] ?: 60 }
+
 enum class UpdateChannel { STABLE, BETA }
 
 data class AppSettings(
     val hapticsEnabled: Boolean = true,
     val darkTheme: Boolean = true,
+    val vibration: Int = 60,
     val updateChannel: UpdateChannel = UpdateChannel.STABLE,
 )
 
@@ -44,6 +51,7 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
             AppSettings(
                 hapticsEnabled = prefs[hapticsKey] ?: true,
                 darkTheme = prefs[themeKey] ?: true,
+                vibration = prefs[vibrationKey] ?: 60,
                 updateChannel = (prefs[channelKey]?.let { runCatching { UpdateChannel.valueOf(it) }.getOrNull() })
                     ?: UpdateChannel.STABLE,
             )
@@ -52,6 +60,10 @@ class SettingsViewModel(private val context: Context) : ViewModel() {
 
     fun setHaptics(enabled: Boolean) = viewModelScope.launch {
         context.settingsStore.edit { it[hapticsKey] = enabled }
+    }
+
+    fun setVibration(strength: Int) = viewModelScope.launch {
+        context.settingsStore.edit { it[vibrationKey] = strength.coerceIn(1, 100) }
     }
 
     fun setDarkTheme(enabled: Boolean) = viewModelScope.launch {

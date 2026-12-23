@@ -130,6 +130,11 @@ dependencies {
     // QR scanning for the Connect screen.
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
+    // Phone camera shown on the PC.
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
+
     // JSON wire protocol, matching crates/protocol's serde tags exactly.
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")

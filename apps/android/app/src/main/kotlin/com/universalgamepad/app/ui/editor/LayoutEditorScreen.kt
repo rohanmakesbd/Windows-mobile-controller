@@ -171,6 +171,9 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                         PanelButton(if (selected.mode == PressMode.TOGGLE) "Mode: Toggle" else "Mode: Hold") {
                             viewModel.toggleHoldMode(selected.id)
                         }
+                        PanelButton(if (selected.mode == PressMode.REPEAT) "Turbo: On" else "Turbo: Off") {
+                            viewModel.toggleTurbo(selected.id)
+                        }
                     }
                     if (selected is Control.ButtonControl || selected is Control.TriggerControl) {
                         PanelButton("Change icon") { popup = Popup.ICON }

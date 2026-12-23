@@ -1,6 +1,7 @@
 //! Per-connection protocol logic. Pure (no sockets) so it is unit-testable.
 
 use crate::agent::Agent;
+use crate::audio::{self, SoundQueue};
 use crate::util::random_hex;
 use std::sync::Arc;
 use ug_input_keyboard::Backend;
@@ -44,6 +45,10 @@ pub struct Session<B: Backend + 'static> {
     authed: bool,
     holds_slot: bool,
     guard: SeqGuard,
+    /// PC sound waiting to go to the phone.
+    pub sound: Arc<SoundQueue>,
+    recording: Option<audio::Running>,
+    player: Option<audio::Player>,
 }
 
 impl<B: Backend + 'static> Session<B> {
@@ -53,6 +58,9 @@ impl<B: Backend + 'static> Session<B> {
             authed: false,
             holds_slot: false,
             guard: SeqGuard::default(),
+            sound: Arc::default(),
+            recording: None,
+            player: None,
         }
     }
 
@@ -157,6 +165,36 @@ impl<B: Backend + 'static> Session<B> {
                     return Outcome::reply(err("phone_screen_denied", "the PC said no"));
                 }
                 Outcome::none()
+            }
+            ClientMsg::PcSound { on, .. } => {
+                self.recording = None;
+                self.sound.take();
+                if !on {
+                    return Outcome::none();
+                }
+                if self.agent.engine.lock().unwrap().enabled() {
+                    self.recording = audio::capture(self.sound.clone());
+                }
+                if self.recording.is_none() {
+                    return Outcome::reply(err("sound_unavailable", "cannot record PC sound"));
+                }
+                Outcome::none()
+            }
+            ClientMsg::Mic { pcm, .. } => {
+                if pcm.is_empty() || !self.agent.engine.lock().unwrap().enabled() {
+                    self.player = None;
+                    return Outcome::none();
+                }
+                if self.player.is_none() {
+                    self.player = audio::Player::new();
+                }
+                match self.player.as_mut() {
+                    Some(player) => {
+                        player.play(&pcm);
+                        Outcome::none()
+                    }
+                    None => Outcome::reply(err("mic_unavailable", "cannot play on this PC")),
+                }
             }
             ClientMsg::ReleaseAll { .. } => {
                 self.agent.release_all();

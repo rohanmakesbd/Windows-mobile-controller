@@ -9,6 +9,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.universalgamepad.app.ui.common.buzz
+import kotlin.math.roundToInt
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,6 +48,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onCheckForUpdate: () -> Unit, o
             ) {
                 Text("Haptics", modifier = Modifier.weight(1f))
                 Switch(checked = settings.hapticsEnabled, onCheckedChange = { viewModel.setHaptics(it) })
+            }
+            if (settings.hapticsEnabled) {
+                val context = LocalContext.current
+                var strength by remember(settings.vibration) { mutableStateOf(settings.vibration.toFloat()) }
+                Text("Vibration strength: ${strength.roundToInt()}%")
+                Slider(
+                    value = strength,
+                    onValueChange = { strength = it },
+                    onValueChangeFinished = {
+                        viewModel.setVibration(strength.roundToInt())
+                        buzz(context, strength.roundToInt())
+                    },
+                    valueRange = 1f..100f,
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),

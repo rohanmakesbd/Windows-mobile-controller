@@ -88,6 +88,16 @@ pub enum ClientMsg {
         seq: u64,
         jpeg: String,
     },
+    /// Start or stop sending the PC's sound to the phone.
+    PcSound {
+        seq: u64,
+        on: bool,
+    },
+    /// Phone microphone: base64 of 16 kHz mono 16-bit PCM, or empty when it stops.
+    Mic {
+        seq: u64,
+        pcm: String,
+    },
     /// Phone is going away (screen off, app closed): release everything.
     ReleaseAll {
         seq: u64,
@@ -166,6 +176,12 @@ pub enum ServerMsg {
     PhoneInput {
         events: Vec<PhoneEvent>,
     },
+    /// A piece of the PC's sound: base64 of 16-bit interleaved PCM.
+    Audio {
+        rate: u32,
+        channels: u16,
+        pcm: String,
+    },
     /// Answer to `GetScreen`: a base64 JPEG of the primary monitor.
     Screen {
         seq: u64,
@@ -220,6 +236,8 @@ impl ClientMsg {
             | ClientMsg::GetStatus { seq }
             | ClientMsg::GetScreen { seq }
             | ClientMsg::PhoneScreen { seq, .. }
+            | ClientMsg::PcSound { seq, .. }
+            | ClientMsg::Mic { seq, .. }
             | ClientMsg::ReleaseAll { seq } => Some(*seq),
             ClientMsg::Hello { .. } | ClientMsg::Bye => None,
         }

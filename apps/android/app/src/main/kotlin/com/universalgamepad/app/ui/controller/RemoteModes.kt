@@ -97,8 +97,14 @@ private fun RowScope.PhoneShareTile() {
 
 /** The mode chooser shown after picking a game. */
 @Composable
-fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
+fun ModeMenu(vm: ControllerViewModel, onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
+    val pcSound by vm.pcSound.collectAsState()
     ButtonGrid {
+        GridRow {
+            Tile(if (pcSound) "🔇 Stop PC sound" else "🔊 PC sound on phone") { vm.setPcSound(!pcSound) }
+            Tile("📷 Phone camera") { onPick(PlayMode.CAMERA) }
+            Tile("🎤 Phone mic") { onPick(PlayMode.MIC) }
+        }
         GridRow {
             Tile("🎮\nGamepad") { onPick(PlayMode.GAMEPAD) }
             Tile("🖱️\nMouse") { onPick(PlayMode.MOUSE) }

@@ -1,5 +1,6 @@
 //! Universal Gamepad Windows agent library.
 pub mod agent;
+pub mod audio;
 pub mod detect;
 pub mod devices;
 pub mod discover;
