@@ -1,6 +1,7 @@
 //! Shared agent state: input engine, profiles, paired devices, pairing token.
 
 use crate::devices::DeviceStore;
+use crate::phone_screen::PhoneScreen;
 use crate::util::{ct_eq, random_hex};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -45,8 +46,8 @@ pub struct Agent<B: Backend + 'static> {
     start: Instant,
     pub server_name: String,
     busy: AtomicBool,
-    /// Latest picture the phone sent of its own screen (base64 JPEG).
-    phone_screen: Mutex<Option<String>>,
+    /// The phone's own screen, shown only after the PC's owner agrees.
+    pub phone_screen: Mutex<PhoneScreen>,
 }
 
 impl<B: Backend + 'static> Agent<B> {
@@ -67,16 +68,8 @@ impl<B: Backend + 'static> Agent<B> {
             start: Instant::now(),
             server_name: server_name.to_string(),
             busy: AtomicBool::new(false),
-            phone_screen: Mutex::new(None),
+            phone_screen: Mutex::default(),
         }
-    }
-
-    pub fn set_phone_screen(&self, jpeg: Option<String>) {
-        *self.phone_screen.lock().unwrap() = jpeg;
-    }
-
-    pub fn phone_screen(&self) -> Option<String> {
-        self.phone_screen.lock().unwrap().clone()
     }
 
     pub fn now_ms(&self) -> u64 {

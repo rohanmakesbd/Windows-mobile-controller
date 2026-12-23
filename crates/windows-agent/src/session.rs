@@ -145,8 +145,12 @@ impl<B: Backend + 'static> Session<B> {
                 }
             }
             ClientMsg::PhoneScreen { jpeg, .. } => {
-                self.agent
-                    .set_phone_screen((!jpeg.is_empty()).then_some(jpeg));
+                let mut screen = self.agent.phone_screen.lock().unwrap();
+                if jpeg.is_empty() {
+                    screen.stop();
+                } else if !screen.frame(jpeg) {
+                    return Outcome::reply(err("phone_screen_denied", "the PC said no"));
+                }
                 Outcome::none()
             }
             ClientMsg::ReleaseAll { .. } => {
@@ -223,7 +227,7 @@ impl<B: Backend + 'static> Drop for Session<B> {
         // Disconnect, timeout or crash: nothing may stay pressed.
         self.agent.release_all();
         if self.holds_slot {
-            self.agent.set_phone_screen(None);
+            self.agent.phone_screen.lock().unwrap().stop();
             self.agent.release_slot();
         }
     }
@@ -381,16 +385,20 @@ mod tests {
     }
 
     #[test]
-    fn phone_screen_is_kept_only_while_the_phone_is_connected() {
+    fn phone_screen_needs_a_yes_and_ends_with_the_connection() {
         let a = agent();
         let (mut s, _) = pair(&a);
-        s.handle(ClientMsg::PhoneScreen {
-            seq: 1,
+        let frame = |seq| ClientMsg::PhoneScreen {
+            seq,
             jpeg: "abc".into(),
-        });
-        assert_eq!(a.phone_screen().as_deref(), Some("abc"));
+        };
+        s.handle(frame(1));
+        let request = a.phone_screen.lock().unwrap().take_question().unwrap();
+        assert!(a.phone_screen.lock().unwrap().answer(request, true));
+        s.handle(frame(2));
+        assert!(a.phone_screen.lock().unwrap().picture().is_some());
         drop(s);
-        assert_eq!(a.phone_screen(), None);
+        assert!(a.phone_screen.lock().unwrap().picture().is_none());
     }
 
     #[test]

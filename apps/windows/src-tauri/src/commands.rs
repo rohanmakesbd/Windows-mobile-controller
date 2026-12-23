@@ -509,7 +509,7 @@ pub fn wizard_confirm_move_keys(
 
 #[tauri::command]
 pub fn get_phone_screen(state: State<'_, AppState>) -> Option<String> {
-    state.agent.phone_screen()
+    state.agent.phone_screen.lock().unwrap().picture()
 }
 
 #[tauri::command]

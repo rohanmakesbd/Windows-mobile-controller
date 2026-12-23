@@ -4,6 +4,8 @@ pub mod detect;
 pub mod devices;
 pub mod discover;
 pub mod hotkey;
+pub mod phone_screen;
+pub mod popup;
 pub mod scanner;
 pub mod screen;
 pub mod server;

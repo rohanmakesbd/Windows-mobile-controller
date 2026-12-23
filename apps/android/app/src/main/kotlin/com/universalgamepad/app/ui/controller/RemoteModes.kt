@@ -98,13 +98,13 @@ fun ModeMenu(onPick: (PlayMode) -> Unit, onBackToGames: () -> Unit) {
             Tile("🎵\nMedia") { onPick(PlayMode.MEDIA) }
             Tile("⚡\nShortcuts") { onPick(PlayMode.SHORTCUTS) }
             Tile("📽️\nPresentation") { onPick(PlayMode.PRESENT) }
-            Tile("⏻\nPower") { onPick(PlayMode.POWER) }
+            Tile("🔌\nPower") { onPick(PlayMode.POWER) }
         }
         GridRow {
             Tile("🖥️ See PC screen") { onPick(PlayMode.SCREEN) }
             PhoneShareTile()
         }
-        TextButton(onClick = onBackToGames) { Text("← Games") }
+        TextButton(onClick = onBackToGames) { Text("◀ Games") }
     }
 }
 

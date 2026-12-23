@@ -61,6 +61,7 @@ pub fn run() {
             app.manage(AppState::new(agent, store, identity, data_dir, port, name));
 
             setup_tray(app)?;
+            ask_before_showing_phone(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -108,6 +109,40 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Universal Gamepad dashboard");
+}
+
+/// Pops up a yes/no box when the phone wants to show its screen, and opens the
+/// "Phone screen" page on yes.
+fn ask_before_showing_phone(app: tauri::AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            let agent = app.state::<AppState>().agent.clone();
+            let question = agent.phone_screen.lock().unwrap().take_question();
+            let Some(request) = question else {
+                continue;
+            };
+            let app = app.clone();
+            // The box waits for a click, so it gets its own thread.
+            tauri::async_runtime::spawn_blocking(move || {
+                let yes = ug_agent::popup::ask(
+                    "Universal Gamepad",
+                    "আপনার ফোনের স্ক্রিন PC-তে দেখাতে চাইছে। আপনি কি রাজি?\n\n\
+                     রাজি হলে Yes, রাজি না হলে No চাপুন।",
+                );
+                let allowed = agent.phone_screen.lock().unwrap().answer(request, yes);
+                if !allowed {
+                    return;
+                }
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.unminimize();
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                    let _ = window.eval("switchView('phone')");
+                }
+            });
+        }
+    });
 }
 
 fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
