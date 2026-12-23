@@ -26,7 +26,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.universalgamepad.app.navigation.AppNavHost
 
 /** Dark theme on true black, so menus match the controller screen (no purple tint). */
-private val BlackColors = darkColorScheme(
+internal val BlackColors = darkColorScheme(
     primary = Color(0xFF8AB4F8),
     onPrimary = Color(0xFF06264A),
     primaryContainer = Color(0xFF1F3A5F),

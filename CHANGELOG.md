@@ -7,6 +7,8 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- The PC asks Yes/No in a pop-up before showing the phone screen, then opens the "Phone screen" page.
+- Fixed: purple buttons in the mode menu and a missing Power icon.
 - Show the phone screen on the PC: "Show phone on PC" in the mode menu, "Phone screen" page on the PC. View only. Needs both apps updated.
 - PC Screen view in the mode menu: see the PC's main screen on the phone (view only). Needs both apps updated.
 - Tilt sensitivity: change how far the phone must tilt before the key is pressed.

@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -52,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import com.universalgamepad.app.BlackColors
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.ControlFace
@@ -105,7 +105,7 @@ fun ControllerScreen(
     BackHandler(enabled = mode != PlayMode.MENU) { switchTo(PlayMode.MENU) }
 
     // This screen is black, so its buttons and fields always use the dark colours.
-    MaterialTheme(colorScheme = darkColorScheme()) {
+    MaterialTheme(colorScheme = BlackColors) {
     CompositionLocalProvider(LocalContentColor provides Color.White) {
     Box(
         modifier = Modifier

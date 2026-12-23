@@ -23,6 +23,7 @@ import android.os.SystemClock
 import android.util.Base64
 import android.util.DisplayMetrics
 import android.view.Display
+import android.widget.Toast
 import com.universalgamepad.app.R
 import com.universalgamepad.app.UniversalGamepadApp
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,6 +97,12 @@ class ScreenShareService : Service() {
             work,
         )
         sharing.value = true
+        client.onPhoneScreenDenied = {
+            Handler(mainLooper).post {
+                Toast.makeText(this, "The PC said no", Toast.LENGTH_LONG).show()
+                stopSelf()
+            }
+        }
         work.post(::tick)
         return START_NOT_STICKY
     }
@@ -161,7 +168,7 @@ class ScreenShareService : Service() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Your phone screen is showing on the PC")
+            .setContentTitle("Sharing your phone screen with the PC")
             .setContentText("Tap to stop")
             .setContentIntent(stop)
             .setOngoing(true)
@@ -171,6 +178,7 @@ class ScreenShareService : Service() {
     override fun onDestroy() {
         val wasSharing = sharing.value
         sharing.value = false
+        client.onPhoneScreenDenied = null
         // Stop the worker first, so no picture is sent after the "stopped" message.
         thread?.let {
             it.quit()
