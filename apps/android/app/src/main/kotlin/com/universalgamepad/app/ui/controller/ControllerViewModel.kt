@@ -20,11 +20,14 @@ class ControllerViewModel(
     private val _layout = MutableStateFlow<Layout?>(null)
     val layout: StateFlow<Layout?> = _layout
 
+    /** A ready-made controller opens straight on its buttons. */
+    val playsPreset: Boolean get() = layoutRepository.presetId != null
+
     init {
         viewModelScope.launch {
             client.status.collect { status ->
                 // No game detected still gets a layout, for keyboard and mouse buttons.
-                val profileId = status?.let { it.activeProfile ?: "default" }
+                val profileId = status?.let { layoutRepository.layoutProfileId(it.activeProfile ?: "default") }
                 if (profileId != null && _layout.value?.profileId != profileId) {
                     _layout.value = layoutRepository.defaultLayoutFor(profileId, actionsOf(profileId))
                 }

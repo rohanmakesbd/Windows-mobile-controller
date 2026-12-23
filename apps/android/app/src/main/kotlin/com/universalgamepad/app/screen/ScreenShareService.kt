@@ -49,6 +49,7 @@ class ScreenShareService : Service() {
     private var handler: Handler? = null
     private var lastJpeg: String? = null
     private var lastSentAt = 0L
+    private var warnedAt = -5_000L
 
     private val client get() = (application as UniversalGamepadApp).gamepadClient
 
@@ -106,7 +107,18 @@ class ScreenShareService : Service() {
         client.onPhoneInput = { events ->
             // Nothing happens unless the user switched phone control on in Android's settings.
             Handler(mainLooper).post {
-                if (sharing.value) PhoneControlService.instance?.perform(events)
+                if (!sharing.value) return@post
+                val control = PhoneControlService.instance
+                if (control != null) {
+                    control.perform(events)
+                } else if (SystemClock.elapsedRealtime() - warnedAt > 5_000) {
+                    warnedAt = SystemClock.elapsedRealtime()
+                    Toast.makeText(
+                        this,
+                        "PC clicked, but phone control is off. Turn it on in Accessibility settings",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
             }
         }
         work.post(::tick)

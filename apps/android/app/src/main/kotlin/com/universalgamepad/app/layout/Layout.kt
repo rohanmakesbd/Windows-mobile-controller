@@ -262,3 +262,21 @@ fun fpsControls(widthPx: Float, heightPx: Float, density: Float): List<Control> 
         button("KEY_LSHIFT", "Run", 56f, right = 260f, bottom = 24f),
     )
 }
+
+/** The controls of a ready-made controller. Positions in pixels, sizes in dp. */
+fun presetControls(preset: PadPreset, widthPx: Float, heightPx: Float, density: Float): List<Control> =
+    preset.spots(widthPx / density, heightPx / density).map { spot ->
+        val id = UUID.randomUUID().toString()
+        val style = ControlStyle(
+            x = spot.x * density,
+            y = spot.y * density,
+            width = spot.width,
+            height = spot.height,
+            label = spot.label,
+        )
+        when (spot.kind) {
+            SpotKind.BUTTON -> Control.ButtonControl(id, style, spot.action)
+            SpotKind.STICK -> Control.StickControl(id, style, spot.action)
+            SpotKind.DPAD -> Control.DpadControl(id, style, "KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT")
+        }
+    }

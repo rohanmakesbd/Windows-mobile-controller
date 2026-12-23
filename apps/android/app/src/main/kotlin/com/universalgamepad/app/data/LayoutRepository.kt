@@ -6,6 +6,8 @@ import com.universalgamepad.app.layout.Layout
 import com.universalgamepad.app.layout.defaultControls
 import com.universalgamepad.app.layout.layoutFromJson
 import com.universalgamepad.app.layout.newLayout
+import com.universalgamepad.app.layout.padPreset
+import com.universalgamepad.app.layout.presetControls
 import com.universalgamepad.app.layout.toJson
 import com.universalgamepad.app.net.ActionSummary
 import java.io.File
@@ -16,6 +18,12 @@ import java.io.File
  * the share sheet (ACTION_SEND with a file Uri) since they're just plain files.
  */
 class LayoutRepository(private val context: Context) {
+
+    /** The ready-made controller picked on the Games screen; null plays with the game's own layout. */
+    var presetId: String? = null
+
+    /** Each ready-made controller keeps its own saved layout, so edits to one stay with it. */
+    fun layoutProfileId(gameProfileId: String): String = presetId?.let { "pad_$it" } ?: gameProfileId
 
     private fun profileDir(profileId: String): File {
         val dir = File(File(context.filesDir, "layouts"), sanitize(profileId))
@@ -59,11 +67,24 @@ class LayoutRepository(private val context: Context) {
     /** The saved layout for this profile, or a new one built from the profile's own actions. */
     fun defaultLayoutFor(profileId: String, actions: List<ActionSummary>): Layout {
         val existing = listLayouts(profileId).firstOrNull()
-        if (existing != null && !isUnusable(existing, actions)) return existing
+        if (existing != null && (profileId.startsWith("pad_") || !isUnusable(existing, actions))) return existing
         existing?.let { delete(it) }
 
         // The controller is always landscape, even if the phone is still portrait right now.
         val metrics = context.resources.displayMetrics
+        val preset = if (profileId.startsWith("pad_")) padPreset(profileId.removePrefix("pad_")) else null
+        if (preset != null) {
+            val built = newLayout(profileId, preset.name).copy(
+                controls = presetControls(
+                    preset,
+                    widthPx = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                    heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                    density = metrics.density,
+                ),
+            )
+            save(built)
+            return built
+        }
         val layout = newLayout(profileId, "Default").copy(
             controls = defaultControls(
                 actions,

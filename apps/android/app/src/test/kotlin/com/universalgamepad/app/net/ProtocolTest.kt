@@ -9,6 +9,22 @@ import org.junit.Test
 class ProtocolTest {
 
     @Test
+    fun `phone input from the pc is read exactly as rust writes it`() {
+        val line = """{"t":"phone_input","events":[{"k":"gesture","x0":0.5,"y0":0.25,"x1":0.5,"y1":0.25,"ms":90},""" +
+            """{"k":"text","text":"ক"},{"k":"key","key":"back"}]}"""
+        assertEquals(
+            ServerMsg.PhoneInput(
+                listOf(
+                    PhoneEvent.Gesture(0.5f, 0.25f, 0.5f, 0.25f, 90),
+                    PhoneEvent.Text("ক"),
+                    PhoneEvent.Key("back"),
+                ),
+            ),
+            decodeServerMsg(line),
+        )
+    }
+
+    @Test
     fun `button message round trips through json exactly like the rust wire format`() {
         val m = ClientMsg.Button(seq = 7, action = "JUMP", state = ButtonState.PRESS)
         val line = encode(m)
