@@ -21,7 +21,8 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Base64
-import android.view.WindowManager
+import android.util.DisplayMetrics
+import android.view.Display
 import com.universalgamepad.app.R
 import com.universalgamepad.app.UniversalGamepadApp
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,9 +101,14 @@ class ScreenShareService : Service() {
     }
 
     private fun targetSize(): Pair<Int, Int> {
-        val bounds = (getSystemService(Context.WINDOW_SERVICE) as WindowManager).maximumWindowMetrics.bounds
-        val scale = LONG_SIDE.toFloat() / maxOf(bounds.width(), bounds.height(), LONG_SIDE)
-        return (bounds.width() * scale).toInt() to (bounds.height() * scale).toInt()
+        // The newer WindowMetrics needs Android 11; this app also runs on Android 10.
+        val size = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        (getSystemService(Context.DISPLAY_SERVICE) as DisplayManager)
+            .getDisplay(Display.DEFAULT_DISPLAY)
+            .getRealMetrics(size)
+        val scale = LONG_SIDE.toFloat() / maxOf(size.widthPixels, size.heightPixels, LONG_SIDE)
+        return (size.widthPixels * scale).toInt() to (size.heightPixels * scale).toInt()
     }
 
     private fun tick() {
