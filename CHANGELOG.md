@@ -7,6 +7,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Added
+- Game library on the Games screen: search and genre filter over 50 popular PC games (batch 1), each built from one of 12 genre templates plus that game's own default key/mouse bindings from a named source. Games whose bindings could not be fully confirmed show an "Unverified" badge. Edits are saved per game. See `docs/game-library-batch1.md`.
 - The phone screen opens full screen on a black background after Yes; the dashboard stays closed. Esc closes it.
 - The PC program now starts with Windows in the tray and starts its agent by itself. Switch off in Task Manager > Startup apps.
 - The PC asks Yes/No in a pop-up before showing the phone screen, then opens the "Phone screen" page.

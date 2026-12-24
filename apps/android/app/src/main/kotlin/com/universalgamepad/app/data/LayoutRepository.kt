@@ -2,12 +2,17 @@ package com.universalgamepad.app.data
 
 import android.content.Context
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.layout.GameEntry
 import com.universalgamepad.app.layout.Layout
+import com.universalgamepad.app.layout.buildGameLayout
 import com.universalgamepad.app.layout.defaultControls
 import com.universalgamepad.app.layout.fpsControls
+import com.universalgamepad.app.layout.gameIdFromProfileId
+import com.universalgamepad.app.layout.gameLayoutProfileId
 import com.universalgamepad.app.layout.layoutFromJson
 import com.universalgamepad.app.layout.newLayout
 import com.universalgamepad.app.layout.padPreset
+import com.universalgamepad.app.layout.parseGameCatalog
 import com.universalgamepad.app.layout.presetControls
 import com.universalgamepad.app.layout.toJson
 import com.universalgamepad.app.net.ActionSummary
@@ -85,7 +90,54 @@ class LayoutRepository(private val context: Context) {
 
     /** Each ready-made controller keeps its own saved layout, so edits to one stay with it. */
     fun layoutProfileId(gameProfileId: String): String =
-        presetId?.let { if (isCustom(it)) it else "pad_$it" } ?: gameProfileId
+        presetId?.let {
+            if (isCustom(it) || gameIdFromProfileId(it) != null) it else "pad_$it"
+        } ?: gameProfileId
+
+    private var catalogCache: List<GameEntry>? = null
+
+    /**
+     * The game library baked into the app (`assets/games.json`): every entry is
+     * a genre template plus the game's own key overrides. Read once and cached;
+     * an unreadable catalog is an empty library, never a crash.
+     */
+    fun gameCatalog(): List<GameEntry> {
+        catalogCache?.let { return it }
+        val loaded = try {
+            context.assets.open("games.json").bufferedReader().use { reader ->
+                parseGameCatalog(reader.readText())?.games
+            }
+        } catch (e: Exception) {
+            null
+        }.orEmpty()
+        catalogCache = loaded
+        return loaded
+    }
+
+    /**
+     * The library game's saved layout, building and saving it from its template
+     * plus overrides on first use. Later calls return the saved layout, so the
+     * user's own edits to this game survive — they are saved per game, under
+     * `game_<id>`, by the layout editor like every other layout.
+     */
+    fun ensureGameLayout(entry: GameEntry): Layout {
+        val profileId = gameLayoutProfileId(entry.id)
+        listLayouts(profileId).firstOrNull()?.let { return it }
+        // The controller is always landscape, even if the phone is still portrait right now.
+        val metrics = context.resources.displayMetrics
+        val built = buildGameLayout(
+            entry,
+            widthPx = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+            heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+            density = metrics.density,
+        )
+        save(built)
+        return built
+    }
+
+    /** True once a library game has been opened (and therefore has a saved layout). */
+    fun hasGameLayout(gameId: String): Boolean =
+        listLayouts(gameLayoutProfileId(gameId)).isNotEmpty()
 
     private fun profileDir(profileId: String): File {
         val dir = File(File(context.filesDir, "layouts"), sanitize(profileId))
@@ -131,11 +183,29 @@ class LayoutRepository(private val context: Context) {
         val existing = listLayouts(profileId).firstOrNull()
         // The user's own controller is theirs, however it looks (even empty).
         if (existing != null && isCustom(profileId)) return existing
+        // A library game's saved layout is the user's edits to that game; keep it as-is.
+        if (existing != null && gameIdFromProfileId(profileId) != null) return existing
         if (existing != null && (profileId.startsWith("pad_") || !isUnusable(existing, actions))) return existing
         existing?.let { delete(it) }
 
         // The controller is always landscape, even if the phone is still portrait right now.
         val metrics = context.resources.displayMetrics
+        // Rebuild a library game from its template plus overrides (first use, or
+        // after the editor's Reset deleted the saved copy).
+        val libraryGameId = gameIdFromProfileId(profileId)
+        if (libraryGameId != null) {
+            val entry = gameCatalog().find { it.id == libraryGameId }
+            if (entry != null) {
+                val built = buildGameLayout(
+                    entry,
+                    widthPx = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                    heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
+                    density = metrics.density,
+                )
+                save(built)
+                return built
+            }
+        }
         val preset = if (profileId.startsWith("pad_")) padPreset(profileId.removePrefix("pad_")) else null
         if (preset != null) {
             val built = newLayout(profileId, preset.name).copy(
