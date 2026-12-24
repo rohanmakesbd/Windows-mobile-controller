@@ -49,13 +49,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.layout.MACRO_ACTION
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.ControlFace
 import kotlin.math.roundToInt
 
 private const val SIZE_STEP_DP = 12f
 
-private enum class Popup { NONE, ADD, CHANGE_KEY, RENAME, IMPORT, CAMERA, ICON }
+private enum class Popup { NONE, ADD, ADD_MACRO, EDIT_MACRO, CHANGE_KEY, RENAME, IMPORT, CAMERA, ICON }
 
 /** Looks like the controller itself: what you place here is where it shows up in the game. */
 @Composable
@@ -126,6 +127,7 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(onClick = { popup = Popup.ADD }) { Text("+ Add") }
+            Button(onClick = { popup = Popup.ADD_MACRO }) { Text("+ Macro") }
             Button(onClick = {
                 viewModel.useFpsSet(canvas.width.toFloat(), canvas.height.toFloat(), density.density)
             }) { Text("FPS set") }
@@ -163,7 +165,9 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
                         Button(onClick = { viewModel.resize(selected.id, -SIZE_STEP_DP) }) { Text("−") }
                         Button(onClick = { viewModel.resize(selected.id, SIZE_STEP_DP) }) { Text("+") }
                     }
-                    if (selected is Control.ButtonControl) {
+                    if (selected is Control.ButtonControl && selected.action == MACRO_ACTION) {
+                        PanelButton("Edit macro") { popup = Popup.EDIT_MACRO }
+                    } else if (selected is Control.ButtonControl) {
                         PanelButton("Change key") { popup = Popup.CHANGE_KEY }
                         PanelButton(if (selected.aimsWhileHeld) "Drag aim: On" else "Drag aim: Off") {
                             viewModel.toggleDragLook(selected.id)
@@ -196,6 +200,26 @@ fun LayoutEditorScreen(viewModel: LayoutEditorViewModel, onDone: () -> Unit) {
             onPick = { viewModel.add(it); popup = Popup.NONE },
             onClose = { popup = Popup.NONE },
         )
+        Popup.ADD_MACRO -> MacroDialog(
+            initialName = "",
+            initialSteps = emptyList(),
+            onDone = { name, steps ->
+                viewModel.addMacro(name, steps, canvas.width * 0.4f, canvas.height * 0.35f)
+                popup = Popup.NONE
+            },
+            onClose = { popup = Popup.NONE },
+        )
+        Popup.EDIT_MACRO -> (selected as? Control.ButtonControl)?.let { button ->
+            MacroDialog(
+                initialName = button.style.label,
+                initialSteps = button.steps,
+                onDone = { name, steps ->
+                    viewModel.setMacro(button.id, name, steps)
+                    popup = Popup.NONE
+                },
+                onClose = { popup = Popup.NONE },
+            )
+        } ?: Unit
         Popup.CHANGE_KEY -> ControlPicker(
             gameActions = viewModel.gameActions,
             buttonsOnly = true,

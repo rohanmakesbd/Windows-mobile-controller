@@ -8,6 +8,9 @@ import com.universalgamepad.app.data.LayoutRepository
 import com.universalgamepad.app.data.StartingLayout
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
+import com.universalgamepad.app.layout.MACRO_ACTION
+import com.universalgamepad.app.layout.MacroStep
+import com.universalgamepad.app.layout.newButton
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.layout.fpsControls
 import com.universalgamepad.app.layout.layoutFromJson
@@ -132,6 +135,17 @@ class LayoutEditorViewModel(
     fun duplicate(id: String) {
         val found = _layout.value.controls.find { it.id == id } ?: return
         add(found.duplicated())
+    }
+
+    fun setMacro(id: String, label: String, steps: List<MacroStep>) = commit(
+        _layout.value.updated(id) {
+            if (it is Control.ButtonControl) it.copy(steps = steps, style = it.style.copy(label = label)) else it
+        }
+    )
+
+    fun addMacro(label: String, steps: List<MacroStep>, x: Float, y: Float) {
+        val button = newButton(MACRO_ACTION, x, y)
+        add(button.copy(steps = steps, style = button.style.copy(label = label)))
     }
 
     fun resize(id: String, stepDp: Float) = commit(_layout.value.resized(id, stepDp))

@@ -17,6 +17,17 @@ enum class PressMode {
     @SerialName("repeat") REPEAT,
 }
 
+/** One step of a macro: keys pressed together, or text to type, or a pause. */
+@Serializable
+data class MacroStep(
+    val keys: List<String> = emptyList(),
+    val text: String = "",
+    @SerialName("wait_ms") val waitMs: Long = 0,
+)
+
+/** The action of a button that plays its [MacroStep]s; it is never sent to the PC. */
+const val MACRO_ACTION = "MACRO"
+
 /** Shared visual properties every on-screen control has. */
 @Serializable
 data class ControlStyle(
@@ -49,6 +60,8 @@ sealed class Control {
         val repeatMs: Long = 80,
         /** Whether sliding the finger on this button turns the camera. Null = automatic. */
         @SerialName("drag_look") val dragLook: Boolean? = null,
+        /** What a macro button does; empty for an ordinary button. */
+        val steps: List<MacroStep> = emptyList(),
     ) : Control() {
         /** Mouse-click buttons aim while held unless switched off, for drag shooting. */
         val aimsWhileHeld: Boolean get() = dragLook ?: action.startsWith("SYS_CLICK")

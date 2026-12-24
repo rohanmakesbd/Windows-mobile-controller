@@ -52,6 +52,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.universalgamepad.app.BlackColors
 import com.universalgamepad.app.layout.Control
+import com.universalgamepad.app.layout.runMacro
+import com.universalgamepad.app.layout.MACRO_ACTION
 import com.universalgamepad.app.layout.PressMode
 import com.universalgamepad.app.ui.common.ControlFace
 import com.universalgamepad.app.ui.common.KeepWifiResponsive
@@ -100,6 +102,9 @@ fun ControllerScreen(
     val tiltPrefs = remember { context.getSharedPreferences("tilt", Context.MODE_PRIVATE) }
     var tiltDegrees by remember { mutableStateOf(tiltPrefs.getInt("degrees", DEFAULT_TILT_DEGREES)) }
 
+    // Play lock: hides the toolbar and ignores Back, so a stray touch can't leave the game.
+    var locked by rememberSaveable { mutableStateOf(false) }
+
     fun changeTiltDegrees(step: Int) {
         tiltDegrees = (tiltDegrees + step).coerceIn(TILT_DEGREES_RANGE)
         tiltPrefs.edit().putInt("degrees", tiltDegrees).apply()
@@ -110,7 +115,8 @@ fun ControllerScreen(
         mode = next
     }
 
-    BackHandler(enabled = mode != PlayMode.MENU) { switchTo(PlayMode.MENU) }
+    // Stays enabled while locked, so Back is swallowed instead of leaving the screen.
+    BackHandler(enabled = mode != PlayMode.MENU) { if (!locked) switchTo(PlayMode.MENU) }
 
     // This screen is black, so its buttons and fields always use the dark colours.
     MaterialTheme(colorScheme = BlackColors) {
@@ -147,7 +153,9 @@ fun ControllerScreen(
                     // Rebuild the gesture handlers whenever the control itself changes.
                     key(control) {
                         when (control) {
-                            is Control.ButtonControl -> if (control.aimsWhileHeld) {
+                            is Control.ButtonControl -> if (control.action == MACRO_ACTION) {
+                                MacroButtonView(control, viewModel, haptics)
+                            } else if (control.aimsWhileHeld) {
                                 AimButtonView(control, viewModel, haptics, sensitivity)
                             } else {
                                 ButtonControlView(control, viewModel, haptics)
@@ -173,7 +181,19 @@ fun ControllerScreen(
             )
         }
 
-        if (mode != PlayMode.MENU) {
+        if (locked) {
+            // Unlocking needs a long press: a quick tap does nothing.
+            Text(
+                "🔒 Hold to unlock",
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.15f))
+                    .pointerInput(Unit) { detectTapGestures(onLongPress = { locked = false }) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        } else if (mode != PlayMode.MENU) {
             Row(
                 modifier = Modifier.align(Alignment.TopCenter).padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -181,6 +201,7 @@ fun ControllerScreen(
                 Button(onClick = { switchTo(PlayMode.MENU) }) { Text("☰ Menu") }
                 if (mode == PlayMode.GAMEPAD) {
                     Button(onClick = { viewModel.releaseAll(); onOpenEditor() }) { Text("Edit") }
+                    Button(onClick = { locked = true }) { Text("🔒 Lock") }
                     if (gyroAvailable) {
                         Button(onClick = { gyroOn = !gyroOn }) { Text(if (gyroOn) "Gyro: On" else "Gyro: Off") }
                     }
@@ -295,6 +316,36 @@ private fun LookArea(vm: ControllerViewModel, sensitivity: Float) {
                 )
             },
     )
+}
+
+/** One tap plays the whole macro; tapping again while it runs does nothing. */
+@Composable
+private fun MacroButtonView(
+    control: Control.ButtonControl,
+    vm: ControllerViewModel,
+    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
+) {
+    // Leaving the controller cancels this scope, which lets go of any held key.
+    val scope = rememberCoroutineScope()
+    var running by remember(control.id) { mutableStateOf<Job?>(null) }
+    Box(
+        modifier = Modifier
+            .offset { androidx.compose.ui.unit.IntOffset(control.style.x.roundToInt(), control.style.y.roundToInt()) }
+            .size(control.style.width.dp, control.style.height.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = control.style.opacity * 0.18f))
+            .pointerInput(control) {
+                detectTapGestures(onPress = {
+                    if (running?.isActive != true) {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        running = scope.launch { runMacro(control.steps, vm::onButton, vm::sendText) }
+                    }
+                })
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        ControlFace(control.style)
+    }
 }
 
 /** Holds its button while touched, and sliding the same finger aims. */

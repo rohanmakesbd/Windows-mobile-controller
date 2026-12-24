@@ -16,3 +16,7 @@ The actual on-screen controller you use to play — buttons, sticks, a d-pad, an
 - **Ready-made controllers:** on the Games screen pick Xbox, PlayStation, Switch Pro, SNES or Sega. They send keyboard and mouse input, not real controller input.
 
 - **My controllers:** "+ New controller" on the Games screen makes one with your own name. Edit its buttons; changes save by themselves.
+
+- **Macro:** "+ Macro" in the layout editor makes a button that presses keys, pauses and types text in order. Some online games ban macros.
+
+**Play lock:** tap **🔒 Lock** on the gamepad screen to hide the toolbar and ignore the Back button while you play. Press and hold **Hold to unlock** to bring them back. Android system gestures (such as Home) still work.
