@@ -88,11 +88,13 @@ class GamepadClient(
     private var writer: BufferedWriter? = null
     private var sessionJob: Job? = null
     private var pairingInfo: PairingInfo? = null
+    private var rememberAddress = true
     private var reconnectAttempt = 0
     private var wantsConnection = false
 
     /** Starts (or restarts) a connection using this pairing info. Call once per "Connect" tap. */
-    fun connect(info: PairingInfo) {
+    fun connect(info: PairingInfo, remember: Boolean = true) {
+        rememberAddress = remember
         pairingInfo = info
         wantsConnection = true
         reconnectAttempt = 0
@@ -239,7 +241,8 @@ class GamepadClient(
             }
 
             ack.deviceSecret?.let { secretStore.saveDeviceSecret(info.fingerprint, it) }
-            secretStore.saveKnownPc(info.fingerprint, info.host, info.port, info.name)
+            // A cable address is not kept, so "Reconnect" still finds the PC over Wi-Fi.
+            if (rememberAddress) secretStore.saveKnownPc(info.fingerprint, info.host, info.port, info.name)
             reconnectAttempt = 0
             _state.value = ConnectionState(phase = ConnectionPhase.CONNECTED, serverName = ack.serverName)
 

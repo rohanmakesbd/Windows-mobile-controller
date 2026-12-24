@@ -14,3 +14,5 @@ The actual on-screen controller you use to play — buttons, sticks, a d-pad, an
 - **Showing the phone on the PC:** click or drag to touch, type to write, right-click for Back. Control needs "Control this phone from the PC" turned on in Android Accessibility settings.
 
 - **Ready-made controllers:** on the Games screen pick Xbox, PlayStation, Switch Pro, SNES or Sega. They send keyboard and mouse input, not real controller input.
+
+- **My controllers:** "+ New controller" on the Games screen makes one with your own name. Edit its buttons; changes save by themselves.

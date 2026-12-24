@@ -4,6 +4,7 @@ import android.content.Context
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
 import com.universalgamepad.app.layout.defaultControls
+import com.universalgamepad.app.layout.fpsControls
 import com.universalgamepad.app.layout.layoutFromJson
 import com.universalgamepad.app.layout.newLayout
 import com.universalgamepad.app.layout.padPreset
@@ -11,12 +12,22 @@ import com.universalgamepad.app.layout.presetControls
 import com.universalgamepad.app.layout.toJson
 import com.universalgamepad.app.net.ActionSummary
 import java.io.File
+import java.util.UUID
 
 /**
  * Layouts live as individual JSON files under filesDir/layouts/<profileId>/<layoutId>.json
  * — "layouts saved as JSON files" per the spec, and trivially shareable through
  * the share sheet (ACTION_SEND with a file Uri) since they're just plain files.
  */
+/** What a new controller of the user's own starts with. */
+enum class StartingLayout(val label: String) {
+    GAMEPAD("Full gamepad"),
+    SHOOTER("Shooting game"),
+    EMPTY("Empty"),
+}
+
+private const val CUSTOM_PREFIX = "my_"
+
 class LayoutRepository(private val context: Context) {
 
     /** The ready-made controller picked on the Games screen; null plays with the game's own layout. */
@@ -30,11 +41,51 @@ class LayoutRepository(private val context: Context) {
 
     /** Switches to the controller last picked for this game; null is the game's own layout. */
     fun restorePreset(gameProfileId: String) {
-        presetId = remembered.getString(gameProfileId, null)
+        val saved = remembered.getString(gameProfileId, null)
+        // A controller the user has deleted since is forgotten.
+        presetId = saved?.takeUnless { isCustom(it) && listLayouts(it).isEmpty() }
+    }
+
+    private fun isCustom(id: String) = id.startsWith(CUSTOM_PREFIX)
+
+    /** The controllers the user made: one saved layout each, carrying the name they gave it. */
+    fun customControllers(): List<Layout> =
+        File(context.filesDir, "layouts").listFiles { f -> f.isDirectory && isCustom(f.name) }
+            ?.mapNotNull { listLayouts(it.name).firstOrNull() }
+            ?.sortedBy { it.name.lowercase() }
+            ?: emptyList()
+
+    fun createCustom(name: String, start: StartingLayout): Layout {
+        val layout = newLayout(CUSTOM_PREFIX + UUID.randomUUID(), name).copy(controls = startingControls(start))
+        save(layout)
+        return layout
+    }
+
+    fun renameCustom(layout: Layout, name: String) = save(layout.copy(name = name))
+
+    fun deleteCustom(layout: Layout) {
+        File(File(context.filesDir, "layouts"), sanitize(layout.profileId)).deleteRecursively()
+        if (presetId == layout.profileId) presetId = null
+        val editor = remembered.edit()
+        remembered.all.filterValues { it == layout.profileId }.keys.forEach { editor.remove(it) }
+        editor.apply()
+    }
+
+    fun startingControls(start: StartingLayout): List<Control> {
+        // The controller is always landscape, even if the phone is still portrait right now.
+        val metrics = context.resources.displayMetrics
+        val width = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat()
+        val height = minOf(metrics.widthPixels, metrics.heightPixels).toFloat()
+        return when (start) {
+            StartingLayout.GAMEPAD -> presetControls(padPreset("xbox360")!!, width, height, metrics.density)
+            StartingLayout.SHOOTER -> fpsControls(width, height, metrics.density)
+            StartingLayout.EMPTY -> emptyList()
+        }
     }
 
     /** Each ready-made controller keeps its own saved layout, so edits to one stay with it. */
-    fun layoutProfileId(gameProfileId: String): String = presetId?.let { "pad_$it" } ?: gameProfileId
+    fun layoutProfileId(gameProfileId: String): String =
+        presetId?.let { if (isCustom(it)) it else "pad_$it" } ?: gameProfileId
 
     private fun profileDir(profileId: String): File {
         val dir = File(File(context.filesDir, "layouts"), sanitize(profileId))
@@ -78,6 +129,8 @@ class LayoutRepository(private val context: Context) {
     /** The saved layout for this profile, or a new one built from the profile's own actions. */
     fun defaultLayoutFor(profileId: String, actions: List<ActionSummary>): Layout {
         val existing = listLayouts(profileId).firstOrNull()
+        // The user's own controller is theirs, however it looks (even empty).
+        if (existing != null && isCustom(profileId)) return existing
         if (existing != null && (profileId.startsWith("pad_") || !isUnusable(existing, actions))) return existing
         existing?.let { delete(it) }
 
