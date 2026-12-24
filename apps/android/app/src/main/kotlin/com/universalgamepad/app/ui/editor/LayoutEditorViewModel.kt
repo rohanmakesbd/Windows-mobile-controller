@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.universalgamepad.app.UniversalGamepadApp
 import com.universalgamepad.app.data.LayoutRepository
+import com.universalgamepad.app.data.StartingLayout
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.Layout
 import com.universalgamepad.app.layout.PressMode
@@ -184,6 +185,11 @@ class LayoutEditorViewModel(
     /** Throw this layout away and build the automatic one again. */
     fun reset() {
         val current = _layout.value
+        // The user's own controller keeps its name and goes back to the full gamepad.
+        if (profileId.startsWith("my_")) {
+            commit(current.copy(controls = repository.startingControls(StartingLayout.GAMEPAD)))
+            return
+        }
         repository.delete(current)
         history.push(current)
         val fresh = repository.defaultLayoutFor(profileId, gameActions).copy(id = current.id)
@@ -200,7 +206,8 @@ class LayoutEditorViewModel(
             return
         }
         // Replace the layout being edited, so the controller screen picks it up.
-        commit(imported.copy(id = _layout.value.id, profileId = profileId))
+        val name = if (profileId.startsWith("my_")) _layout.value.name else imported.name
+        commit(imported.copy(id = _layout.value.id, profileId = profileId, name = name))
         _message.value = "Layout imported"
     }
 

@@ -8,7 +8,11 @@ import com.universalgamepad.app.data.SecretStore
 import com.universalgamepad.app.net.ConnectionState
 import com.universalgamepad.app.net.GamepadClient
 import com.universalgamepad.app.net.PairingInfo
+import com.universalgamepad.app.net.findPcs
+import com.universalgamepad.app.net.usbBroadcastAddresses
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 
 data class ManualEntry(
     val host: String = "",
@@ -49,6 +53,22 @@ class ConnectViewModel(
         val info = manualEntry.toPairingInfoOrNull() ?: return false
         client.connect(info)
         return true
+    }
+
+    /** Connects to an already paired PC over the cable. Returns what to tell the user, or null. */
+    suspend fun connectUsb(): String? = withContext(Dispatchers.IO) {
+        val addresses = usbBroadcastAddresses()
+        if (addresses.isEmpty()) {
+            return@withContext "Plug in the cable and switch on USB tethering, then press this again"
+        }
+        val found = findPcs(addresses)
+        if (found.isEmpty()) {
+            return@withContext "No PC answered. Open the program on the PC and allow it through Windows Firewall"
+        }
+        val pc = found.firstOrNull { secretStore.deviceSecret(it.fingerprint) != null }
+            ?: return@withContext "Pair with this PC once by QR code first"
+        client.connect(PairingInfo(pc.host, pc.port, pc.fingerprint, token = "", name = pc.name), remember = false)
+        null
     }
 
     fun knownPcs(): List<SecretStore.KnownPc> =

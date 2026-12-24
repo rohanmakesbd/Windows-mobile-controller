@@ -1,5 +1,6 @@
 package com.universalgamepad.app.ui.connect
 
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -23,12 +25,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.universalgamepad.app.net.ConnectionPhase
+import kotlinx.coroutines.launch
 
 @Composable
 fun ConnectScreen(
@@ -39,6 +44,9 @@ fun ConnectScreen(
     val state by viewModel.connectionState.collectAsState()
     var showManualEntry by remember { mutableStateOf(false) }
     var entry by remember { mutableStateOf(ManualEntry()) }
+    var usbMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val qrLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         viewModel.onQrScanned(result.contents)
@@ -87,6 +95,24 @@ fun ConnectScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Scan QR code")
+            }
+
+            Button(
+                onClick = {
+                    usbMessage = "Looking for the PC on the cable…"
+                    scope.launch { usbMessage = viewModel.connectUsb() }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Connect by USB cable")
+            }
+            usbMessage?.let { message ->
+                Text(message)
+                TextButton(onClick = {
+                    // Android has no public name for the tethering page, so fall back if it is missing.
+                    runCatching { context.startActivity(Intent("android.settings.TETHER_SETTINGS")) }
+                        .onFailure { context.startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)) }
+                }) { Text("Open tethering settings") }
             }
 
             Button(
