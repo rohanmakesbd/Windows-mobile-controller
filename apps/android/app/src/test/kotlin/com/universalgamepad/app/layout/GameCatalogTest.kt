@@ -15,9 +15,9 @@ class GameCatalogTest {
             "app/src/main/assets/games.json",
             "apps/android/app/src/main/assets/games.json",
         )
-        val file = candidates.firstOrNull { File(it).isFile }
+        val path = candidates.firstOrNull { File(it).isFile }
             ?: error("games.json not found from ${File("").absolutePath}")
-        val catalog = parseGameCatalog(file.readText())
+        val catalog = parseGameCatalog(File(path).readText())
         assertTrue("games.json must parse", catalog != null)
         return catalog!!
     }
