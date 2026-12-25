@@ -55,6 +55,7 @@ import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.runMacro
 import com.universalgamepad.app.layout.MACRO_ACTION
 import com.universalgamepad.app.layout.PressMode
+import com.universalgamepad.app.layout.TiltChoice
 import com.universalgamepad.app.ui.common.ControlFace
 import com.universalgamepad.app.ui.common.KeepWifiResponsive
 import com.universalgamepad.app.ui.common.Keyboard
@@ -97,7 +98,11 @@ fun ControllerScreen(
     var mode by rememberSaveable { mutableStateOf(if (viewModel.playsPreset) PlayMode.GAMEPAD else PlayMode.MENU) }
     var gyroOn by rememberSaveable { mutableStateOf(false) }
     val gyroAvailable = remember { hasGyroscope(context) }
-    var tilt by rememberSaveable { mutableStateOf(TiltKeys.OFF) }
+    // A library game offers only its own steering keys; which choices exist depends on the layout.
+    val profileId = layout?.profileId.orEmpty()
+    val tiltOptions = remember(profileId) { viewModel.tiltChoicesFor(profileId) }
+    var tiltIndex by rememberSaveable(profileId) { mutableStateOf(0) }
+    val tilt = tiltOptions.getOrElse(tiltIndex) { TiltChoice.OFF }
     val tiltAvailable = remember { hasAccelerometer(context) }
     val tiltPrefs = remember { context.getSharedPreferences("tilt", Context.MODE_PRIVATE) }
     var tiltDegrees by remember { mutableStateOf(tiltPrefs.getInt("degrees", DEFAULT_TILT_DEGREES)) }
@@ -143,7 +148,7 @@ fun ControllerScreen(
             PlayMode.GAMEPAD -> {
                 val sensitivity = layout?.lookSensitivity ?: 1f
                 if (gyroOn) GyroAim(sensitivity, viewModel::onMouseMove)
-                if (tilt != TiltKeys.OFF) TiltSteer(tilt, tiltDegrees.toFloat(), viewModel::onButton)
+                if (tilt != TiltChoice.OFF) TiltSteer(tilt, tiltDegrees.toFloat(), viewModel::onButton)
                 // Drawn first, so buttons and sticks on top keep their own touches.
                 if (layout?.swipeLook == true) LookArea(viewModel, sensitivity)
                 if (controls.isEmpty()) {
@@ -205,12 +210,12 @@ fun ControllerScreen(
                     if (gyroAvailable) {
                         Button(onClick = { gyroOn = !gyroOn }) { Text(if (gyroOn) "Gyro: On" else "Gyro: Off") }
                     }
-                    if (tiltAvailable) {
-                        // Off, then A/D, then arrow keys: racing games differ.
-                        Button(onClick = { tilt = TiltKeys.entries[(tilt.ordinal + 1) % TiltKeys.entries.size] }) {
+                    if (tiltAvailable && tiltOptions.size > 1) {
+                        // Each tap moves to the next choice: racing games differ.
+                        Button(onClick = { viewModel.releaseAll(); tiltIndex = (tiltIndex + 1) % tiltOptions.size }) {
                             Text(tilt.label)
                         }
-                        if (tilt != TiltKeys.OFF) {
+                        if (tilt != TiltChoice.OFF) {
                             // Fewer degrees: a smaller tilt already presses the key.
                             Button(onClick = { changeTiltDegrees(-TILT_STEP) }) { Text("−") }
                             Text("$tiltDegrees°", modifier = Modifier.align(Alignment.CenterVertically))

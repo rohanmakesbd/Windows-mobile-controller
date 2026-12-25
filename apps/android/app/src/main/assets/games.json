@@ -1,0 +1,842 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "counter-strike-2",
+      "name": "Counter-Strike 2",
+      "aliases": ["cs2", "counter strike", "counter-strike", "csgo"],
+      "template": "fps",
+      "verified": false,
+      "source_name": "Counter-Strike 2 keyboard controls guide (WASD, Shift walk, Ctrl crouch, Space jump, R reload, B buy menu)",
+      "source_url": "https://www.keyboardista.com/en/shortcuts/counter-strike-2-game/",
+      "overrides": [
+        {"slot": "interact", "action": "KEY_E", "label": "Use / Interact"},
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Crouch"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Walk (silent)"},
+        {"slot": "weapon1", "action": "KEY_1", "label": "Primary weapon"}
+      ]
+    },
+    {
+      "id": "valorant",
+      "name": "Valorant",
+      "aliases": ["valo"],
+      "template": "fps",
+      "verified": false,
+      "source_name": "Valorant default PC keybinds (WASD, Left Shift walk, Left Ctrl crouch, Space jump, F use object, R reload)",
+      "source_url": "https://www.setup.gg/game/valorant/best-keybinds/",
+      "overrides": [
+        {"slot": "interact", "action": "KEY_F", "label": "Use Object"},
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Crouch"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Walk"},
+        {"slot": "weapon1", "action": "KEY_1", "label": "Primary weapon"}
+      ]
+    },
+    {
+      "id": "apex-legends",
+      "name": "Apex Legends",
+      "aliases": ["apex"],
+      "template": "fps",
+      "verified": false,
+      "source_name": "EA official help: Apex Legends controls for PC",
+      "source_url": "https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/",
+      "overrides": [
+        {"slot": "crouch", "action": "KEY_C", "label": "Crouch (toggle)"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "weapon1", "action": "KEY_4", "label": "Heal"}
+      ]
+    },
+    {
+      "id": "overwatch-2",
+      "name": "Overwatch 2",
+      "aliases": ["ow2", "overwatch"],
+      "template": "fps",
+      "verified": false,
+      "source_name": "Overwatch 2 PC controls guide (Ctrl crouch, Shift Ability 1, E Ability 2, Q ultimate, F interact)",
+      "source_url": "https://ag.hyperxgaming.com/article/13122/overwatch-2-controls-guide",
+      "overrides": [
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Crouch"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Ability 1"},
+        {"slot": "interact", "action": "KEY_F", "label": "Interact"},
+        {"slot": "weapon1", "action": "KEY_Q", "label": "Ultimate"}
+      ]
+    },
+    {
+      "id": "call-of-duty-warzone",
+      "name": "Call of Duty: Warzone",
+      "aliases": ["warzone", "cod", "cod wz", "call of duty"],
+      "template": "fps",
+      "verified": false,
+      "source_name": "Call of Duty Warzone default PC keybinds (generic guide; some secondary bindings differ between guides, so this entry is marked unverified)",
+      "source_url": "https://www.onlinegamecommands.com/warzone-keybinds/",
+      "overrides": [
+        {"slot": "crouch", "action": "KEY_C", "label": "Crouch / Slide"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "interact", "action": "KEY_F", "label": "Interact / Use"},
+        {"slot": "weapon1", "action": "KEY_1", "label": "Primary weapon"}
+      ]
+    },
+    {
+      "id": "doom-eternal",
+      "name": "Doom Eternal",
+      "aliases": ["doom", "doom eternal"],
+      "template": "fps",
+      "verified": true,
+      "source_name": "Shacknews: Doom Eternal PC keybindings (Space jump, Left Shift dash, E melee, Left Control equipment, F weapon mod)",
+      "source_url": "https://www.shacknews.com/article/117015/doom-eternal-controls-and-keybindings",
+      "overrides": [
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Dash"},
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Equipment Launcher"},
+        {"slot": "interact", "action": "KEY_E", "label": "Glory Kill / Melee"},
+        {"slot": "reload", "action": "KEY_F", "label": "Switch Weapon Mod"},
+        {"slot": "weapon1", "action": "KEY_1", "label": "Combat Shotgun"}
+      ]
+    },
+    {
+      "id": "batman-arkham-knight",
+      "name": "Batman: Arkham Knight",
+      "aliases": ["batman", "arkham knight", "arkham"],
+      "template": "third_person_action",
+      "verified": true,
+      "source_name": "Batman: Arkham Knight PC instruction manual (Steam): strike LMB, counter RMB tap, Space evade, E Batmobile, F grapple, X detective mode",
+      "source_url": "https://cdn.akamai.steamstatic.com/steam/apps/208650/manuals/BAK_PC_ManInt_ENG_072015_v22_MC.pdf?t=1437512354",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Strike"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Counter"},
+        {"slot": "jump", "action": "KEY_SPACE", "label": "Evade / Glide"},
+        {"slot": "interact", "action": "KEY_E", "label": "Call / Enter Batmobile"},
+        {"slot": "ability1", "action": "KEY_Q", "label": "Cape Stun"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Grapple"}
+      ]
+    },
+    {
+      "id": "rise-of-the-tomb-raider",
+      "name": "Rise of the Tomb Raider",
+      "aliases": ["tomb raider", "lara croft", "rise tomb raider"],
+      "template": "third_person_action",
+      "verified": true,
+      "source_name": "Feral Interactive official manual: Rise of the Tomb Raider default keyboard controls (WASD, Space jump, C dodge, E interact, F melee)",
+      "source_url": "https://support.feralinteractive.com/docs/en/riseofthetombraider/latest/steam/manual/",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Fire"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Aim"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Melee"}
+      ]
+    },
+    {
+      "id": "god-of-war-2018",
+      "name": "God of War (2018)",
+      "aliases": ["god of war", "gow", "kratos"],
+      "template": "third_person_action",
+      "verified": true,
+      "source_name": "StrategyWiki: God of War (2018) Windows controls (LMB light, RMB heavy, Q block, E interact, Space evade, F son action)",
+      "source_url": "https://strategywiki.org/wiki/God_of_War_(2018)/Controls",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Light Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Heavy Attack"},
+        {"slot": "jump", "action": "KEY_SPACE", "label": "Evade"},
+        {"slot": "ability1", "action": "KEY_Q", "label": "Block / Parry"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Son Action"}
+      ]
+    },
+    {
+      "id": "marvels-spider-man-remastered",
+      "name": "Marvel's Spider-Man Remastered",
+      "aliases": ["spider-man", "spiderman", "marvel spider man", "spider man"],
+      "template": "third_person_action",
+      "verified": true,
+      "source_name": "Marvel's Spider-Man Remastered default PC controls (LMB attack, RMB aim, Space jump/web zip, F webstrike, Q yank & throw, E gadget, Left Ctrl dodge)",
+      "source_url": "https://www.magicgameworld.com/marvels-spider-man-remastered-pc-controls/",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Aim"},
+        {"slot": "jump", "action": "KEY_SPACE", "label": "Jump / Web Zip"},
+        {"slot": "interact", "action": "KEY_E", "label": "Use Gadget"},
+        {"slot": "ability1", "action": "KEY_Q", "label": "Yank & Throw"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Webstrike"}
+      ]
+    },
+    {
+      "id": "star-wars-jedi-fallen-order",
+      "name": "Star Wars Jedi: Fallen Order",
+      "aliases": ["jedi fallen order", "fallen order", "star wars"],
+      "template": "third_person_action",
+      "verified": false,
+      "source_name": "Star Wars Jedi: Fallen Order PC controls guide (published lists disagree on Force/interact keys, so this entry is marked unverified)",
+      "source_url": "https://www.magicgameworld.com/star-wars-jedi-fallen-order-controls-guide/",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Lightsaber Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Block / Parry"},
+        {"slot": "ability1", "action": "KEY_F", "label": "Force Attack"},
+        {"slot": "ability2", "action": "KEY_Z", "label": "Evade"}
+      ]
+    },
+    {
+      "id": "the-witcher-3",
+      "name": "The Witcher 3: Wild Hunt",
+      "aliases": ["witcher", "witcher 3", "geralt", "the witcher"],
+      "template": "open_world",
+      "verified": false,
+      "source_name": "CD Projekt Red official PC manual: Witcher 3 default keyboard assignment (LMB fast attack, RMB witcher senses/parry, Space jump, Alt dodge, E interact, Q cast sign, Shift sprint, M map)",
+      "source_url": "https://cdn-l-thewitcher.cdprojektred.com/media/TW3/Pdf/Manuals/PC/The_Witcher_3_Wild_Hunt_Game_Manual_PC_EN.pdf",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Fast Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Parry / Senses"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "vehicle_use", "action": "KEY_F", "label": "Consumable 2"}
+      ]
+    },
+    {
+      "id": "cyberpunk-2077",
+      "name": "Cyberpunk 2077",
+      "aliases": ["cyberpunk", "cp2077", "night city"],
+      "template": "open_world",
+      "verified": true,
+      "source_name": "Cyberpunk 2077 PC default hotkeys (WASD, Space jump, Shift sprint, C crouch, F interact, E cyberware, Q quick melee, Tab scanner)",
+      "source_url": "https://www.magicgameworld.com/cyberpunk-2077-pc-game-hotkeys/",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Fire"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Aim"},
+        {"slot": "interact", "action": "KEY_F", "label": "Interact"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "vehicle_use", "action": "KEY_Q", "label": "Quick Melee"},
+        {"slot": "map", "action": "KEY_TAB", "label": "Scanner"}
+      ]
+    },
+    {
+      "id": "red-dead-redemption-2",
+      "name": "Red Dead Redemption 2",
+      "aliases": ["rdr2", "red dead", "red dead redemption 2", "red dead redemption"],
+      "template": "open_world",
+      "verified": false,
+      "source_name": "Red Dead Redemption 2 default PC keybindings (community document; secondary bindings vary between published lists, so this entry is marked unverified)",
+      "source_url": "https://github.com/jonas-lundahl/rdr2-trainer/blob/main/docs/default-pc-keybindings.md",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Fire"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Aim"},
+        {"slot": "interact", "action": "KEY_E", "label": "Interact / Horse"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "vehicle_use", "action": "KEY_F", "label": "Melee Attack"}
+      ]
+    },
+    {
+      "id": "skyrim-special-edition",
+      "name": "The Elder Scrolls V: Skyrim — Special Edition",
+      "aliases": ["skyrim", "skyrim se", "elder scrolls", "tesv"],
+      "template": "open_world",
+      "verified": true,
+      "source_name": "UESP Wiki: Skyrim controls (WASD, Alt sprint, Space jump, Ctrl sneak, LMB right hand, RMB block/left hand, Z shout, E activate, M map)",
+      "source_url": "https://en.uesp.net/wiki/Skyrim:Controls",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack (Right Hand)"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Block / Left Hand"},
+        {"slot": "sprint", "action": "KEY_LALT", "label": "Sprint"},
+        {"slot": "vehicle_use", "action": "KEY_Z", "label": "Shout / Power"}
+      ]
+    },
+    {
+      "id": "fallout-4",
+      "name": "Fallout 4",
+      "aliases": ["fallout 4", "fallout"],
+      "template": "open_world",
+      "verified": true,
+      "source_name": "Fallout 4 PC default controls guide (LMB attack, RMB aim/block, Space jump, Left Shift sprint, Q V.A.T.S., E activate, Tab Pip-Boy, R reload)",
+      "source_url": "https://gamefaqs.gamespot.com/pc/164594-fallout-4/faqs/72575",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Aim / Block"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "vehicle_use", "action": "KEY_Q", "label": "V.A.T.S."},
+        {"slot": "map", "action": "KEY_TAB", "label": "Pip-Boy"}
+      ]
+    },
+    {
+      "id": "elden-ring",
+      "name": "Elden Ring",
+      "aliases": ["elden ring", "souls"],
+      "template": "action_rpg",
+      "verified": false,
+      "source_name": "Elden Ring PC keybindings at launch (Space dodge, F jump, R flask, E interact, G map); later updates changed some defaults, so this entry is marked unverified",
+      "source_url": "https://www.shacknews.com/article/128968/elden-ring-controls-and-pc-keybindings",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Light Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Guard"},
+        {"slot": "dodge", "action": "KEY_SPACE", "label": "Backstep / Dodge Roll"},
+        {"slot": "interact", "action": "KEY_R", "label": "Use Item / Flask"},
+        {"slot": "ability1", "action": "KEY_E", "label": "Interact"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Jump"}
+      ]
+    },
+    {
+      "id": "diablo-4",
+      "name": "Diablo IV",
+      "aliases": ["diablo 4", "diablo iv", "d4"],
+      "template": "action_rpg",
+      "verified": true,
+      "source_name": "Diablo IV wiki controls (LMB move/basic, RMB core skill, 1-4 skill slots, Space evade, Q potion, F force interact)",
+      "source_url": "https://diablo4.wiki.fextralife.com/Controls",
+      "overrides": [
+        {"slot": "move", "action": "SYS_MOUSE", "label": "Cursor / Move"},
+        {"slot": "look", "hide": true},
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Move / Basic Skill"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Core Skill"},
+        {"slot": "dodge", "action": "KEY_SPACE", "label": "Evade"},
+        {"slot": "interact", "action": "KEY_Q", "label": "Use Potion"},
+        {"slot": "ability1", "action": "KEY_1", "label": "Skill Slot 1"},
+        {"slot": "ability2", "action": "KEY_2", "label": "Skill Slot 2"}
+      ]
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "aliases": ["hades game"],
+      "template": "action_rpg",
+      "verified": true,
+      "source_name": "Hades PC controls guide (WASD move, LMB attack, RMB cast, Q special, Space dash, F call, E interact)",
+      "source_url": "https://www.neoseeker.com/hades-2020/walkthrough",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Cast"},
+        {"slot": "dodge", "action": "KEY_SPACE", "label": "Dash"},
+        {"slot": "ability1", "action": "KEY_Q", "label": "Special"},
+        {"slot": "ability2", "action": "KEY_F", "label": "Call"}
+      ]
+    },
+    {
+      "id": "genshin-impact",
+      "name": "Genshin Impact",
+      "aliases": ["genshin", "gi"],
+      "template": "action_rpg",
+      "verified": true,
+      "source_name": "Genshin Impact list of controls for PC (WASD, Space jump, Left Shift sprint, LMB attack, E elemental skill, Q elemental burst, F interact, R bow aim)",
+      "source_url": "https://game8.co/games/Genshin-Impact/archives/297508",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Normal Attack"},
+        {"slot": "secondary", "action": "KEY_R", "label": "Aim Mode (bow)"},
+        {"slot": "dodge", "action": "KEY_SPACE", "label": "Jump"},
+        {"slot": "interact", "action": "KEY_F", "label": "Interact"},
+        {"slot": "ability1", "action": "KEY_E", "label": "Elemental Skill"},
+        {"slot": "ability2", "action": "KEY_Q", "label": "Elemental Burst"}
+      ]
+    },
+    {
+      "id": "baldurs-gate-3",
+      "name": "Baldur's Gate 3",
+      "aliases": ["bg3", "baldurs gate 3", "baldurs gate"],
+      "template": "action_rpg",
+      "verified": true,
+      "source_name": "Baldur's Gate 3 controls for PC (mouse click move, WASD camera, Z jump, C sneak, Space end turn, Left Alt highlight)",
+      "source_url": "https://baldursgate3.wiki.fextralife.com/Controls",
+      "overrides": [
+        {"slot": "move", "action": "SYS_MOUSE", "label": "Cursor / Move"},
+        {"slot": "look", "hide": true},
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Select / Interact"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Context / Cancel"},
+        {"slot": "dodge", "action": "KEY_Z", "label": "Jump"},
+        {"slot": "interact", "action": "KEY_LALT", "label": "Highlight Objects"},
+        {"slot": "ability1", "action": "KEY_C", "label": "Sneak"},
+        {"slot": "ability2", "action": "KEY_SPACE", "label": "End Turn"}
+      ]
+    },
+    {
+      "id": "league-of-legends",
+      "name": "League of Legends",
+      "aliases": ["lol", "league", "league of legends"],
+      "template": "moba",
+      "verified": true,
+      "source_name": "League of Legends Wiki default hotkeys, Click-to-Move scheme (right-click move/attack, QWER abilities, D/F summoner spells, B recall)",
+      "source_url": "https://wiki.leagueoflegends.com/en-us/Controls_and_Hotkeys/Click_to_Move",
+      "overrides": [
+        {"slot": "attack", "action": "SYS_CLICK_RIGHT", "label": "Move / Attack"},
+        {"slot": "ability1", "action": "KEY_Q", "label": "Ability 1 (Q)"},
+        {"slot": "ability2", "action": "KEY_W", "label": "Ability 2 (W)"},
+        {"slot": "ability3", "action": "KEY_E", "label": "Ability 3 (E)"},
+        {"slot": "ability4", "action": "KEY_R", "label": "Ultimate (R)"},
+        {"slot": "summoner1", "action": "KEY_D", "label": "Summoner Spell 1"},
+        {"slot": "summoner2", "action": "KEY_F", "label": "Summoner Spell 2"}
+      ]
+    },
+    {
+      "id": "dota-2",
+      "name": "Dota 2",
+      "aliases": ["dota 2", "dota"],
+      "template": "moba",
+      "verified": true,
+      "source_name": "Dota 2 default hotkeys (right-click move/attack, Q W E abilities, R ultimate, Z-X-C-V-B-N items, F3 courier deliver)",
+      "source_url": "https://keybindr.app/templates/dota-2",
+      "overrides": [
+        {"slot": "attack", "action": "SYS_CLICK_RIGHT", "label": "Move / Attack"},
+        {"slot": "ability4", "action": "KEY_R", "label": "Ultimate"},
+        {"slot": "summoner1", "action": "KEY_Z", "label": "Item Slot 1"},
+        {"slot": "summoner2", "action": "KEY_T", "label": "TP Scroll"}
+      ]
+    },
+    {
+      "id": "smite",
+      "name": "Smite",
+      "aliases": ["smite"],
+      "template": "moba_aim",
+      "verified": true,
+      "source_name": "Official SMITE Wiki controls (LMB fire, RMB cancel, 1-4 abilities, F/G relics, B recall, C/Z consumables, I store); WASD and Space jump from Gamepressure; mouse camera from Qnnit",
+      "source_url": "https://smite.fandom.com/wiki/Controls",
+      "more_sources": ["https://gamepressure.com/smite/controls/z87179", "https://qnnit.com/smite-controls-for-pc-ps4-xbox-one/"],
+      "overrides": []
+    },
+    {
+      "id": "age-of-empires-iv",
+      "name": "Age of Empires IV",
+      "aliases": ["age of empires 4", "aoe4", "age of empires iv", "aoe iv"],
+      "template": "strategy",
+      "verified": true,
+      "source_name": "Xbox Wire official Age of Empires IV PC hotkeys (left click select, right click contextual order, Esc cancel, control groups 0-9)",
+      "source_url": "https://news.xbox.com/en-us/2021/10/22/age-of-empires-iv-hotkeys-revealed/",
+      "overrides": [
+        {"slot": "action1", "action": "KEY_A", "label": "Attack Move"},
+        {"slot": "action2", "action": "KEY_H", "label": "Town Centre (cycle)"},
+        {"slot": "group1", "action": "KEY_1", "label": "Control Group 1"},
+        {"slot": "group2", "action": "KEY_2", "label": "Control Group 2"}
+      ]
+    },
+    {
+      "id": "starcraft-ii",
+      "name": "StarCraft II",
+      "aliases": ["sc2", "starcraft 2", "starcraft"],
+      "template": "strategy",
+      "verified": true,
+      "source_name": "Blizzard official StarCraft II simplified controls guide (right-click move, A attack move, S stop, H hold, F1 idle worker, F2 select army, 1-9 control groups)",
+      "source_url": "https://news.blizzard.com/en-us/article/6640645/game-guide-simplified-controls",
+      "overrides": [
+        {"slot": "command", "action": "SYS_CLICK_RIGHT", "label": "Move"},
+        {"slot": "action1", "action": "KEY_A", "label": "Attack Move"},
+        {"slot": "action2", "action": "KEY_F2", "label": "Select Army"},
+        {"slot": "group1", "action": "KEY_1", "label": "Control Group 1"},
+        {"slot": "group2", "action": "KEY_2", "label": "Control Group 2"}
+      ]
+    },
+    {
+      "id": "civilization-vi",
+      "name": "Sid Meier's Civilization VI",
+      "aliases": ["civilization 6", "civ vi", "civ6", "civ"],
+      "template": "strategy",
+      "verified": true,
+      "source_name": "Civilization VI default PC keybinds (Enter next action/end turn, Space skip turn, M move to, A attack, F fortify, H fortify until healed, . next ready unit)",
+      "source_url": "https://shortcutposters.com/games/civilization-vi/",
+      "overrides": [
+        {"slot": "command", "action": "KEY_M", "label": "Move To"},
+        {"slot": "action1", "action": "KEY_ENTER", "label": "Next Action / End Turn"},
+        {"slot": "action2", "action": "KEY_SPACE", "label": "Skip Turn (unit)"},
+        {"slot": "group1", "action": "KEY_PERIOD", "label": "Next Ready Unit"},
+        {"slot": "group2", "action": "KEY_H", "label": "Fortify Until Healed"}
+      ]
+    },
+    {
+      "id": "total-war-warhammer-iii",
+      "name": "Total War: Warhammer III",
+      "aliases": ["total war warhammer 3", "warhammer 3", "tw wh3", "total war"],
+      "template": "strategy",
+      "verified": true,
+      "source_name": "Total War: Warhammer III battle keys read from the game's files (P pause, R toggle run/walk, WASD camera scroll, Q/E rotate, Enter end turn)",
+      "source_url": "https://twdatabase.com/battle-controls",
+      "overrides": [
+        {"slot": "action1", "action": "KEY_P", "label": "Pause Battle"},
+        {"slot": "action2", "action": "KEY_R", "label": "Toggle Run / Walk"},
+        {"slot": "group1", "action": "KEY_1", "label": "Group 1"},
+        {"slot": "group2", "action": "KEY_2", "label": "Group 2"}
+      ]
+    },
+    {
+      "id": "xcom-2",
+      "name": "XCOM 2",
+      "aliases": ["xcom 2", "xcom"],
+      "template": "strategy",
+      "verified": true,
+      "source_name": "Feral Interactive official XCOM 2 manual: default keyboard controls (right mouse move unit, Space confirm, 1-0 abilities, Y overwatch, R reload, Tab next unit)",
+      "source_url": "https://support.feralinteractive.com/docs/en/xcom2/latest/steam/manual/",
+      "overrides": [
+        {"slot": "select", "action": "SYS_CLICK_LEFT", "label": "Confirm / Fire"},
+        {"slot": "command", "action": "SYS_CLICK_RIGHT", "label": "Move Unit to Cursor"},
+        {"slot": "action1", "action": "KEY_1", "label": "Ability 1"},
+        {"slot": "action2", "action": "KEY_Y", "label": "Overwatch"},
+        {"slot": "group1", "action": "KEY_R", "label": "Reload"},
+        {"slot": "group2", "action": "KEY_TAB", "label": "Next Unit"}
+      ]
+    },
+    {
+      "id": "forza-horizon-5",
+      "name": "Forza Horizon 5",
+      "aliases": ["fh5", "forza horizon 5", "forza"],
+      "template": "racing",
+      "verified": true,
+      "source_name": "Forza Horizon 5 PC keyboard controls guide (W accelerate, S brake, A/D steer, Space handbrake, E shift up, Q shift down, Shift clutch, R rewind, Tab camera)",
+      "source_url": "https://www.magicgameworld.com/forza-horizon-5-pc-keyboard-controls-guide/",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.magicgameworld.com/forza-horizon-5-pc-keyboard-controls-guide/"},
+      "overrides": [
+        {"slot": "boost", "action": "KEY_LSHIFT", "label": "Clutch"},
+        {"slot": "camera", "action": "KEY_TAB", "label": "Switch Camera"},
+        {"slot": "reset", "action": "KEY_R", "label": "Rewind"}
+      ]
+    },
+    {
+      "id": "f1-24",
+      "name": "F1 24",
+      "aliases": ["f1 24", "formula 1 2024", "f1"],
+      "template": "racing_keys",
+      "verified": true,
+      "source_name": "F1 24 PC default keyboard controls (A accelerate, Z brake/reverse, ,/. steer, Space gear up, Shift gear down, F DRS/pit limiter, M overtake, C camera, X flashback, Esc pause)",
+      "source_url": "https://defkey.com/f1-24-shortcuts",
+      "more_sources": ["https://shortcutposters.com/games/f1-24/"],
+      "tilt": {"left": "KEY_COMMA", "right": "KEY_PERIOD", "source_url": "https://defkey.com/f1-24-shortcuts"},
+      "overrides": [
+        {"slot": "steer_left", "action": "KEY_COMMA", "label": "◀ Steer"},
+        {"slot": "steer_right", "action": "KEY_PERIOD", "label": "Steer ▶"},
+        {"slot": "gas", "action": "KEY_A", "label": "Gas"},
+        {"slot": "brake", "action": "KEY_Z", "label": "Brake / Rev"},
+        {"slot": "gear_up", "action": "KEY_SPACE", "label": "Gear Up"},
+        {"slot": "gear_down", "action": "KEY_LSHIFT", "label": "Gear Down"},
+        {"slot": "extra1", "action": "KEY_F", "label": "DRS / Pit"},
+        {"slot": "extra2", "action": "KEY_M", "label": "Overtake"},
+        {"slot": "camera", "action": "KEY_C", "label": "Camera"},
+        {"slot": "reset", "action": "KEY_X", "label": "Flashback"},
+        {"slot": "pause", "action": "KEY_ESC", "label": "Pause"}
+      ]
+    },
+    {
+      "id": "need-for-speed-heat",
+      "name": "Need for Speed Heat",
+      "aliases": ["nfs heat", "need for speed heat", "nfs"],
+      "template": "racing",
+      "verified": true,
+      "source_name": "EA official Need for Speed Heat PC text manual (W accelerate, S brake, A/D steer, Left Ctrl nitrous, Space handbrake, C camera, O/L manual gears)",
+      "source_url": "https://www.ea.com/able/resources/need-for-speed/need-for-speed-heat/pc/text-manual",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.ea.com/able/resources/need-for-speed/need-for-speed-heat/pc/text-manual"},
+      "overrides": [
+        {"slot": "boost", "action": "KEY_LCTRL", "label": "Nitrous"},
+        {"slot": "gear_up", "action": "KEY_O", "label": "Gear Up (manual)"},
+        {"slot": "gear_down", "action": "KEY_L", "label": "Gear Down (manual)"},
+        {"slot": "reset", "action": "KEY_TAB", "label": "Menu"}
+      ]
+    },
+    {
+      "id": "assetto-corsa-competizione",
+      "name": "Assetto Corsa Competizione",
+      "aliases": ["acc", "assetto corsa competizione"],
+      "template": "racing_keys",
+      "verified": true,
+      "source_name": "Assetto Corsa Competizione default keyboard controls (A gas, Z brake, ,/. steer, Space gear up, Left Alt gear down, S starter, Shift+I ignition, Alt+L pit limiter, L lights, Alt+R wipers, F1 camera, Esc pause)",
+      "source_url": "https://defkey.com/assetto-corsa-competizione-shortcuts",
+      "more_sources": ["https://www.magicgameworld.com/controls-for-assetto-corsa-competizione/"],
+      "tilt": {"left": "KEY_COMMA", "right": "KEY_PERIOD", "source_url": "https://defkey.com/assetto-corsa-competizione-shortcuts"},
+      "overrides": [
+        {"slot": "steer_left", "action": "KEY_COMMA", "label": "◀ Steer"},
+        {"slot": "steer_right", "action": "KEY_PERIOD", "label": "Steer ▶"},
+        {"slot": "gas", "action": "KEY_A", "label": "Gas"},
+        {"slot": "brake", "action": "KEY_Z", "label": "Brake"},
+        {"slot": "gear_up", "action": "KEY_SPACE", "label": "Gear Up"},
+        {"slot": "gear_down", "action": "KEY_LALT", "label": "Gear Down"},
+        {"slot": "extra1", "action": "KEY_S", "label": "Starter"},
+        {"slot": "extra2", "keys": ["KEY_LSHIFT", "KEY_I"], "label": "Ignition"},
+        {"slot": "extra3", "keys": ["KEY_LALT", "KEY_L"], "label": "Pit Limiter"},
+        {"slot": "extra4", "action": "KEY_L", "label": "Lights"},
+        {"slot": "extra5", "keys": ["KEY_LALT", "KEY_R"], "label": "Wipers"},
+        {"slot": "camera", "action": "KEY_F1", "label": "Camera"},
+        {"slot": "reset", "hide": true},
+        {"slot": "pause", "action": "KEY_ESC", "label": "Pause"}
+      ]
+    },
+    {
+      "id": "ea-sports-fc-25",
+      "name": "EA Sports FC 25",
+      "aliases": ["fc 25", "ea fc 25", "fifa"],
+      "template": "football",
+      "verified": false,
+      "source_name": "EA Sports FC 25 PC keyboard controls guide (mouse-move player control; keyboard presets differ between guides, so this entry is marked unverified)",
+      "source_url": "https://www.magicgameworld.com/ea-sports-fc-25-pc-keyboard-controls-guide/",
+      "overrides": [
+        {"slot": "move", "action": "SYS_MOUSE", "label": "Move Player (mouse)"},
+        {"slot": "pass", "action": "SYS_CLICK_RIGHT", "label": "Ground Pass"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Player Run / Change Player"},
+        {"slot": "through", "action": "KEY_A", "label": "Through Ball"},
+        {"slot": "cross", "action": "KEY_S", "label": "Lob Pass / Cross"},
+        {"slot": "switch_player", "action": "KEY_D", "label": "Finesse Shot"},
+        {"slot": "skill", "action": "KEY_R", "label": "Teammate Run"}
+      ]
+    },
+    {
+      "id": "rocket-league",
+      "name": "Rocket League",
+      "aliases": ["rocket league", "rl"],
+      "template": "football",
+      "verified": false,
+      "source_name": "Liquipedia Rocket League control settings (keyboard defaults listed there conflict with other published guides, so this entry is marked unverified)",
+      "source_url": "https://liquipedia.net/rocketleague/Control_settings",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.thegamer.com/rocket-league-beginners-tips/"},
+      "overrides": [
+        {"slot": "shoot", "action": "SYS_CLICK_LEFT", "label": "Boost"},
+        {"slot": "pass", "action": "SYS_CLICK_RIGHT", "label": "Jump"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Powerslide / Air Roll"},
+        {"slot": "through", "action": "KEY_SPACE", "label": "Ball Cam"},
+        {"slot": "cross", "hide": true},
+        {"slot": "switch_player", "action": "KEY_Q", "label": "Air Roll Left"},
+        {"slot": "skill", "action": "KEY_E", "label": "Air Roll Right"}
+      ]
+    },
+    {
+      "id": "nba-2k25",
+      "name": "NBA 2K25",
+      "aliases": ["nba 2k25", "nba2k25", "2k25", "nba"],
+      "template": "basketball",
+      "verified": true,
+      "source_name": "Official NBA 2K25 PC online manual (WASD move, Space pass, Numpad 5 shoot, Numpad 3 lob/block, Numpad 1 bounce pass, Left Shift post up)",
+      "source_url": "https://cdn.2k.com/nba/nba-2k25/manuals/pc/2KSWIN_NBA2K25_PC_Online_Manual_ENG.pdf",
+      "overrides": [
+        {"slot": "post_up", "action": "KEY_LSHIFT", "label": "Post Up / Protect"}
+      ]
+    },
+    {
+      "id": "street-fighter-6",
+      "name": "Street Fighter 6",
+      "aliases": ["sf6", "street fighter 6", "street fighter vi", "street fighter"],
+      "template": "fighting",
+      "verified": true,
+      "source_name": "Street Fighter 6 PC keyboard controls sourced from Capcom's official manual (WASD move; Classic U/I/O punches, J/K/L kicks, Y Drive Impact, Tab pause)",
+      "source_url": "https://shortcutposters.com/games/street-fighter-6/",
+      "overrides": [
+        {"slot": "attack1", "action": "KEY_U", "label": "Light Punch"},
+        {"slot": "attack2", "action": "KEY_J", "label": "Light Kick"},
+        {"slot": "attack3", "action": "KEY_I", "label": "Medium Punch"},
+        {"slot": "attack4", "action": "KEY_O", "label": "Heavy Punch"},
+        {"slot": "attack5", "action": "KEY_K", "label": "Medium Kick"},
+        {"slot": "attack6", "action": "KEY_L", "label": "Heavy Kick"},
+        {"slot": "special", "action": "KEY_Y", "label": "Drive Impact"}
+      ]
+    },
+    {
+      "id": "tekken-8",
+      "name": "Tekken 8",
+      "aliases": ["tekken 8", "tekken"],
+      "template": "fighting",
+      "verified": false,
+      "source_name": "Tekken 8 keyboard controls guide (published keyboard lists are thin and partly inconsistent, so this entry is marked unverified)",
+      "source_url": "https://tekken8.org/beginner/controls/",
+      "overrides": [
+        {"slot": "attack1", "action": "KEY_U", "label": "1 Left Punch"},
+        {"slot": "attack2", "action": "KEY_J", "label": "3 Left Kick"},
+        {"slot": "attack3", "action": "KEY_I", "label": "2 Right Punch"},
+        {"slot": "attack4", "action": "KEY_K", "label": "4 Right Kick"},
+        {"slot": "attack5", "action": "KEY_O", "label": "Heat Burst"},
+        {"slot": "attack6", "action": "KEY_L", "label": "Rage Art"},
+        {"slot": "special", "hide": true}
+      ]
+    },
+    {
+      "id": "mortal-kombat-1",
+      "name": "Mortal Kombat 1",
+      "aliases": ["mk1", "mortal kombat 1", "mortal kombat"],
+      "template": "fighting",
+      "verified": true,
+      "source_name": "Mortal Kombat 1 basic PC controls (WASD movement; J front punch, I back punch, K front kick, L back kick, O block, Semicolon kameo, Space grab)",
+      "source_url": "https://steelseries.com/blog/mortal-kombat-1-basic-controls-and-techniques-overview-1009",
+      "overrides": [
+        {"slot": "attack1", "action": "KEY_J", "label": "Front Punch"},
+        {"slot": "attack2", "action": "KEY_K", "label": "Front Kick"},
+        {"slot": "attack3", "action": "KEY_I", "label": "Back Punch"},
+        {"slot": "attack4", "action": "KEY_L", "label": "Back Kick"},
+        {"slot": "attack5", "action": "KEY_O", "label": "Block / Empower"},
+        {"slot": "attack6", "action": "KEY_SEMICOLON", "label": "Kameo"},
+        {"slot": "special", "action": "KEY_SPACE", "label": "Grab"}
+      ]
+    },
+    {
+      "id": "hollow-knight",
+      "name": "Hollow Knight",
+      "aliases": ["hollow knight", "hk"],
+      "template": "platformer",
+      "verified": true,
+      "source_name": "Hollow Knight Wiki controls table (PC keyboard: Z jump, X attack, A focus/cast, D dream nail, F quick cast, C dash, I inventory, Esc pause)",
+      "source_url": "https://hollowknight.wiki/w/Controls_(Hollow_Knight)",
+      "overrides": [
+        {"slot": "jump", "action": "KEY_Z", "label": "Jump"},
+        {"slot": "primary", "action": "KEY_X", "label": "Attack (Nail)"},
+        {"slot": "dash", "action": "KEY_C", "label": "Dash"},
+        {"slot": "secondary", "action": "KEY_A", "label": "Cast / Focus"},
+        {"slot": "interact", "action": "KEY_F", "label": "Quick Cast"},
+        {"slot": "extra", "action": "KEY_D", "label": "Dream Nail"}
+      ]
+    },
+    {
+      "id": "celeste",
+      "name": "Celeste",
+      "aliases": ["celeste"],
+      "template": "platformer",
+      "verified": true,
+      "source_name": "Celeste default PC binds guide (arrow keys move, Z jump, X dash/talk, C grab/climb, R quick restart, Esc pause)",
+      "source_url": "https://www.magicgameworld.com/celeste-controls-guide-default-binds/",
+      "overrides": [
+        {"slot": "jump", "action": "KEY_Z", "label": "Jump"},
+        {"slot": "primary", "action": "KEY_X", "label": "Dash"},
+        {"slot": "dash", "action": "KEY_C", "label": "Grab / Climb"},
+        {"slot": "secondary", "action": "KEY_TAB", "label": "Journal"},
+        {"slot": "interact", "hide": true},
+        {"slot": "extra", "action": "KEY_R", "label": "Quick Restart"}
+      ]
+    },
+    {
+      "id": "ori-and-the-will-of-the-wisps",
+      "name": "Ori and the Will of the Wisps",
+      "aliases": ["ori", "ori will of the wisps", "will of the wisps"],
+      "template": "platformer",
+      "verified": true,
+      "source_name": "Ori and the Will of the Wisps PC keyboard controls list (WASD/arrows move, Space jump, LMB ability 1, RMB grapple, Ctrl dash, Shift glide/grab, E interact)",
+      "source_url": "https://frondtech.com/ori-and-the-will-of-the-wisps-pc-keyboard-controls-key-bindings/",
+      "overrides": [
+        {"slot": "move", "action": "SYS_WASD", "label": "Move"},
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Ability 1 / Attack"},
+        {"slot": "dash", "action": "KEY_LCTRL", "label": "Dash"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Grapple"},
+        {"slot": "extra", "action": "KEY_LSHIFT", "label": "Grab / Glide"}
+      ]
+    },
+    {
+      "id": "cuphead",
+      "name": "Cuphead",
+      "aliases": ["cuphead"],
+      "template": "platformer",
+      "verified": true,
+      "source_name": "Cuphead Controls wiki (PC keyboard: arrow keys move, Z jump, X shoot, V EX move, Left Shift dash, Tab switch weapon, C lock in place)",
+      "source_url": "https://cuphead.wiki.fextralife.com/Cuphead_Controls",
+      "overrides": [
+        {"slot": "jump", "action": "KEY_Z", "label": "Jump"},
+        {"slot": "primary", "action": "KEY_X", "label": "Shoot"},
+        {"slot": "secondary", "action": "KEY_V", "label": "EX Move"},
+        {"slot": "interact", "action": "KEY_C", "label": "Lock in Place"},
+        {"slot": "extra", "action": "KEY_TAB", "label": "Switch Weapon"}
+      ]
+    },
+    {
+      "id": "dead-cells",
+      "name": "Dead Cells",
+      "aliases": ["dead cells"],
+      "template": "platformer",
+      "verified": true,
+      "source_name": "Official Dead Cells Wiki default controls (WASD/arrows move, Space jump, Shift roll, LMB main weapon, RMB secondary, Q/E skills, R use, F heal)",
+      "source_url": "https://deadcells.wiki.gg/wiki/Controls",
+      "overrides": [
+        {"slot": "move", "action": "SYS_WASD", "label": "Move"},
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Main Weapon"},
+        {"slot": "dash", "action": "KEY_LSHIFT", "label": "Roll"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Secondary Weapon"},
+        {"slot": "interact", "action": "KEY_R", "label": "Use / Interact"},
+        {"slot": "extra", "action": "KEY_F", "label": "Heal"}
+      ]
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft: Java Edition",
+      "aliases": ["minecraft", "minecraft java", "mc"],
+      "template": "survival_crafting",
+      "verified": true,
+      "source_name": "Minecraft Wiki controls, Java Edition (WASD move, Space jump, Left Shift sneak, Left Ctrl sprint, E inventory, F swap offhand, LMB break, RMB place/use)",
+      "source_url": "https://minecraft.wiki/w/Controls",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Break / Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Place / Use"},
+        {"slot": "interact", "action": "KEY_E", "label": "Inventory"},
+        {"slot": "sprint", "action": "KEY_LCTRL", "label": "Sprint"},
+        {"slot": "crouch", "action": "KEY_LSHIFT", "label": "Sneak"},
+        {"slot": "inventory", "action": "KEY_F", "label": "Swap Offhand"}
+      ]
+    },
+    {
+      "id": "terraria",
+      "name": "Terraria",
+      "aliases": ["terraria"],
+      "template": "survival_crafting",
+      "verified": true,
+      "source_name": "Official Terraria Wiki game controls (mouse aim, LMB use item, RMB interact, WASD + arrows move, Space jump, E grapple, H quick heal, J quick mana, R quick mount, Esc inventory)",
+      "source_url": "https://terraria.wiki.gg/wiki/Game_controls",
+      "overrides": [
+        {"slot": "look", "action": "SYS_MOUSE", "label": "Aim (cursor)"},
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Use Item / Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Interact"},
+        {"slot": "interact", "action": "KEY_E", "label": "Grapple"},
+        {"slot": "sprint", "action": "KEY_H", "label": "Quick Heal"},
+        {"slot": "crouch", "action": "KEY_R", "label": "Quick Mount"},
+        {"slot": "inventory", "action": "KEY_ESC", "label": "Inventory"}
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "aliases": ["rust game"],
+      "template": "survival_crafting",
+      "verified": true,
+      "source_name": "Rust default PC controls (WASD move, Left Shift sprint, Space jump, Ctrl crouch, LMB fire, RMB aim, R reload, E use, Tab inventory)",
+      "source_url": "https://keymap.io/controls/rust/",
+      "overrides": [
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Crouch"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "inventory", "action": "KEY_TAB", "label": "Inventory"}
+      ]
+    },
+    {
+      "id": "valheim",
+      "name": "Valheim",
+      "aliases": ["valheim"],
+      "template": "survival_crafting",
+      "verified": true,
+      "source_name": "Valheim Wiki default controls (WASD move, Space jump, Left Shift run, Left Ctrl sneak, LMB fire/attack, RMB block, E interact, Tab/I inventory, M map)",
+      "source_url": "https://valheim.fandom.com/wiki/Controls",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Block"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Run"},
+        {"slot": "crouch", "action": "KEY_LCTRL", "label": "Sneak"},
+        {"slot": "inventory", "action": "KEY_TAB", "label": "Inventory"}
+      ]
+    },
+    {
+      "id": "subnautica",
+      "name": "Subnautica",
+      "aliases": ["subnautica"],
+      "template": "survival_crafting",
+      "verified": true,
+      "source_name": "Subnautica Wiki key bindings (WASD move, Space move up/jump, C move down, Left Shift sprint, LMB left hand/use, RMB right hand, Tab PDA, E exit/holster)",
+      "source_url": "https://wiki.subnautica.com/sn/Key_Bindings",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Left Hand / Use"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Right Hand"},
+        {"slot": "jump", "action": "KEY_SPACE", "label": "Move Up / Jump"},
+        {"slot": "interact", "action": "KEY_E", "label": "Exit / Holster"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Sprint"},
+        {"slot": "crouch", "action": "KEY_C", "label": "Move Down"},
+        {"slot": "inventory", "action": "KEY_TAB", "label": "PDA / Inventory"}
+      ]
+    },
+    {
+      "id": "ark-survival-ascended",
+      "name": "ARK: Survival Ascended",
+      "aliases": ["ark", "ark ascended", "ark survival ascended", "asa"],
+      "template": "survival_crafting",
+      "verified": false,
+      "source_name": "ARK: Survival Ascended PC controls guide (published lists disagree on crouch/inventory keys, so this entry is marked unverified)",
+      "source_url": "https://www.magicgameworld.com/controls-for-ark-survival-ascended/",
+      "overrides": [
+        {"slot": "primary", "action": "SYS_CLICK_LEFT", "label": "Attack"},
+        {"slot": "secondary", "action": "SYS_CLICK_RIGHT", "label": "Secondary Attack"},
+        {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Run"},
+        {"slot": "inventory", "action": "KEY_I", "label": "Inventory"}
+      ]
+    },
+    {
+      "id": "free-fire",
+      "name": "Free Fire",
+      "aliases": ["ff", "freefire", "garena free fire", "free fire max"],
+      "template": "emulator_shooter",
+      "emulator": "BlueStacks",
+      "verified": false,
+      "source_name": "BlueStacks support: Free Fire default controls (WASD, Shift sprint, Space jump, C crouch, Z prone, R reload, 1-3 weapons, 4 heal, 5 grenade, F1 cursor, E skill, Q gloo wall, F pick up). Some key names are only pictures on the page",
+      "source_url": "https://support.bluestacks.com/hc/en-us/articles/360059239591-Free-Fire-on-PC-with-BlueStacks-5",
+      "more_sources": ["https://support.bluestacks.com/hc/en-us/articles/11055358500109", "https://support.bluestacks.com/hc/ja/articles/11055358500109", "https://support.bluestacks.com/hc/articles/4403550100621"],
+      "overrides": []
+    }
+  ]
+}

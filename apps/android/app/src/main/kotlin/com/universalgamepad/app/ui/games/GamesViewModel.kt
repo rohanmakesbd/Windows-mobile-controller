@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.universalgamepad.app.UniversalGamepadApp
 import com.universalgamepad.app.data.LayoutRepository
 import com.universalgamepad.app.data.StartingLayout
+import com.universalgamepad.app.layout.GameEntry
 import com.universalgamepad.app.layout.Layout
+import com.universalgamepad.app.layout.gameLayoutProfileId
 import com.universalgamepad.app.net.GamepadClient
 import com.universalgamepad.app.net.ProfileSummary
 import com.universalgamepad.app.net.ServerMsg
@@ -21,6 +23,13 @@ class GamesViewModel(
 
     private val _custom = MutableStateFlow(layouts.customControllers())
     val custom: StateFlow<List<Layout>> = _custom
+
+    /** The baked-in game library (template + per-game overrides for every game). */
+    val library: StateFlow<List<GameEntry>> = MutableStateFlow(layouts.gameCatalog())
+
+    /** Library games opened at least once, whose saved layout holds the user's edits. */
+    private val _savedGames = MutableStateFlow<Set<String>>(emptySet())
+    val savedGames: StateFlow<Set<String>> = _savedGames
 
     init {
         client.requestStatus()
@@ -47,6 +56,20 @@ class GamesViewModel(
 
     fun reloadCustom() {
         _custom.value = layouts.customControllers()
+        _savedGames.value = layouts.gameCatalog()
+            .filter { layouts.hasGameLayout(it.id) }
+            .map { it.id }
+            .toSet()
+    }
+
+    /**
+     * Opens a library game: builds (once) and selects its own saved layout, so
+     * edits made in the editor are kept for this game and no other.
+     */
+    fun chooseLibraryGame(entry: GameEntry) {
+        layouts.ensureGameLayout(entry)
+        choosePreset(gameLayoutProfileId(entry.id))
+        reloadCustom()
     }
 
     /** Makes a controller and selects it, ready for the editor. */

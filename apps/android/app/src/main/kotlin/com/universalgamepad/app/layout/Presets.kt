@@ -23,7 +23,7 @@ data class PadSpot(
 private enum class Family { XBOX, PLAYSTATION, NINTENDO, RETRO_SNES, RETRO_SEGA }
 
 /** Places controls on a 760 x 360 design that shrinks to fit a smaller screen. */
-private class Board(private val width: Float, private val height: Float) {
+internal class Board(private val width: Float, private val height: Float) {
     private val scale = minOf(1f, width / 760f, height / 360f)
     val spots = mutableListOf<PadSpot>()
 

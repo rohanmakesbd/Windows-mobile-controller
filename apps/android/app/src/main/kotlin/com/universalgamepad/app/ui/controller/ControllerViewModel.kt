@@ -33,6 +33,8 @@ class ControllerViewModel(
         client.onPhoneScreenDenied = action
     }
 
+    fun tiltChoicesFor(profileId: String) = layoutRepository.tiltChoicesFor(profileId)
+
     private var lastGame: String? = null
 
     init {
