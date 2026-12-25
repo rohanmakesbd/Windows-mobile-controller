@@ -7,6 +7,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Fixed
+- The Connect screen now shows the real connection error while connecting or reconnecting.
 - F1 24 and Assetto Corsa Competizione: steering under the left thumb, gas and brake under the right; added the missing DRS, overtake, starter, ignition, pit limiter, lights and wipers controls.
 - Tilt steering in library games now presses that game's own steering keys, and is not offered where there are none.
 - Smite: the mouse now aims the camera.

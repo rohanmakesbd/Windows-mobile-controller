@@ -76,8 +76,14 @@ fun ConnectScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (state.phase) {
-                ConnectionPhase.CONNECTING -> Text("Connecting…")
-                ConnectionPhase.RECONNECTING -> Text("Reconnecting…")
+                ConnectionPhase.CONNECTING -> {
+                    Text("Connecting…")
+                    ConnectionErrorText(state.error)
+                }
+                ConnectionPhase.RECONNECTING -> {
+                    Text("Reconnecting…")
+                    ConnectionErrorText(state.error)
+                }
                 ConnectionPhase.REJECTED -> Text(
                     "Connection refused" + (state.rejectReason?.let { ": $it" } ?: "")
                 )
@@ -175,4 +181,14 @@ fun ConnectScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ConnectionErrorText(error: String?) {
+    if (error == null) return
+    Text(
+        error,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+    )
 }
