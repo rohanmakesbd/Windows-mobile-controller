@@ -10,6 +10,11 @@ Update this file at the end of every library session.
 - Keyboard-steered racers set `tilt`; a game without it gets no tilt button.
 - Two keys pressed together use `keys` in the override, e.g. `["KEY_LSHIFT", "KEY_I"]`.
 
+## Last session (2026-12-25)
+
+No games added and no game bugs fixed: the session could not open any source page (web search was off).
+The real connection error now shows on the Connect screen. Turn on web access before the next library session.
+
 ## Games done: 51
 
 **Verified (37):** DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica.
