@@ -6,7 +6,7 @@
       "name": "Counter-Strike 2",
       "aliases": ["cs2", "counter strike", "counter-strike", "csgo"],
       "template": "fps",
-      "verified": true,
+      "verified": false,
       "source_name": "Counter-Strike 2 keyboard controls guide (WASD, Shift walk, Ctrl crouch, Space jump, R reload, B buy menu)",
       "source_url": "https://www.keyboardista.com/en/shortcuts/counter-strike-2-game/",
       "overrides": [
@@ -21,7 +21,7 @@
       "name": "Valorant",
       "aliases": ["valo"],
       "template": "fps",
-      "verified": true,
+      "verified": false,
       "source_name": "Valorant default PC keybinds (WASD, Left Shift walk, Left Ctrl crouch, Space jump, F use object, R reload)",
       "source_url": "https://www.setup.gg/game/valorant/best-keybinds/",
       "overrides": [
@@ -36,7 +36,7 @@
       "name": "Apex Legends",
       "aliases": ["apex"],
       "template": "fps",
-      "verified": true,
+      "verified": false,
       "source_name": "EA official help: Apex Legends controls for PC",
       "source_url": "https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/",
       "overrides": [
@@ -50,7 +50,7 @@
       "name": "Overwatch 2",
       "aliases": ["ow2", "overwatch"],
       "template": "fps",
-      "verified": true,
+      "verified": false,
       "source_name": "Overwatch 2 PC controls guide (Ctrl crouch, Shift Ability 1, E Ability 2, Q ultimate, F interact)",
       "source_url": "https://ag.hyperxgaming.com/article/13122/overwatch-2-controls-guide",
       "overrides": [
@@ -175,7 +175,7 @@
       "name": "The Witcher 3: Wild Hunt",
       "aliases": ["witcher", "witcher 3", "geralt", "the witcher"],
       "template": "open_world",
-      "verified": true,
+      "verified": false,
       "source_name": "CD Projekt Red official PC manual: Witcher 3 default keyboard assignment (LMB fast attack, RMB witcher senses/parry, Space jump, Alt dodge, E interact, Q cast sign, Shift sprint, M map)",
       "source_url": "https://cdn-l-thewitcher.cdprojektred.com/media/TW3/Pdf/Manuals/PC/The_Witcher_3_Wild_Hunt_Game_Manual_PC_EN.pdf",
       "overrides": [
@@ -374,20 +374,12 @@
       "id": "smite",
       "name": "Smite",
       "aliases": ["smite"],
-      "template": "moba",
+      "template": "moba_aim",
       "verified": true,
-      "source_name": "Official SMITE Wiki controls (WASD move, LMB fire, 1-4 abilities with 4 as ultimate, F/G relics, B recall, Space jump)",
+      "source_name": "Official SMITE Wiki controls (LMB fire, RMB cancel, 1-4 abilities, F/G relics, B recall, C/Z consumables, I store); WASD and Space jump from Gamepressure; mouse camera from Qnnit",
       "source_url": "https://smite.fandom.com/wiki/Controls",
-      "overrides": [
-        {"slot": "cursor", "action": "SYS_WASD", "label": "Move"},
-        {"slot": "attack", "action": "SYS_CLICK_LEFT", "label": "Fire"},
-        {"slot": "ability1", "action": "KEY_1", "label": "Ability 1"},
-        {"slot": "ability2", "action": "KEY_2", "label": "Ability 2"},
-        {"slot": "ability3", "action": "KEY_3", "label": "Ability 3"},
-        {"slot": "ability4", "action": "KEY_4", "label": "Ultimate"},
-        {"slot": "summoner1", "action": "KEY_F", "label": "Relic 1"},
-        {"slot": "summoner2", "action": "KEY_G", "label": "Relic 2"}
-      ]
+      "more_sources": ["https://gamepressure.com/smite/controls/z87179", "https://qnnit.com/smite-controls-for-pc-ps4-xbox-one/"],
+      "overrides": []
     },
     {
       "id": "age-of-empires-iv",
@@ -476,6 +468,7 @@
       "verified": true,
       "source_name": "Forza Horizon 5 PC keyboard controls guide (W accelerate, S brake, A/D steer, Space handbrake, E shift up, Q shift down, Shift clutch, R rewind, Tab camera)",
       "source_url": "https://www.magicgameworld.com/forza-horizon-5-pc-keyboard-controls-guide/",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.magicgameworld.com/forza-horizon-5-pc-keyboard-controls-guide/"},
       "overrides": [
         {"slot": "boost", "action": "KEY_LSHIFT", "label": "Clutch"},
         {"slot": "camera", "action": "KEY_TAB", "label": "Switch Camera"},
@@ -486,18 +479,24 @@
       "id": "f1-24",
       "name": "F1 24",
       "aliases": ["f1 24", "formula 1 2024", "f1"],
-      "template": "racing",
+      "template": "racing_keys",
       "verified": true,
-      "source_name": "F1 24 PC default keyboard controls (A accelerate, Z brake, ,/. steer, Space gear up, Shift gear down, F DRS, C next camera, X flashback)",
+      "source_name": "F1 24 PC default keyboard controls (A accelerate, Z brake/reverse, ,/. steer, Space gear up, Shift gear down, F DRS/pit limiter, M overtake, C camera, X flashback, Esc pause)",
       "source_url": "https://defkey.com/f1-24-shortcuts",
+      "more_sources": ["https://shortcutposters.com/games/f1-24/"],
+      "tilt": {"left": "KEY_COMMA", "right": "KEY_PERIOD", "source_url": "https://defkey.com/f1-24-shortcuts"},
       "overrides": [
-        {"slot": "move", "hide": true},
-        {"slot": "boost", "action": "KEY_A", "label": "Accelerate"},
-        {"slot": "handbrake", "action": "KEY_Z", "label": "Brake / Reverse"},
+        {"slot": "steer_left", "action": "KEY_COMMA", "label": "◀ Steer"},
+        {"slot": "steer_right", "action": "KEY_PERIOD", "label": "Steer ▶"},
+        {"slot": "gas", "action": "KEY_A", "label": "Gas"},
+        {"slot": "brake", "action": "KEY_Z", "label": "Brake / Rev"},
         {"slot": "gear_up", "action": "KEY_SPACE", "label": "Gear Up"},
         {"slot": "gear_down", "action": "KEY_LSHIFT", "label": "Gear Down"},
-        {"slot": "camera", "action": "KEY_C", "label": "Next Camera"},
-        {"slot": "reset", "action": "KEY_X", "label": "Flashback / Replay"}
+        {"slot": "extra1", "action": "KEY_F", "label": "DRS / Pit"},
+        {"slot": "extra2", "action": "KEY_M", "label": "Overtake"},
+        {"slot": "camera", "action": "KEY_C", "label": "Camera"},
+        {"slot": "reset", "action": "KEY_X", "label": "Flashback"},
+        {"slot": "pause", "action": "KEY_ESC", "label": "Pause"}
       ]
     },
     {
@@ -508,6 +507,7 @@
       "verified": true,
       "source_name": "EA official Need for Speed Heat PC text manual (W accelerate, S brake, A/D steer, Left Ctrl nitrous, Space handbrake, C camera, O/L manual gears)",
       "source_url": "https://www.ea.com/able/resources/need-for-speed/need-for-speed-heat/pc/text-manual",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.ea.com/able/resources/need-for-speed/need-for-speed-heat/pc/text-manual"},
       "overrides": [
         {"slot": "boost", "action": "KEY_LCTRL", "label": "Nitrous"},
         {"slot": "gear_up", "action": "KEY_O", "label": "Gear Up (manual)"},
@@ -519,18 +519,27 @@
       "id": "assetto-corsa-competizione",
       "name": "Assetto Corsa Competizione",
       "aliases": ["acc", "assetto corsa competizione"],
-      "template": "racing",
+      "template": "racing_keys",
       "verified": true,
-      "source_name": "Assetto Corsa Competizione default keyboard controls (A throttle, Z brake, ,/. steer, Space gear up, Left Alt gear down, Esc pause)",
-      "source_url": "https://shortcutposters.com/games/assetto-corsa-competizione/",
+      "source_name": "Assetto Corsa Competizione default keyboard controls (A gas, Z brake, ,/. steer, Space gear up, Left Alt gear down, S starter, Shift+I ignition, Alt+L pit limiter, L lights, Alt+R wipers, F1 camera, Esc pause)",
+      "source_url": "https://defkey.com/assetto-corsa-competizione-shortcuts",
+      "more_sources": ["https://www.magicgameworld.com/controls-for-assetto-corsa-competizione/"],
+      "tilt": {"left": "KEY_COMMA", "right": "KEY_PERIOD", "source_url": "https://defkey.com/assetto-corsa-competizione-shortcuts"},
       "overrides": [
-        {"slot": "move", "hide": true},
-        {"slot": "boost", "action": "KEY_A", "label": "Throttle (Gas)"},
-        {"slot": "handbrake", "action": "KEY_Z", "label": "Brake"},
+        {"slot": "steer_left", "action": "KEY_COMMA", "label": "◀ Steer"},
+        {"slot": "steer_right", "action": "KEY_PERIOD", "label": "Steer ▶"},
+        {"slot": "gas", "action": "KEY_A", "label": "Gas"},
+        {"slot": "brake", "action": "KEY_Z", "label": "Brake"},
         {"slot": "gear_up", "action": "KEY_SPACE", "label": "Gear Up"},
         {"slot": "gear_down", "action": "KEY_LALT", "label": "Gear Down"},
-        {"slot": "camera", "action": "KEY_COMMA", "label": "Steer Left"},
-        {"slot": "reset", "action": "KEY_PERIOD", "label": "Steer Right"}
+        {"slot": "extra1", "action": "KEY_S", "label": "Starter"},
+        {"slot": "extra2", "keys": ["KEY_LSHIFT", "KEY_I"], "label": "Ignition"},
+        {"slot": "extra3", "keys": ["KEY_LALT", "KEY_L"], "label": "Pit Limiter"},
+        {"slot": "extra4", "action": "KEY_L", "label": "Lights"},
+        {"slot": "extra5", "keys": ["KEY_LALT", "KEY_R"], "label": "Wipers"},
+        {"slot": "camera", "action": "KEY_F1", "label": "Camera"},
+        {"slot": "reset", "hide": true},
+        {"slot": "pause", "action": "KEY_ESC", "label": "Pause"}
       ]
     },
     {
@@ -559,6 +568,7 @@
       "verified": false,
       "source_name": "Liquipedia Rocket League control settings (keyboard defaults listed there conflict with other published guides, so this entry is marked unverified)",
       "source_url": "https://liquipedia.net/rocketleague/Control_settings",
+      "tilt": {"left": "KEY_A", "right": "KEY_D", "source_url": "https://www.thegamer.com/rocket-league-beginners-tips/"},
       "overrides": [
         {"slot": "shoot", "action": "SYS_CLICK_LEFT", "label": "Boost"},
         {"slot": "pass", "action": "SYS_CLICK_RIGHT", "label": "Jump"},
@@ -815,6 +825,18 @@
         {"slot": "sprint", "action": "KEY_LSHIFT", "label": "Run"},
         {"slot": "inventory", "action": "KEY_I", "label": "Inventory"}
       ]
+    },
+    {
+      "id": "free-fire",
+      "name": "Free Fire",
+      "aliases": ["ff", "freefire", "garena free fire", "free fire max"],
+      "template": "emulator_shooter",
+      "emulator": "BlueStacks",
+      "verified": false,
+      "source_name": "BlueStacks support: Free Fire default controls (WASD, Shift sprint, Space jump, C crouch, Z prone, R reload, 1-3 weapons, 4 heal, 5 grenade, F1 cursor, E skill, Q gloo wall, F pick up). Some key names are only pictures on the page",
+      "source_url": "https://support.bluestacks.com/hc/en-us/articles/360059239591-Free-Fire-on-PC-with-BlueStacks-5",
+      "more_sources": ["https://support.bluestacks.com/hc/en-us/articles/11055358500109", "https://support.bluestacks.com/hc/ja/articles/11055358500109", "https://support.bluestacks.com/hc/articles/4403550100621"],
+      "overrides": []
     }
   ]
 }

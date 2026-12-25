@@ -15,17 +15,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import com.universalgamepad.app.layout.TiltChoice
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.sqrt
-
-/** Which keys tilting presses. */
-enum class TiltKeys(val label: String, val left: String?, val right: String?) {
-    OFF("Tilt: Off", null, null),
-    AD("Tilt: A/D", "KEY_A", "KEY_D"),
-    ARROWS("Tilt: ◀▶", "KEY_LEFT", "KEY_RIGHT"),
-}
 
 /** Degrees of tilt that press a key; the player can change it within the range. */
 const val DEFAULT_TILT_DEGREES = 12
@@ -72,7 +66,7 @@ fun hasAccelerometer(context: Context): Boolean =
 
 /** While on screen, tilting the phone like a steering wheel holds the left or right key. */
 @Composable
-fun TiltSteer(keys: TiltKeys, pressDegrees: Float, onButton: (String, Boolean) -> Unit) {
+fun TiltSteer(keys: TiltChoice, pressDegrees: Float, onButton: (String, Boolean) -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle

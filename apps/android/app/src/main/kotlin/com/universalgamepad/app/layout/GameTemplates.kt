@@ -28,6 +28,8 @@ data class TemplateSlot(
     val y: Float,
     val width: Float,
     val height: Float,
+    /** Drawn only when a game gives it a key: templates cannot know these. */
+    val optional: Boolean = false,
 )
 
 data class GenreTemplate(
@@ -36,10 +38,16 @@ data class GenreTemplate(
     /** Whether sliding on empty screen space turns the camera/mouse. */
     val swipeLook: Boolean,
     val slots: List<TemplateSlot>,
+    /** The genre this belongs to in the library filter, when it is a second shape for one. */
+    val genre: String = id,
 )
 
 private fun btn(id: String, label: String, action: String, x: Float, y: Float, w: Float = 64f, h: Float = w) =
     TemplateSlot(id, TemplateSlotKind.BUTTON, label, action, x, y, w, h)
+
+/** A button with no key of its own, see [TemplateSlot.optional]. */
+private fun extra(id: String, x: Float, y: Float) =
+    TemplateSlot(id, TemplateSlotKind.BUTTON, "Extra", "", x, y, 56f, 56f, optional = true)
 
 private fun stick(id: String, label: String, action: String, x: Float, y: Float, size: Float = 120f) =
     TemplateSlot(id, TemplateSlotKind.STICK, label, action, x, y, size, size)
@@ -248,6 +256,85 @@ val GENRE_TEMPLATES: List<GenreTemplate> = listOf(
             shoulderBtn("inventory", "Inventory", "KEY_TAB", -8f),
         ),
     ),
+    // Racers that steer with single keys: no stick, steering left and pedals right.
+    GenreTemplate(
+        id = "racing_keys",
+        displayName = "Racing",
+        genre = "racing",
+        swipeLook = false,
+        slots = listOf(
+            btn("steer_left", "◀ Steer", "KEY_LEFT", 24f, -24f, 96f),
+            btn("steer_right", "Steer ▶", "KEY_RIGHT", 132f, -24f, 96f),
+            btn("gas", "Gas", "KEY_UP", -24f, -24f, 104f),
+            btn("brake", "Brake", "KEY_DOWN", -140f, -24f, 92f),
+            btn("gear_up", "Gear Up", "KEY_E", -24f, -144f),
+            btn("gear_down", "Gear Down", "KEY_Q", -100f, -144f),
+            extra("extra1", -176f, -144f),
+            extra("extra2", -252f, -144f),
+            extra("extra3", 24f, -132f),
+            extra("extra4", 92f, -132f),
+            extra("extra5", 160f, -132f),
+            shoulderBtn("camera", "Camera", "KEY_C", 8f),
+            shoulderBtn("reset", "Reset", "KEY_R", 84f),
+            shoulderBtn("pause", "Pause", "KEY_ESC", -8f),
+        ),
+    ),
+    // MOBAs played over the shoulder, where the mouse aims the camera.
+    GenreTemplate(
+        id = "moba_aim",
+        displayName = "MOBA",
+        genre = "moba",
+        swipeLook = true,
+        slots = listOf(
+            moveStick(),
+            lookStick(),
+            btn("attack", "Fire", "SYS_CLICK_LEFT", -160f, -40f, 84f),
+            btn("cancel", "Cancel", "SYS_CLICK_RIGHT", -256f, -92f, 56f),
+            btn("jump", "Jump", "KEY_SPACE", -256f, -24f, 56f),
+            btn("ability1", "Ability 1", "KEY_1", -220f, -156f, 60f),
+            btn("ability2", "Ability 2", "KEY_2", -152f, -156f, 60f),
+            btn("ability3", "Ability 3", "KEY_3", -84f, -156f, 60f),
+            btn("ability4", "Ultimate", "KEY_4", -16f, -156f, 60f),
+            btn("relic1", "Relic 1", "KEY_F", -16f, 84f, 56f),
+            btn("relic2", "Relic 2", "KEY_G", -80f, 84f, 56f),
+            btn("consumable1", "Item 1", "KEY_C", -144f, 84f, 56f),
+            btn("consumable2", "Item 2", "KEY_Z", -208f, 84f, 56f),
+            shoulderBtn("recall", "Recall", "KEY_B", -8f),
+            shoulderBtn("store", "Store", "KEY_I", -84f),
+        ),
+    ),
+    // Mobile shooters on a PC emulator. The defaults are BlueStacks' Free Fire controls.
+    GenreTemplate(
+        id = "emulator_shooter",
+        displayName = "FPS",
+        genre = "fps",
+        swipeLook = true,
+        slots = listOf(
+            moveStick(),
+            lookStick(),
+            btn("fire", "Fire", "SYS_CLICK_LEFT", -160f, -40f, 84f),
+            btn("jump", "Jump", "KEY_SPACE", -256f, -24f, 56f),
+            btn("crouch", "Crouch", "KEY_C", -256f, -92f, 56f),
+            btn("prone", "Prone", "KEY_Z", -324f, -24f, 56f),
+            btn("scope", "Scope", "SYS_CLICK_RIGHT", -16f, -156f, 60f),
+            btn("gloo", "Gloo Wall", "KEY_Q", -84f, -156f, 60f),
+            btn("skill", "Skill", "KEY_E", -152f, -156f, 60f),
+            btn("reload", "Reload", "KEY_R", -220f, -156f, 60f),
+            btn("weapon1", "Weapon 1", "KEY_1", -16f, 84f, 56f),
+            btn("weapon2", "Weapon 2", "KEY_2", -80f, 84f, 56f),
+            btn("weapon3", "Weapon 3", "KEY_3", -144f, 84f, 56f),
+            btn("heal", "Heal", "KEY_4", -208f, 84f, 56f),
+            btn("grenade", "Grenade", "KEY_5", -272f, 84f, 56f),
+            btn("sprint", "Sprint", "KEY_LSHIFT", 24f, -156f, 56f),
+            btn("interact", "Pick up", "KEY_F", 92f, -156f, 56f),
+            btn("interact2", "Action 2", "KEY_G", 160f, -156f, 56f),
+            btn("look_around", "Look Around", "KEY_V", 24f, -220f, 56f),
+            shoulderBtn("cursor", "F1 Cursor", "KEY_F1", 8f),
+            shoulderBtn("map", "Map", "KEY_M", 84f),
+            shoulderBtn("bag", "Bag", "KEY_TAB", -8f),
+            shoulderBtn("revive", "Revive", "KEY_B", -84f),
+        ),
+    ),
 )
 
 fun genreTemplate(id: String): GenreTemplate? = GENRE_TEMPLATES.find { it.id == id }
@@ -294,20 +381,23 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
         ?: return newLayout(gameLayoutProfileId(entry.id), entry.name)
     val overrides = entry.overrides.associateBy { it.slot }
     val board = Board(widthPx / density, heightPx / density)
-    val visibleSlots = mutableListOf<TemplateSlot>()
+    val steps = mutableListOf<List<MacroStep>>()
     for (slot in template.slots) {
         val override = overrides[slot.id]
         if (override?.hide == true) continue
-        val action = override?.action?.takeIf { it.isNotBlank() } ?: slot.action
+        val combo = override?.keys.orEmpty()
+        val action = if (combo.isNotEmpty()) MACRO_ACTION
+        else override?.action?.takeIf { it.isNotBlank() } ?: slot.action
+        if (action.isBlank()) continue
         val label = override?.label?.takeIf { it.isNotBlank() } ?: slot.label
         val kind = when (slot.kind) {
             TemplateSlotKind.BUTTON -> SpotKind.BUTTON
             TemplateSlotKind.STICK -> SpotKind.STICK
         }
         board.add(kind, label, action, slot.x, slot.y, slot.width, slot.height)
-        visibleSlots += slot
+        steps += if (combo.isEmpty()) emptyList() else listOf(MacroStep(keys = combo))
     }
-    val controls = board.spots.map { spot ->
+    val controls = board.spots.mapIndexed { index, spot ->
         val style = ControlStyle(
             x = spot.x * density,
             y = spot.y * density,
@@ -317,7 +407,7 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
         )
         val id = UUID.randomUUID().toString()
         when (spot.kind) {
-            SpotKind.BUTTON -> Control.ButtonControl(id, style, spot.action)
+            SpotKind.BUTTON -> Control.ButtonControl(id, style, spot.action, steps = steps[index])
             SpotKind.STICK -> Control.StickControl(id, style, spot.action)
             SpotKind.DPAD -> error("genre templates never use a d-pad spot")
         }
@@ -328,5 +418,5 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
         name = entry.name,
         controls = controls,
         swipeLook = template.swipeLook,
-    )
+    ).stamped()
 }

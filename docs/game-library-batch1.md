@@ -1,5 +1,7 @@
 # Game library — batch 1 (50 games)
 
+> This page records batch 1 as first shipped. Later changes, open bugs and next games are in [game-library-progress.md](game-library-progress.md).
+
 The Games screen now has a **Game library**: a searchable list of popular
 Windows PC games that support keyboard + mouse. Picking a game builds its
 layout from a **genre template** (what goes where on the screen) plus that

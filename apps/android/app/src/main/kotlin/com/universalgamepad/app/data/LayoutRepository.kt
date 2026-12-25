@@ -3,6 +3,9 @@ package com.universalgamepad.app.data
 import android.content.Context
 import com.universalgamepad.app.layout.Control
 import com.universalgamepad.app.layout.GameEntry
+import com.universalgamepad.app.layout.TiltChoice
+import com.universalgamepad.app.layout.refreshedGameLayout
+import com.universalgamepad.app.layout.tiltChoices
 import com.universalgamepad.app.layout.Layout
 import com.universalgamepad.app.layout.buildGameLayout
 import com.universalgamepad.app.layout.defaultControls
@@ -115,14 +118,11 @@ class LayoutRepository(private val context: Context) {
     }
 
     /**
-     * The library game's saved layout, building and saving it from its template
-     * plus overrides on first use. Later calls return the saved layout, so the
-     * user's own edits to this game survive — they are saved per game, under
-     * `game_<id>`, by the layout editor like every other layout.
+     * The library game's saved layout, building it from its template plus
+     * overrides on first use. The user's own edits are kept (saved per game,
+     * under `game_<id>`); a layout they never edited follows later catalog fixes.
      */
     fun ensureGameLayout(entry: GameEntry): Layout {
-        val profileId = gameLayoutProfileId(entry.id)
-        listLayouts(profileId).firstOrNull()?.let { return it }
         // The controller is always landscape, even if the phone is still portrait right now.
         val metrics = context.resources.displayMetrics
         val built = buildGameLayout(
@@ -131,9 +131,14 @@ class LayoutRepository(private val context: Context) {
             heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
             density = metrics.density,
         )
-        save(built)
-        return built
+        val saved = listLayouts(built.profileId).firstOrNull() ?: return built.also { save(it) }
+        val current = refreshedGameLayout(saved, built)
+        if (current !== saved) save(current)
+        return current
     }
+
+    /** The tilt steering choices for the layout that is on screen. */
+    fun tiltChoicesFor(profileId: String): List<TiltChoice> = tiltChoices(profileId, gameCatalog())
 
     /** True once a library game has been opened (and therefore has a saved layout). */
     fun hasGameLayout(gameId: String): Boolean =
@@ -183,29 +188,18 @@ class LayoutRepository(private val context: Context) {
         val existing = listLayouts(profileId).firstOrNull()
         // The user's own controller is theirs, however it looks (even empty).
         if (existing != null && isCustom(profileId)) return existing
-        // A library game's saved layout is the user's edits to that game; keep it as-is.
-        if (existing != null && gameIdFromProfileId(profileId) != null) return existing
+        val libraryGameId = gameIdFromProfileId(profileId)
+        if (libraryGameId != null) {
+            // First use, after the editor's Reset, or to bring an unedited copy up to date.
+            val entry = gameCatalog().find { it.id == libraryGameId }
+            if (entry != null) return ensureGameLayout(entry)
+            if (existing != null) return existing
+        }
         if (existing != null && (profileId.startsWith("pad_") || !isUnusable(existing, actions))) return existing
         existing?.let { delete(it) }
 
         // The controller is always landscape, even if the phone is still portrait right now.
         val metrics = context.resources.displayMetrics
-        // Rebuild a library game from its template plus overrides (first use, or
-        // after the editor's Reset deleted the saved copy).
-        val libraryGameId = gameIdFromProfileId(profileId)
-        if (libraryGameId != null) {
-            val entry = gameCatalog().find { it.id == libraryGameId }
-            if (entry != null) {
-                val built = buildGameLayout(
-                    entry,
-                    widthPx = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
-                    heightPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat(),
-                    density = metrics.density,
-                )
-                save(built)
-                return built
-            }
-        }
         val preset = if (profileId.startsWith("pad_")) padPreset(profileId.removePrefix("pad_")) else null
         if (preset != null) {
             val built = newLayout(profileId, preset.name).copy(

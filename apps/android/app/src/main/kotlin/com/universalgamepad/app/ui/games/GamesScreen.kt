@@ -235,7 +235,7 @@ fun GamesScreen(
                                 onClick = { libraryGenre = null },
                             )
                         }
-                        items(GENRE_TEMPLATES, key = { it.id }) { template ->
+                        items(GENRE_TEMPLATES.filter { it.id == it.genre }, key = { it.id }) { template ->
                             GenreChip(
                                 label = template.displayName,
                                 selected = libraryGenre == template.id,
@@ -329,6 +329,9 @@ private fun GameLibraryCard(entry: GameEntry, saved: Boolean, onClick: () -> Uni
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(genreName, style = MaterialTheme.typography.bodySmall)
+                if (entry.emulator.isNotBlank()) {
+                    Text("Emulator: ${entry.emulator}", style = MaterialTheme.typography.bodySmall)
+                }
                 if (entry.verified) {
                     Text("Verified", style = MaterialTheme.typography.bodySmall)
                 } else {

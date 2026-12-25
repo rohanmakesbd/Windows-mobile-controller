@@ -128,6 +128,8 @@ data class Layout(
     /** Sliding on empty screen space moves the PC mouse, like the camera in a mobile game. */
     @SerialName("swipe_look") val swipeLook: Boolean = true,
     @SerialName("look_sensitivity") val lookSensitivity: Float = 1.0f,
+    /** Fingerprint of the library defaults this was built from, see [refreshedGameLayout]. */
+    @SerialName("catalog_stamp") val catalogStamp: String? = null,
 )
 
 val layoutJson = Json {

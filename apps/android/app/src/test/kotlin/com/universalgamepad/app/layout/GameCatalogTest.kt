@@ -27,7 +27,7 @@ class GameCatalogTest {
     @Test
     fun `catalog json parses in full`() {
         assertEquals(1, catalog.version)
-        assertEquals(50, catalog.games.size)
+        assertEquals(51, catalog.games.size)
     }
 
     @Test
@@ -46,8 +46,8 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `every game uses an existing template and all twelve templates are used`() {
-        assertEquals(12, GENRE_TEMPLATES.size)
+    fun `every game uses an existing template and every template is used`() {
+        assertEquals(15, GENRE_TEMPLATES.size)
         val templateIds = GENRE_TEMPLATES.map { it.id }.toSet()
         catalog.games.forEach { entry ->
             assertTrue("${entry.id} uses unknown template ${entry.template}", entry.template in templateIds)
@@ -74,6 +74,8 @@ class GameCatalogTest {
             val slotIds = template.slots.map { it.id }
             assertEquals("$template duplicate slot ids", slotIds.size, slotIds.toSet().size)
             for (slot in template.slots) {
+                // An optional slot has no key until a game gives it one.
+                if (slot.optional) continue
                 val valid = when (slot.kind) {
                     TemplateSlotKind.BUTTON -> isValidButtonAction(slot.action)
                     TemplateSlotKind.STICK -> isValidStickAction(slot.action)
@@ -153,9 +155,15 @@ class GameCatalogTest {
             val layout = buildGameLayout(entry, 760f * 2f, 360f * 2f, 2f)
             for (control in layout.controls) {
                 when (control) {
-                    is Control.ButtonControl -> assertTrue(
-                        "${entry.id}/${control.style.label}", isValidButtonAction(control.action),
-                    )
+                    is Control.ButtonControl -> {
+                        // A combination button sends the keys of its macro steps.
+                        val sent = if (control.action == MACRO_ACTION) control.steps.flatMap { it.keys }
+                        else listOf(control.action)
+                        assertTrue(
+                            "${entry.id}/${control.style.label}",
+                            sent.isNotEmpty() && sent.all { isValidButtonAction(it) },
+                        )
+                    }
                     is Control.StickControl -> assertTrue(
                         "${entry.id}/${control.style.label}", isValidStickAction(control.action),
                     )
@@ -179,7 +187,7 @@ class GameCatalogTest {
         assertTrue(f1Layout.controls.none { it is Control.StickControl })
         assertTrue(!f1Layout.swipeLook)
         val f1Buttons = f1Layout.controls.filterIsInstance<Control.ButtonControl>()
-        assertTrue(f1Buttons.any { it.action == "KEY_A" && it.style.label == "Accelerate" })
+        assertTrue(f1Buttons.any { it.action == "KEY_A" && it.style.label == "Gas" })
     }
 
     @Test
@@ -214,23 +222,29 @@ class GameCatalogTest {
         val games = catalog.games
         val racing = filterGameCatalog(games, "", "racing")
         assertEquals(4, racing.size)
-        assertTrue(racing.all { it.template == "racing" })
+        assertTrue(racing.all { genreTemplate(it.template)?.genre == "racing" })
         val fpsSearch = filterGameCatalog(games, "apex", "fps")
         assertEquals(listOf("apex-legends"), fpsSearch.map { it.id })
         assertTrue(filterGameCatalog(games, "apex", "racing").isEmpty())
         // Filtering never reorders the catalog.
         assertEquals(
-            games.filter { it.template == "fps" }.map { it.id },
+            games.filter { genreTemplate(it.template)?.genre == "fps" }.map { it.id },
             filterGameCatalog(games, "", "fps").map { it.id },
         )
     }
 
     @Test
-    fun `unverified entries are exactly the ones whose sources conflict`() {
+    fun `unverified entries are those with doubtful sources or missing core actions`() {
         val unverified = catalog.games.filter { !it.verified }.map { it.id }.toSet()
         assertEquals(
             setOf(
                 "call-of-duty-warzone",
+                "overwatch-2",
+                "valorant",
+                "apex-legends",
+                "counter-strike-2",
+                "the-witcher-3",
+                "free-fire",
                 "star-wars-jedi-fallen-order",
                 "red-dead-redemption-2",
                 "elden-ring",

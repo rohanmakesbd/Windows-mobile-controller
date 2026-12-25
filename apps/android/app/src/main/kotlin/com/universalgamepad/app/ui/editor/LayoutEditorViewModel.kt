@@ -221,7 +221,8 @@ class LayoutEditorViewModel(
         }
         // Replace the layout being edited, so the controller screen picks it up.
         val name = if (profileId.startsWith("my_")) _layout.value.name else imported.name
-        commit(imported.copy(id = _layout.value.id, profileId = profileId, name = name))
+        // An imported layout is the user's choice, so catalog fixes must not replace it.
+        commit(imported.copy(id = _layout.value.id, profileId = profileId, name = name, catalogStamp = null))
         _message.value = "Layout imported"
     }
 
