@@ -431,6 +431,8 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
             width = spot.width,
             height = spot.height,
             label = spot.label,
+            // Sticks keep their text; every button gets a picture.
+            icon = if (spot.kind == SpotKind.BUTTON) iconForLabel(spot.label) else "",
         )
         val id = UUID.randomUUID().toString()
         when (spot.kind) {

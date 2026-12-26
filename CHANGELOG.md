@@ -6,6 +6,9 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ## [Unreleased]
 
+### Changed
+- Library games now show a picture on every button, with a short name under it where the picture alone is not clear. "Use text" in the layout editor still switches a button back.
+
 ### Fixed
 - Valorant: added the Buy Menu button (B).
 - Overwatch 2, Valorant, Apex Legends, Counter-Strike 2 and The Witcher 3: added missing ability and action buttons.
