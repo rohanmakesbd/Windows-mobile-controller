@@ -16,6 +16,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 - A library layout you never edited now receives later catalog fixes.
 
 ### Added
+- Library games show icons on common buttons (jump, reload, crouch, grenade, map and similar). Other buttons keep their text. Layouts you edited are not changed.
 - Ten games: Black Myth: Wukong, Monster Hunter Wilds, Battlefield 6, ARC Raiders, Escape from Tarkov, World of Warcraft, Final Fantasy XIV, Sekiro, Euro Truck Simulator 2 (with tilt steering) and Black Desert.
 - Ten games: Warframe, Destiny 2, Helldivers 2, Palworld, Hogwarts Legacy, Path of Exile 2, The Finals, Delta Force, Honor of Kings and Blood Strike.
 - Ten games: PUBG: Battlegrounds, Fortnite, GTA V, Rainbow Six Siege, Marvel Rivals, Roblox, Stardew Valley, PUBG Mobile, Call of Duty: Mobile and Mobile Legends.
