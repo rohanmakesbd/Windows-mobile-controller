@@ -202,4 +202,28 @@ class GameFixesTest {
         assertTrue(entry("honor-of-kings").emulator.isNotEmpty())
         assertTrue(entry("blood-strike").emulator.isNotEmpty())
     }
+
+    @Test
+    fun `batch 5 games keep their special buttons`() {
+        assertSends("black-myth-wukong", "KEY_LCTRL", "KEY_SPACE", "KEY_R")
+        assertSends("monster-hunter-wilds", "KEY_F", "KEY_E", "KEY_LALT", "SYS_SCROLL_UP")
+        assertSends("battlefield-6", "KEY_Q", "KEY_F", "KEY_F6")
+        assertSends("arc-raiders", "KEY_LALT", "SYS_SCROLL_DOWN")
+        assertTrue(listOf("KEY_LALT", "KEY_T") in layout("escape-from-tarkov").combos())
+        assertSends("world-of-warcraft", "KEY_TAB", "KEY_MINUS", "KEY_EQUALS")
+        assertSends("final-fantasy-xiv", "KEY_NUMPAD0", "KEY_EQUALS")
+        assertSends("sekiro", "KEY_LCTRL", "KEY_F", "KEY_Q")
+        assertSends("black-desert", "KEY_PERIOD", "KEY_V")
+    }
+
+    @Test
+    fun `euro truck simulator 2 steers drives and tilts`() {
+        assertSends(
+            "euro-truck-simulator-2",
+            "KEY_A", "KEY_D", "KEY_W", "KEY_S", "KEY_LSHIFT", "KEY_LCTRL",
+            "KEY_LBRACKET", "KEY_RBRACKET", "KEY_ENTER", "KEY_L", "KEY_P",
+        )
+        val choices = tiltChoices(gameLayoutProfileId("euro-truck-simulator-2"), games).drop(1)
+        assertEquals(listOf("KEY_A" to "KEY_D"), choices.map { it.left to it.right })
+    }
 }

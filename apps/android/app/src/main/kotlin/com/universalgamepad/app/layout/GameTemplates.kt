@@ -301,7 +301,10 @@ val GENRE_TEMPLATES: List<GenreTemplate> = listOf(
             shoulderBtn("camera", "Camera", "KEY_C", 8f),
             shoulderBtn("reset", "Reset", "KEY_R", 84f),
             shoulderBtn("pause", "Pause", "KEY_ESC", -8f),
-        ),
+            // Keyless top-row buttons for simulators with more switches (lights, horn, wipers).
+        ) + listOf(160f, 236f, -84f, -160f, -236f).mapIndexed { i, x ->
+            TemplateSlot("top${i + 1}", TemplateSlotKind.BUTTON, "Extra", "", x, 8f, 68f, 44f, optional = true)
+        },
     ),
     // MOBAs played over the shoulder, where the mouse aims the camera.
     GenreTemplate(

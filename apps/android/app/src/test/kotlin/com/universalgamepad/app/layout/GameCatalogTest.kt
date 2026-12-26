@@ -27,7 +27,7 @@ class GameCatalogTest {
     @Test
     fun `catalog json parses in full`() {
         assertEquals(1, catalog.version)
-        assertEquals(71, catalog.games.size)
+        assertEquals(81, catalog.games.size)
     }
 
     @Test
@@ -221,7 +221,7 @@ class GameCatalogTest {
     fun `genre filter returns only that genre and combines with search`() {
         val games = catalog.games
         val racing = filterGameCatalog(games, "", "racing")
-        assertEquals(4, racing.size)
+        assertEquals(5, racing.size)
         assertTrue(racing.all { genreTemplate(it.template)?.genre == "racing" })
         val fpsSearch = filterGameCatalog(games, "apex", "fps")
         assertEquals(listOf("apex-legends"), fpsSearch.map { it.id })
@@ -266,6 +266,12 @@ class GameCatalogTest {
                 "delta-force",
                 "honor-of-kings",
                 "blood-strike",
+                "black-myth-wukong",
+                "monster-hunter-wilds",
+                "arc-raiders",
+                "escape-from-tarkov",
+                "world-of-warcraft",
+                "sekiro",
             ),
             unverified,
         )
