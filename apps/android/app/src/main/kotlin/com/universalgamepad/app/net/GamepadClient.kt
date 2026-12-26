@@ -4,6 +4,8 @@ import com.universalgamepad.app.data.SecretStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.IOException
@@ -35,8 +36,8 @@ data class ConnectionState(
     val phase: ConnectionPhase = ConnectionPhase.DISCONNECTED,
     val serverName: String? = null,
     val rejectReason: String? = null,
-    /** Why the last attempt failed or the connection dropped; kept while retrying. */
-    val lastError: String? = null,
+    /** Why the last attempt failed. Kept while retrying, cleared once connected. */
+    val error: String? = null,
 )
 
 /**
@@ -100,7 +101,7 @@ class GamepadClient(
         pairingInfo = info
         wantsConnection = true
         reconnectAttempt = 0
-        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING)
+        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING) // drops an old error
         restart()
     }
 
@@ -209,7 +210,7 @@ class GamepadClient(
 
     private suspend fun runSession() {
         val info = pairingInfo ?: return
-        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING, lastError = _state.value.lastError)
+        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING, error = _state.value.error)
         var failure: String? = null
         try {
             val ctx = PinnedTrustManager.sslContextFor(info.fingerprint)
@@ -254,15 +255,16 @@ class GamepadClient(
 
             val pingJob = scope.launch(Dispatchers.IO) { pingLoop() }
             try {
-                failure = readLoop(reader)
+                readLoop(reader)
             } finally {
                 pingJob.cancel()
             }
         } catch (e: Exception) {
-            failure = connectionErrorText(e)
+            failure = describeConnectionError(e)
         } finally {
             closeSocketQuietly()
-            if (wantsConnection) scheduleReconnect(failure)
+            // A cancelled session was replaced by a newer one, which reports for itself.
+            if (wantsConnection && currentCoroutineContext().isActive) scheduleReconnect(failure)
         }
     }
 
@@ -275,18 +277,10 @@ class GamepadClient(
         }
     }
 
-    /** Reads until the connection ends, and returns why it ended. */
-    private suspend fun readLoop(reader: BufferedReader): String {
-        var failure = "The PC closed the connection"
+    private suspend fun readLoop(reader: BufferedReader) {
         while (true) {
-            val line = withContext(Dispatchers.IO) {
-                try {
-                    reader.readLine()
-                } catch (e: IOException) {
-                    failure = connectionErrorText(e)
-                    null
-                }
-            } ?: break
+            // A read error goes up to runSession, which shows it on the Connect screen.
+            val line = reader.readLine() ?: throw IOException("the PC closed the connection")
             if (line.isBlank()) continue
             val msg = try {
                 decodeServerMsg(line)
@@ -306,12 +300,11 @@ class GamepadClient(
                 is ServerMsg.HelloAck -> { /* only expected once, already consumed */ }
             }
         }
-        return failure
     }
 
     private fun scheduleReconnect(error: String?) {
         if (!wantsConnection) return
-        _state.value = ConnectionState(phase = ConnectionPhase.RECONNECTING, lastError = error)
+        _state.value = ConnectionState(phase = ConnectionPhase.RECONNECTING, error = error)
         val backoff = (BACKOFF_INITIAL_MS * (1 shl reconnectAttempt.coerceAtMost(5)))
             .coerceAtMost(BACKOFF_MAX_MS)
         reconnectAttempt++

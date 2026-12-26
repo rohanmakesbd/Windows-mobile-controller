@@ -8,7 +8,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ### Fixed
 - Overwatch 2, Valorant, Apex Legends, Counter-Strike 2 and The Witcher 3: added missing ability and action buttons.
-- The Connect screen now shows why a connection failed under "Reconnecting".
+- The Connect screen now shows the real connection error while connecting or reconnecting.
 - F1 24 and Assetto Corsa Competizione: steering under the left thumb, gas and brake under the right; added the missing DRS, overtake, starter, ignition, pit limiter, lights and wipers controls.
 - Tilt steering in library games now presses that game's own steering keys, and is not offered where there are none.
 - Smite: the mouse now aims the camera.

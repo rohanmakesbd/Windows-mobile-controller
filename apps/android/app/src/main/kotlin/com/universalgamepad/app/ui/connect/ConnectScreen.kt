@@ -12,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -76,24 +75,14 @@ fun ConnectScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val errorLine: @Composable () -> Unit = {
-                state.lastError?.let { error ->
-                    Text(
-                        error,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
             when (state.phase) {
                 ConnectionPhase.CONNECTING -> {
-                    // A retry keeps the previous error on screen, so it can be read.
-                    Text(if (state.lastError == null) "Connecting…" else "Reconnecting…")
-                    errorLine()
+                    Text("Connecting…")
+                    ConnectionErrorText(state.error)
                 }
                 ConnectionPhase.RECONNECTING -> {
                     Text("Reconnecting…")
-                    errorLine()
+                    ConnectionErrorText(state.error)
                 }
                 ConnectionPhase.REJECTED -> Text(
                     "Connection refused" + (state.rejectReason?.let { ": $it" } ?: "")
@@ -181,7 +170,7 @@ fun ConnectScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(pc.name.ifBlank { pc.host })
-                                Text(pc.host, style = MaterialTheme.typography.bodySmall)
+                                Text(pc.host, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                                 Button(onClick = { viewModel.reconnectTo(pc) }) {
                                     Text("Reconnect")
                                 }
@@ -192,4 +181,14 @@ fun ConnectScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ConnectionErrorText(error: String?) {
+    if (error == null) return
+    Text(
+        error,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+    )
 }

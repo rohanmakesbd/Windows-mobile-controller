@@ -11,6 +11,8 @@ Update this file at the end of every library session.
 - Two keys pressed together use `keys` in the override, e.g. `["KEY_LSHIFT", "KEY_I"]`.
 - The `fps` and `open_world` templates have keyless slots (`thumb1`-`thumb5`, `left1`-`left10`, `top1`-`top8`) for a game's extra actions.
 
+The Connect screen shows the real connection error (PR #41).
+
 ## Games done: 61
 
 **Verified (42):** Counter-Strike 2, Overwatch 2, DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica, Grand Theft Auto V, Marvel Rivals, Stardew Valley.

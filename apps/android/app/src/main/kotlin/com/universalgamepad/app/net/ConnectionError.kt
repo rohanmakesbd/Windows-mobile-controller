@@ -1,18 +1,27 @@
 package com.universalgamepad.app.net
 
-/**
- * The real reason a connection attempt failed, for the Connect screen: the
- * exception's kind and message, plus the underlying cause when it says more
- * (a TLS failure usually hides the certificate problem there).
- */
-fun connectionErrorText(error: Throwable): String {
-    fun describe(t: Throwable): String {
-        val name = t.javaClass.simpleName.ifBlank { "Error" }
-        val message = t.message?.trim().orEmpty()
-        return if (message.isEmpty()) name else "$name: $message"
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
+
+/** A plain-words hint, followed by the real error so it can be reported. */
+fun describeConnectionError(error: Throwable): String {
+    val hint = when (error) {
+        is SocketTimeoutException ->
+            "The PC did not answer in time. Check that both are on the same Wi-Fi."
+        is ConnectException ->
+            "Could not reach the PC program. Check that it is open and allowed through the firewall."
+        is NoRouteToHostException ->
+            "No network path to the PC. Check the Wi-Fi or the cable."
+        is UnknownHostException ->
+            "The PC address was not found. Check the IP address."
+        is SSLException ->
+            "The secure connection failed. Try scanning the QR code again."
+        else -> "The connection failed."
     }
-    val top = describe(error)
-    val cause = generateSequence(error.cause) { it.cause }.take(8).lastOrNull() ?: return top
-    val causeMessage = cause.message?.trim().orEmpty()
-    return if (causeMessage.isEmpty() || causeMessage in top) top else "$top (${describe(cause)})"
+    val name = error.javaClass.simpleName
+    val detail = error.message?.takeIf { it.isNotBlank() }?.let { "$name: $it" } ?: name
+    return "$hint\n($detail)"
 }
