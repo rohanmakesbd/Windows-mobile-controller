@@ -91,6 +91,36 @@ class GameFixesTest {
         assertEquals(listOf("free-fire"), filterGameCatalog(games, "free fire", "fps").map { it.id })
     }
 
+    private fun assertSends(id: String, vararg actions: String) {
+        val sent = layout(id).buttons().map { it.action }
+        for (action in actions) assertTrue("$id must send $action", action in sent)
+    }
+
+    @Test
+    fun `shooters have the abilities and actions they were missing`() {
+        assertSends("overwatch-2", "KEY_E", "KEY_Q", "KEY_LSHIFT", "KEY_V", "KEY_2")
+        assertSends("valorant", "KEY_Q", "KEY_E", "KEY_C", "KEY_X", "KEY_4")
+        assertSends("apex-legends", "KEY_Q", "KEY_Z", "KEY_V", "KEY_G", "SYS_SCROLL_DOWN")
+        assertSends("counter-strike-2", "KEY_B", "KEY_Q", "KEY_G", "KEY_5")
+        assertSends("the-witcher-3", "KEY_LALT", "KEY_Q", "KEY_1", "KEY_2")
+    }
+
+    @Test
+    fun `the newest mobile games run on an emulator`() {
+        for (id in listOf("pubg-mobile", "call-of-duty-mobile", "mobile-legends")) {
+            assertEquals(id, "BlueStacks", entry(id).emulator)
+        }
+        assertSends("mobile-legends", "KEY_Q", "KEY_E", "KEY_R", "KEY_G", "KEY_SPACE")
+    }
+
+    @Test
+    fun `no game sends the same key from two buttons with the same label`() {
+        for (game in games) {
+            val labels = layout(game.id).buttons().map { it.style.label }
+            assertEquals("${game.id} labels", labels.distinct(), labels)
+        }
+    }
+
     @Test
     fun `genre filter covers the extra templates of a genre`() {
         assertTrue(filterGameCatalog(games, "", "racing").any { it.id == "f1-24" })

@@ -49,6 +49,12 @@ private fun btn(id: String, label: String, action: String, x: Float, y: Float, w
 private fun extra(id: String, x: Float, y: Float) =
     TemplateSlot(id, TemplateSlotKind.BUTTON, "Extra", "", x, y, 56f, 56f, optional = true)
 
+/** Keyless buttons every shooter and open-world game may fill: a top row and a block above the move stick. */
+private val SHARED_EXTRAS: List<TemplateSlot> =
+    listOf(8f, 84f, 160f, 236f, -84f, -160f, -236f, -312f).mapIndexed { i, x ->
+        TemplateSlot("top${i + 1}", TemplateSlotKind.BUTTON, "Extra", "", x, 8f, 68f, 44f, optional = true)
+    } + (0 until 10).map { i -> extra("left${i + 1}", 24f + 64f * (i % 5), 64f + 64f * (i / 5)) }
+
 private fun stick(id: String, label: String, action: String, x: Float, y: Float, size: Float = 120f) =
     TemplateSlot(id, TemplateSlotKind.STICK, label, action, x, y, size, size)
 
@@ -91,7 +97,13 @@ val GENRE_TEMPLATES: List<GenreTemplate> = listOf(
             shootBtn("sprint", "Run", "KEY_LSHIFT", -260f, -24f, 56f),
             shootBtn("interact", "Interact", "KEY_E", -260f, -92f, 56f),
             shootBtn("weapon1", "Weapon 1", "KEY_1", -24f, -268f, 56f),
-        ),
+            // Within reach of the right thumb.
+            extra("thumb1", -188f, -168f),
+            extra("thumb2", -104f, -192f),
+            extra("thumb3", -260f, -160f),
+            extra("thumb4", -332f, -24f),
+            extra("thumb5", -332f, -92f),
+        ) + SHARED_EXTRAS,
     ),
     GenreTemplate(
         id = "third_person_action",
@@ -122,7 +134,13 @@ val GENRE_TEMPLATES: List<GenreTemplate> = listOf(
             aimBtn("sprint", "Run", "KEY_LSHIFT", column = 2, row = 0),
             aimBtn("vehicle_use", "Vehicle / Use", "KEY_F", column = 2, row = 1),
             shoulderBtn("map", "Map", "KEY_M", -8f),
-        ),
+            // Within reach of the right thumb.
+            extra("thumb1", -232f, 56f),
+            extra("thumb2", -232f, 128f),
+            extra("thumb3", -160f, -24f),
+            extra("thumb4", -232f, -24f),
+            extra("thumb5", -304f, -24f),
+        ) + SHARED_EXTRAS,
     ),
     GenreTemplate(
         id = "action_rpg",

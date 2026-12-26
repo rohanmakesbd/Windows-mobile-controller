@@ -9,46 +9,47 @@ Update this file at the end of every library session.
 - Mobile games played on a PC emulator set `emulator` (e.g. `BlueStacks`).
 - Keyboard-steered racers set `tilt`; a game without it gets no tilt button.
 - Two keys pressed together use `keys` in the override, e.g. `["KEY_LSHIFT", "KEY_I"]`.
+- The `fps` and `open_world` templates have keyless slots (`thumb1`-`thumb5`, `left1`-`left10`, `top1`-`top8`) for a game's extra actions.
 
-## Last session (2026-12-25)
+The Connect screen shows the real connection error (PR #41).
 
-No games added and no game bugs fixed: the session could not open any source page (web search was off).
-The real connection error now shows on the Connect screen. Turn on web access before the next library session.
+## Games done: 61
 
-## Games done: 51
+**Verified (42):** Counter-Strike 2, Overwatch 2, DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica, Grand Theft Auto V, Marvel Rivals, Stardew Valley.
 
-**Verified (37):** DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica.
-
-**Unverified (14):** Counter-Strike 2, Valorant, Apex Legends, Overwatch 2, The Witcher 3 (missing actions, below); Call of Duty: Warzone, Star Wars Jedi: Fallen Order, Red Dead Redemption 2, Elden Ring, EA Sports FC 25, Rocket League, Tekken 8, ARK: Survival Ascended (sources disagree); Free Fire (see below).
+**Unverified (19):** Valorant, Apex Legends, The Witcher 3, PUBG: Battlegrounds, Fortnite, Rainbow Six Siege, Roblox, PUBG Mobile, Call of Duty: Mobile, Mobile Legends (reasons below); Call of Duty: Warzone, Star Wars Jedi: Fallen Order, Red Dead Redemption 2, Elden Ring, EA Sports FC 25, Rocket League, Tekken 8, ARK: Survival Ascended (sources disagree); Free Fire.
 
 "Verified" here is about sources only. No layout has been confirmed on a real phone and PC.
 
-## Known bugs
+## Open bugs
 
-| Game | Problem |
+| Where | Problem |
 |---|---|
-| Overwatch 2 | No E (Ability 2) |
-| Valorant | No Q, E, C, X (abilities and ultimate) |
-| Apex Legends | No Q (tactical) and Z (ultimate) |
-| Counter-Strike 2 | No B (buy menu) |
-| The Witcher 3 | No Left Alt (dodge) |
-| Free Fire | BlueStacks shows several key names only as pictures, read here from their file names and the Japanese page. Check them in BlueStacks' Controls editor, then set verified |
-| All batch 1 games | Not re-audited for missing core actions. F1 24, Assetto Corsa Competizione and Smite were marked verified while missing some, so others may be too |
-| Smite | The official wiki page could not be opened directly (read through a search excerpt). It does not show WASD, Space or mouse look; those come from `more_sources`. Qnnit lists old relic keys and is used for mouse look only |
+| Valorant | No buy menu key: none of the pages opened show it |
+| Apex Legends | No ping: EA's page gives no keyboard key for it |
+| The Witcher 3 | No crossbow / quick item: it is the middle mouse button, which the app cannot send |
+| Rainbow Six Siege | No primary gadget (middle mouse) and no vault (the source does not list it) |
+| PUBG: Battlegrounds | No healing keys: sources disagree. Heal from the inventory |
+| Fortnite | Only one page lists these defaults; other guides differ |
+| Roblox | Each experience sets its own keys |
+| Free Fire | BlueStacks shows several key names only as pictures. Its page also lists X (hold cursor) and Y (akimbo), which are not on the pad |
+| PUBG Mobile, Call of Duty: Mobile, Mobile Legends | BlueStacks shows key names only as pictures. Mobile Legends has no "add skill point" key, and its basic attack key (Space) is a third-party suggestion |
+| All batch 1 games | Not re-audited for missing core actions |
+| Smite | The official wiki page could not be opened directly (read through a search excerpt). It does not show WASD, Space or mouse look; those come from `more_sources` |
+| App: reconnect | Tapping Connect while a retry is pending does not cancel that pending retry, which can restart a new connection (found by reading the code, not reproduced) |
+| App: mouse | The middle mouse button cannot be sent (affects the rows above) |
 
 Layouts saved by a build older than the catalog stamp are never replaced, because they may hold edits. Use **Edit → Reset** on such a game to get the new defaults.
 
 ## Next 10 games (bindings not researched yet)
 
-1. PUBG: Battlegrounds
-2. Fortnite
-3. Grand Theft Auto V (needs a source with the keys as text)
-4. Rainbow Six Siege
-5. Marvel Rivals
-6. Roblox
-7. Stardew Valley
-8. PUBG Mobile (emulator)
-9. Call of Duty: Mobile (emulator)
-10. Mobile Legends: Bang Bang (emulator)
-
-Fix the open bugs above before adding these.
+1. Warframe
+2. Destiny 2
+3. Helldivers 2
+4. Palworld
+5. Hogwarts Legacy
+6. Path of Exile 2
+7. The Finals
+8. Delta Force
+9. Honor of Kings (emulator)
+10. Blood Strike (emulator)
