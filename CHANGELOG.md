@@ -7,6 +7,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Fixed
+- Valorant: added the Buy Menu button (B).
 - Overwatch 2, Valorant, Apex Legends, Counter-Strike 2 and The Witcher 3: added missing ability and action buttons.
 - The Connect screen now shows the real connection error while connecting or reconnecting.
 - F1 24 and Assetto Corsa Competizione: steering under the left thumb, gas and brake under the right; added the missing DRS, overtake, starter, ignition, pit limiter, lights and wipers controls.
@@ -15,6 +16,7 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 - A library layout you never edited now receives later catalog fixes.
 
 ### Added
+- Ten games: Warframe, Destiny 2, Helldivers 2, Palworld, Hogwarts Legacy, Path of Exile 2, The Finals, Delta Force, Honor of Kings and Blood Strike.
 - Ten games: PUBG: Battlegrounds, Fortnite, GTA V, Rainbow Six Siege, Marvel Rivals, Roblox, Stardew Valley, PUBG Mobile, Call of Duty: Mobile and Mobile Legends.
 - Free Fire (emulator game, BlueStacks controls).
 - Game library on the Games screen: search and genre filter over 50 popular PC games (batch 1), each built from one of 12 genre templates plus that game's own default key/mouse bindings from a named source. Games whose bindings could not be fully confirmed show an "Unverified" badge. Edits are saved per game. See `docs/game-library-batch1.md`.

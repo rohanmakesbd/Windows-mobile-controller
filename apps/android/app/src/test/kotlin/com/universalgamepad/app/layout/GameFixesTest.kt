@@ -188,4 +188,18 @@ class GameFixesTest {
         assertTrue(errors(good.copy(tilt = TiltSpec("KEY_A", "KEY_D", ""))).isNotEmpty())
         assertTrue(errors(good.copy(moreSources = listOf("http://x"))).isNotEmpty())
     }
+
+    @Test
+    fun `valorant has a buy menu button`() {
+        assertEquals("Buy Menu", layout("valorant").button("KEY_B").style.label)
+    }
+
+    @Test
+    fun `batch 4 games keep their special buttons`() {
+        assertEquals("Stratagem (hold)", layout("helldivers-2").button("KEY_LCTRL").style.label)
+        assertTrue(listOf("KEY_LCTRL", "KEY_Z") in layout("path-of-exile-2").combos())
+        layout("hogwarts-legacy").button("KEY_CAPSLOCK")
+        assertTrue(entry("honor-of-kings").emulator.isNotEmpty())
+        assertTrue(entry("blood-strike").emulator.isNotEmpty())
+    }
 }
