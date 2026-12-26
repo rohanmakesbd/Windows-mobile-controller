@@ -35,6 +35,8 @@ data class ConnectionState(
     val phase: ConnectionPhase = ConnectionPhase.DISCONNECTED,
     val serverName: String? = null,
     val rejectReason: String? = null,
+    /** Why the last attempt failed or the connection dropped; kept while retrying. */
+    val lastError: String? = null,
 )
 
 /**
@@ -98,6 +100,7 @@ class GamepadClient(
         pairingInfo = info
         wantsConnection = true
         reconnectAttempt = 0
+        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING)
         restart()
     }
 
@@ -206,7 +209,8 @@ class GamepadClient(
 
     private suspend fun runSession() {
         val info = pairingInfo ?: return
-        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING)
+        _state.value = ConnectionState(phase = ConnectionPhase.CONNECTING, lastError = _state.value.lastError)
+        var failure: String? = null
         try {
             val ctx = PinnedTrustManager.sslContextFor(info.fingerprint)
             val factory = ctx.socketFactory
@@ -250,15 +254,15 @@ class GamepadClient(
 
             val pingJob = scope.launch(Dispatchers.IO) { pingLoop() }
             try {
-                readLoop(reader)
+                failure = readLoop(reader)
             } finally {
                 pingJob.cancel()
             }
         } catch (e: Exception) {
-            // fall through to reconnect handling below
+            failure = connectionErrorText(e)
         } finally {
             closeSocketQuietly()
-            if (wantsConnection) scheduleReconnect()
+            if (wantsConnection) scheduleReconnect(failure)
         }
     }
 
@@ -271,12 +275,15 @@ class GamepadClient(
         }
     }
 
-    private suspend fun readLoop(reader: BufferedReader) {
+    /** Reads until the connection ends, and returns why it ended. */
+    private suspend fun readLoop(reader: BufferedReader): String {
+        var failure = "The PC closed the connection"
         while (true) {
             val line = withContext(Dispatchers.IO) {
                 try {
                     reader.readLine()
                 } catch (e: IOException) {
+                    failure = connectionErrorText(e)
                     null
                 }
             } ?: break
@@ -299,11 +306,12 @@ class GamepadClient(
                 is ServerMsg.HelloAck -> { /* only expected once, already consumed */ }
             }
         }
+        return failure
     }
 
-    private fun scheduleReconnect() {
+    private fun scheduleReconnect(error: String?) {
         if (!wantsConnection) return
-        _state.value = ConnectionState(phase = ConnectionPhase.RECONNECTING)
+        _state.value = ConnectionState(phase = ConnectionPhase.RECONNECTING, lastError = error)
         val backoff = (BACKOFF_INITIAL_MS * (1 shl reconnectAttempt.coerceAtMost(5)))
             .coerceAtMost(BACKOFF_MAX_MS)
         reconnectAttempt++

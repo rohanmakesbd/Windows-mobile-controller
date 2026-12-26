@@ -7,12 +7,15 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 ## [Unreleased]
 
 ### Fixed
+- Overwatch 2, Valorant, Apex Legends, Counter-Strike 2 and The Witcher 3: added missing ability and action buttons.
+- The Connect screen now shows why a connection failed under "Reconnecting".
 - F1 24 and Assetto Corsa Competizione: steering under the left thumb, gas and brake under the right; added the missing DRS, overtake, starter, ignition, pit limiter, lights and wipers controls.
 - Tilt steering in library games now presses that game's own steering keys, and is not offered where there are none.
 - Smite: the mouse now aims the camera.
 - A library layout you never edited now receives later catalog fixes.
 
 ### Added
+- Ten games: PUBG: Battlegrounds, Fortnite, GTA V, Rainbow Six Siege, Marvel Rivals, Roblox, Stardew Valley, PUBG Mobile, Call of Duty: Mobile and Mobile Legends.
 - Free Fire (emulator game, BlueStacks controls).
 - Game library on the Games screen: search and genre filter over 50 popular PC games (batch 1), each built from one of 12 genre templates plus that game's own default key/mouse bindings from a named source. Games whose bindings could not be fully confirmed show an "Unverified" badge. Edits are saved per game. See `docs/game-library-batch1.md`.
 - The phone screen opens full screen on a black background after Yes; the dashboard stays closed. Esc closes it.

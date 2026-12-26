@@ -27,7 +27,7 @@ class GameCatalogTest {
     @Test
     fun `catalog json parses in full`() {
         assertEquals(1, catalog.version)
-        assertEquals(51, catalog.games.size)
+        assertEquals(61, catalog.games.size)
     }
 
     @Test
@@ -239,10 +239,8 @@ class GameCatalogTest {
         assertEquals(
             setOf(
                 "call-of-duty-warzone",
-                "overwatch-2",
                 "valorant",
                 "apex-legends",
-                "counter-strike-2",
                 "the-witcher-3",
                 "free-fire",
                 "star-wars-jedi-fallen-order",
@@ -252,6 +250,13 @@ class GameCatalogTest {
                 "rocket-league",
                 "tekken-8",
                 "ark-survival-ascended",
+                "pubg-battlegrounds",
+                "fortnite",
+                "rainbow-six-siege",
+                "roblox",
+                "pubg-mobile",
+                "call-of-duty-mobile",
+                "mobile-legends",
             ),
             unverified,
         )
