@@ -1651,6 +1651,7 @@
         {"slot": "left7", "action": "KEY_J", "label": "Guild"},
         {"slot": "left8", "action": "KEY_X", "label": "Sit"}
       ],
+      "more_sources": ["https://www.onlinegamecommands.com/world-of-warcraft-shortcut-keys/", "https://warcraft.wiki.gg/wiki/Interact_Key", "https://worldofwarcraft.com/en-us/news/20151231"]
     },
     {
       "id": "final-fantasy-xiv",
