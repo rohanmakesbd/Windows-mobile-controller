@@ -75,3 +75,4 @@ Layouts saved by a build older than the catalog stamp are never replaced, becaus
 - `racing_keys` gained five optional top-row slots (`top1`-`top5`) for Euro Truck Simulator 2.
 - Black Desert's official wiki blocks automated reading. The FFXIV manual page redirect loops.
 - The Android SDK cannot be downloaded in the session, so the Android tests run only in CI.
+- Common buttons get an icon from `LibraryIcons.kt` by their exact label. New games need nothing extra; use the plain label (for example `Reload`) to get the icon. Do not copy a game's own icon art.

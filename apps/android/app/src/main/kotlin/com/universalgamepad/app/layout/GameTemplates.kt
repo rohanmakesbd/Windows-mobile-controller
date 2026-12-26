@@ -424,6 +424,8 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
         board.add(kind, label, action, slot.x, slot.y, slot.width, slot.height)
         steps += if (combo.isEmpty()) emptyList() else listOf(MacroStep(keys = combo))
     }
+    // Sticks always keep their text, so they take no part in choosing icons.
+    val icons = libraryIcons(board.spots.map { if (it.kind == SpotKind.BUTTON) it.label else "" })
     val controls = board.spots.mapIndexed { index, spot ->
         val style = ControlStyle(
             x = spot.x * density,
@@ -431,6 +433,7 @@ fun buildGameLayout(entry: GameEntry, widthPx: Float, heightPx: Float, density: 
             width = spot.width,
             height = spot.height,
             label = spot.label,
+            icon = icons[index],
         )
         val id = UUID.randomUUID().toString()
         when (spot.kind) {
