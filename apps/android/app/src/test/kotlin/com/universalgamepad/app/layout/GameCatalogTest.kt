@@ -27,7 +27,7 @@ class GameCatalogTest {
     @Test
     fun `catalog json parses in full`() {
         assertEquals(1, catalog.version)
-        assertEquals(61, catalog.games.size)
+        assertEquals(71, catalog.games.size)
     }
 
     @Test
@@ -211,7 +211,7 @@ class GameCatalogTest {
         assertEquals(listOf("apex-legends"), filterGameCatalog(games, "apex", null).map { it.id })
         assertTrue(filterGameCatalog(games, "witcher", null).any { it.id == "the-witcher-3" })
         // Every word must match somewhere.
-        assertEquals(listOf("counter-strike-2"), filterGameCatalog(games, "strike fps", null).map { it.id })
+        assertEquals(listOf("counter-strike-2", "blood-strike"), filterGameCatalog(games, "strike fps", null).map { it.id })
         assertTrue(filterGameCatalog(games, "no-such-game-xyz", null).isEmpty())
         // Case and surrounding space do not matter.
         assertEquals(listOf("valorant"), filterGameCatalog(games, "  VALO ", null).map { it.id })
@@ -257,6 +257,15 @@ class GameCatalogTest {
                 "pubg-mobile",
                 "call-of-duty-mobile",
                 "mobile-legends",
+                "warframe",
+                "destiny-2",
+                "helldivers-2",
+                "palworld",
+                "path-of-exile-2",
+                "the-finals",
+                "delta-force",
+                "honor-of-kings",
+                "blood-strike",
             ),
             unverified,
         )

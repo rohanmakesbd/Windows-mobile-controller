@@ -13,11 +13,11 @@ Update this file at the end of every library session.
 
 The Connect screen shows the real connection error (PR #41).
 
-## Games done: 61
+## Games done: 71
 
-**Verified (42):** Counter-Strike 2, Overwatch 2, DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica, Grand Theft Auto V, Marvel Rivals, Stardew Valley.
+**Verified (43):** Counter-Strike 2, Overwatch 2, DOOM Eternal, Batman: Arkham Knight, Rise of the Tomb Raider, God of War (2018), Marvel's Spider-Man Remastered, Cyberpunk 2077, Skyrim Special Edition, Fallout 4, Diablo IV, Hades, Genshin Impact, Baldur's Gate 3, League of Legends, Dota 2, Smite, Age of Empires IV, StarCraft II, Civilization VI, Total War: Warhammer III, XCOM 2, Forza Horizon 5, F1 24, Need for Speed Heat, Assetto Corsa Competizione, NBA 2K25, Street Fighter 6, Mortal Kombat 1, Hollow Knight, Celeste, Ori and the Will of the Wisps, Cuphead, Dead Cells, Minecraft: Java Edition, Terraria, Rust, Valheim, Subnautica, Grand Theft Auto V, Marvel Rivals, Stardew Valley, Hogwarts Legacy.
 
-**Unverified (19):** Valorant, Apex Legends, The Witcher 3, PUBG: Battlegrounds, Fortnite, Rainbow Six Siege, Roblox, PUBG Mobile, Call of Duty: Mobile, Mobile Legends (reasons below); Call of Duty: Warzone, Star Wars Jedi: Fallen Order, Red Dead Redemption 2, Elden Ring, EA Sports FC 25, Rocket League, Tekken 8, ARK: Survival Ascended (sources disagree); Free Fire.
+**Unverified (28):** Valorant, Apex Legends, The Witcher 3, PUBG: Battlegrounds, Fortnite, Rainbow Six Siege, Roblox, PUBG Mobile, Call of Duty: Mobile, Mobile Legends (reasons below); Call of Duty: Warzone, Star Wars Jedi: Fallen Order, Red Dead Redemption 2, Elden Ring, EA Sports FC 25, Rocket League, Tekken 8, ARK: Survival Ascended (sources disagree); Free Fire; Warframe, Destiny 2, Helldivers 2, Palworld, Path of Exile 2, The Finals, Delta Force, Honor of Kings, Blood Strike (reasons below).
 
 "Verified" here is about sources only. No layout has been confirmed on a real phone and PC.
 
@@ -25,13 +25,22 @@ The Connect screen shows the real connection error (PR #41).
 
 | Where | Problem |
 |---|---|
-| Valorant | No buy menu key: none of the pages opened show it |
+| Valorant | Buy menu (B) added. Map and ping keys are still not confirmed |
 | Apex Legends | No ping: EA's page gives no keyboard key for it |
 | The Witcher 3 | No crossbow / quick item: it is the middle mouse button, which the app cannot send |
 | Rainbow Six Siege | No primary gadget (middle mouse) and no vault (the source does not list it) |
 | PUBG: Battlegrounds | No healing keys: sources disagree. Heal from the inventory |
 | Fortnite | Only one page lists these defaults; other guides differ |
 | Roblox | Each experience sets its own keys |
+| Warframe | No heavy attack / secondary fire (middle mouse) |
+| Destiny 2 | Guides disagree on melee (C or E) and interact (E or G) |
+| Helldivers 2 | Guides disagree on some keys (grenade G or 4). Stratagem entry with hold button + move stick is untested |
+| Palworld | No inventory, build or map key; guides disagree on picking up a Pal (F or V) |
+| Path of Exile 2 | No bound skill 2 (middle mouse); skill set 2 (Ctrl+letter) is not on the pad |
+| The Finals | No ping (middle mouse) |
+| Delta Force | No mark (middle mouse) and no heal key (the source table shows S, which is walk backward) |
+| Honor of Kings | BlueStacks shows keys only as pictures; basic attack (Space) is a third-party suggestion |
+| Blood Strike | Jump and some other keys are pictures on BlueStacks; no ping (mouse wheel button) |
 | Free Fire | BlueStacks shows several key names only as pictures. Its page also lists X (hold cursor) and Y (akimbo), which are not on the pad |
 | PUBG Mobile, Call of Duty: Mobile, Mobile Legends | BlueStacks shows key names only as pictures. Mobile Legends has no "add skill point" key, and its basic attack key (Space) is a third-party suggestion |
 | All batch 1 games | Not re-audited for missing core actions |
@@ -43,13 +52,13 @@ Layouts saved by a build older than the catalog stamp are never replaced, becaus
 
 ## Next 10 games (bindings not researched yet)
 
-1. Warframe
-2. Destiny 2
-3. Helldivers 2
-4. Palworld
-5. Hogwarts Legacy
-6. Path of Exile 2
-7. The Finals
-8. Delta Force
-9. Honor of Kings (emulator)
-10. Blood Strike (emulator)
+1. Black Myth: Wukong
+2. Monster Hunter Wilds
+3. Battlefield 6
+4. ARC Raiders
+5. Escape from Tarkov
+6. World of Warcraft
+7. Final Fantasy XIV
+8. Sekiro: Shadows Die Twice
+9. Euro Truck Simulator 2
+10. Black Desert

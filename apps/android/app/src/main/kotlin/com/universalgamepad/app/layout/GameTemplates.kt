@@ -155,7 +155,13 @@ val GENRE_TEMPLATES: List<GenreTemplate> = listOf(
             aimBtn("interact", "Interact", "KEY_E", column = 1, row = 0),
             aimBtn("ability1", "Ability 1", "KEY_Q", column = 2, row = 0),
             aimBtn("ability2", "Ability 2", "KEY_F", column = 2, row = 1),
-        ),
+            // Within reach of the right thumb, as in open_world.
+            extra("thumb1", -232f, 56f),
+            extra("thumb2", -232f, 128f),
+            extra("thumb3", -160f, -24f),
+            extra("thumb4", -232f, -24f),
+            extra("thumb5", -304f, -24f),
+        ) + SHARED_EXTRAS,
     ),
     GenreTemplate(
         id = "moba",
