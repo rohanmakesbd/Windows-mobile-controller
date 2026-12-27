@@ -144,6 +144,13 @@ impl Backend for SendInputBackend {
                 },
             )),
             Cmd::MouseMove { dx, dy } => send(mouse_input(dx, dy, MOUSEEVENTF_MOVE)),
+            // Absolute positions are on a 0..=65535 grid over the primary
+            // monitor, so Windows display scaling does not matter.
+            Cmd::MouseTo { x, y } => send(mouse_input(
+                i32::from(x),
+                i32::from(y),
+                MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE,
+            )),
             Cmd::MouseWheel { delta, horizontal } => {
                 let flags = if horizontal {
                     MOUSEEVENTF_HWHEEL

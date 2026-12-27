@@ -83,6 +83,14 @@ pub enum ClientMsg {
     GetScreen {
         seq: u64,
     },
+    /// Put the PC's mouse pointer at a place on the primary monitor. Each value
+    /// is a share of its width or height, 0.0..=1.0 from the top left. Sent only
+    /// after a `Screen` with `control` set; clicks travel as `Button` messages.
+    Pointer {
+        seq: u64,
+        x: f32,
+        y: f32,
+    },
     /// The phone shows its own screen on the PC: a base64 JPEG, or empty when it stops.
     PhoneScreen {
         seq: u64,
@@ -188,6 +196,9 @@ pub enum ServerMsg {
         width: u16,
         height: u16,
         jpeg: String,
+        /// This PC understands `Pointer`, so the phone may control it by touch.
+        #[serde(default)]
+        control: bool,
     },
 }
 
@@ -235,6 +246,7 @@ impl ClientMsg {
             | ClientMsg::SelectProfile { seq, .. }
             | ClientMsg::GetStatus { seq }
             | ClientMsg::GetScreen { seq }
+            | ClientMsg::Pointer { seq, .. }
             | ClientMsg::PhoneScreen { seq, .. }
             | ClientMsg::PcSound { seq, .. }
             | ClientMsg::Mic { seq, .. }
@@ -420,6 +432,23 @@ mod tests {
             y: -1.0,
         };
         assert_eq!(decode::<ClientMsg>(&encode(&a)).unwrap(), a);
+    }
+
+    #[test]
+    fn pointer_message_and_old_screen_reply() {
+        let m = ClientMsg::Pointer {
+            seq: 9,
+            x: 0.25,
+            y: 1.0,
+        };
+        assert_eq!(decode::<ClientMsg>(&encode(&m)).unwrap(), m);
+        assert_eq!(m.seq(), Some(9));
+        // A PC from before touch control sends no `control` field.
+        let old = r#"{"t":"screen","seq":1,"width":2,"height":2,"jpeg":""}"#;
+        assert!(matches!(
+            decode::<ServerMsg>(old).unwrap(),
+            ServerMsg::Screen { control: false, .. }
+        ));
     }
 
     #[test]

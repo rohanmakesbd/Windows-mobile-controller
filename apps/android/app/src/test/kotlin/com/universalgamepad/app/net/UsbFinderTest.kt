@@ -22,4 +22,11 @@ class UsbFinderTest {
         assertNull(parseDiscoveryReply(reply.replace("UGP_AGENT_V1", "other"), "192.168.42.10"))
         assertNull(parseDiscoveryReply("noise", "192.168.42.10"))
     }
+
+    @Test
+    fun picksTheAnswerWithTheSameFingerprint() {
+        val pcs = listOf(FoundPc("10.0.0.2", 1, "aa11", "A"), FoundPc("10.0.0.3", 1, "bb22", "B"))
+        assertEquals("10.0.0.3", pcs.withFingerprint("BB22")?.host)
+        assertNull(pcs.withFingerprint("cc33"))
+    }
 }

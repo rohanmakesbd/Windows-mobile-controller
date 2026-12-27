@@ -109,6 +109,11 @@ sealed class ClientMsg {
     @SerialName("get_screen")
     data class GetScreen(val seq: Long) : ClientMsg()
 
+    /** Puts the PC's pointer at a share (0..1) of its main screen. */
+    @Serializable
+    @SerialName("pointer")
+    data class Pointer(val seq: Long, val x: Float, val y: Float) : ClientMsg()
+
     @Serializable
     @SerialName("phone_screen")
     data class PhoneScreen(val seq: Long, val jpeg: String) : ClientMsg()
@@ -140,6 +145,7 @@ sealed class ClientMsg {
         is SelectProfile -> seq
         is GetStatus -> seq
         is GetScreen -> seq
+        is Pointer -> seq
         is PhoneScreen -> seq
         is PcSound -> seq
         is Mic -> seq
@@ -227,7 +233,14 @@ sealed class ServerMsg {
 
     @Serializable
     @SerialName("screen")
-    data class Screen(val seq: Long, val width: Int, val height: Int, val jpeg: String) : ServerMsg()
+    data class Screen(
+        val seq: Long,
+        val width: Int,
+        val height: Int,
+        val jpeg: String,
+        /** False from a PC too old to be controlled by touch. */
+        val control: Boolean = false,
+    ) : ServerMsg()
 }
 
 sealed class ProtocolError : Exception() {
