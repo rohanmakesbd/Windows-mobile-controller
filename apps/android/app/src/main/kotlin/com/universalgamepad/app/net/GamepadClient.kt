@@ -150,6 +150,10 @@ class GamepadClient(
         send { ClientMsg.GetScreen(it) }
     }
 
+    fun sendPointer(x: Float, y: Float) {
+        send { ClientMsg.Pointer(it, x, y) }
+    }
+
     fun clearScreen() {
         _screen.value = null
     }

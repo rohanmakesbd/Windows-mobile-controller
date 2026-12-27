@@ -153,9 +153,14 @@ impl<B: Backend + 'static> Session<B> {
                         width,
                         height,
                         jpeg,
+                        control: true,
                     }),
                     None => Outcome::reply(err("screen_unavailable", "cannot read the screen")),
                 }
+            }
+            ClientMsg::Pointer { x, y, .. } => {
+                self.agent.engine.lock().unwrap().handle_pointer(x, y);
+                Outcome::none()
             }
             ClientMsg::PhoneScreen { jpeg, .. } => {
                 let mut screen = self.agent.phone_screen.lock().unwrap();

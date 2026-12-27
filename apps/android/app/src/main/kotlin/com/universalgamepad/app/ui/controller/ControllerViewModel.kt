@@ -70,6 +70,7 @@ class ControllerViewModel(
     val screen = client.screen
     fun requestScreen() = client.requestScreen()
     fun clearScreen() = client.clearScreen()
+    fun sendPointer(x: Float, y: Float) = client.sendPointer(x, y)
 
     /** Press and let go; the PC holds it long enough to register. */
     fun tap(action: String) {

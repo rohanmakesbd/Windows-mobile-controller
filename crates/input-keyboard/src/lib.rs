@@ -29,6 +29,11 @@ pub enum Cmd {
         dx: i32,
         dy: i32,
     },
+    /// Pointer position on the primary monitor, 0..=65535 from the top left.
+    MouseTo {
+        x: u16,
+        y: u16,
+    },
     /// Wheel movement; 120 is one notch. Positive is up, or right.
     MouseWheel {
         delta: i32,
@@ -539,6 +544,18 @@ impl<B: Backend> Engine<B> {
                 self.flush_acc();
             }
         }
+    }
+
+    /// Put the pointer at a share (0..=1) of the primary monitor's width and height.
+    pub fn handle_pointer(&mut self, x: f32, y: f32) {
+        if !self.enabled || !x.is_finite() || !y.is_finite() {
+            return;
+        }
+        let unit = |v: f32| (v.clamp(0.0, 1.0) * f32::from(u16::MAX)).round() as u16;
+        self.backend.send(Cmd::MouseTo {
+            x: unit(x),
+            y: unit(y),
+        });
     }
 
     /// Type text as it is, whatever keyboard layout the PC uses.

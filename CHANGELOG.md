@@ -6,6 +6,10 @@ No version has been tagged or released yet — see [`docs/STATUS.md`](docs/STATU
 
 ## [Unreleased]
 
+### Added
+- "See PC screen" can now control the PC: tap to click, long press to right-click, drag, two-finger scroll, pinch to zoom, and a typing bar. Needs both apps updated.
+- The Connect screen lists PCs on the same Wi-Fi, and "Reconnect" finds a paired PC whose address has changed.
+
 ### Fixed
 - Valorant: added the Buy Menu button (B).
 - Overwatch 2, Valorant, Apex Legends, Counter-Strike 2 and The Witcher 3: added missing ability and action buttons.

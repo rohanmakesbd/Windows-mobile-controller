@@ -18,7 +18,7 @@ private const val TRIES = 3
 @Serializable
 private data class DiscoveryReply(val magic: String, val port: Int, val fingerprint: String, val name: String)
 
-/** A PC that answered over the cable. [host] is where the answer came from. */
+/** A PC that answered over Wi-Fi or the cable. [host] is where the answer came from. */
 data class FoundPc(val host: String, val port: Int, val fingerprint: String, val name: String)
 
 /** The names Android gives the network it makes over a USB cable ("USB tethering"). */
@@ -45,7 +45,21 @@ fun usbBroadcastAddresses(): List<InetAddress> = try {
     emptyList()
 }
 
-/** Asks who is there on the cable. Blocks for a few seconds at most; call off the main thread. */
+/** Where to shout on Wi-Fi (or a hotspot); empty when the phone is on no local network. */
+fun lanBroadcastAddresses(): List<InetAddress> = try {
+    NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+        .filter { it.isUp && !it.isLoopback }
+        .flatMap { it.interfaceAddresses }
+        .mapNotNull { it.broadcast }
+} catch (e: IOException) {
+    emptyList()
+}
+
+/** The PC with this certificate fingerprint, if it answered. */
+fun List<FoundPc>.withFingerprint(fingerprint: String): FoundPc? =
+    firstOrNull { it.fingerprint.equals(fingerprint, ignoreCase = true) }
+
+/** Asks who is there on these networks. Blocks for a few seconds at most; call off the main thread. */
 fun findPcs(addresses: List<InetAddress>): List<FoundPc> {
     val found = linkedMapOf<String, FoundPc>()
     try {
@@ -72,7 +86,7 @@ fun findPcs(addresses: List<InetAddress>): List<FoundPc> {
             }
         }
     } catch (e: IOException) {
-        // Cable pulled out while asking.
+        // Network lost or cable pulled out while asking.
     }
     return found.values.toList()
 }

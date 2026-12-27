@@ -430,3 +430,17 @@ fn power_actions_fire_once_and_obey_the_emergency_stop() {
     e.handle_text("x");
     assert_eq!(e.backend().log, vec![Cmd::Power(PowerAction::Lock)]);
 }
+
+#[test]
+fn pointer_is_clamped_and_respects_emergency_stop() {
+    let mut e = Engine::new(MockBackend::default());
+    e.handle_pointer(0.0, 1.0);
+    e.handle_pointer(-3.0, 7.0);
+    e.handle_pointer(f32::NAN, 0.5);
+    let corner = Cmd::MouseTo { x: 0, y: u16::MAX };
+    assert_eq!(e.backend().log, vec![corner.clone(), corner]);
+    e.backend_mut().log.clear();
+    e.set_enabled(false);
+    e.handle_pointer(0.5, 0.5);
+    assert!(e.backend().log.is_empty());
+}
